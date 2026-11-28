@@ -617,6 +617,7 @@ export const generateIsiTugasLmsAi = onCall(opsiAi, async (request) => {
 })
 
 export { nilaiKuisLms } from './nilaiKuisLms.js'
+export { latihanMandiriLms } from './latihanMandiriLms.js'
 export { nilaiManualKuisLms } from './nilaiManualKuisLms.js'
 export { analisisKuisLmsAi } from './analisisKuisLmsAi.js'
 export { simpanJawabanOfflineKuis } from './simpanJawabanOfflineKuis.js'
