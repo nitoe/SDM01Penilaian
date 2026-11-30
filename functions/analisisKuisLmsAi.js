@@ -206,14 +206,18 @@ Aturan skor:
 - Jawaban kosong / tidak relevan → 0.
 - Isian: cocok penuh = penuh; sinonim/ejaan dekat bisa skor sebagian; salah konsep = 0 atau rendah.
 - Uraian: nilai proporsional kelengkapan & ketepatan terhadap pedoman.
-- sertakan alasan singkat (1-2 kalimat) per butir.
+- alasan: 1-2 kalimat, bahasa untuk SISWA SD (ramah, jelas, tanpa jargon).
+  Jelaskan mengapa skor itu diberikan dan apa yang diharapkan. Contoh:
+  «Jawabanmu belum tepat. Yang diharapkan: musyawarah / mufakat.»
+  «Sudah ada ide bagus, tapi belum lengkap. Lengkapi dengan contoh di sekolah.»
+  Jangan menulis «kunci menyebut» atau «butir bermasalah».
 Bahasa Indonesia.
 Format JSON:
 {
   "penilaian": [
     { "soalId": "...", "skor": 1.5, "alasan": "..." }
   ],
-  "ringkasSiswa": "2-3 kalimat kekuatan dan yang perlu diperbaiki",
+  "ringkasSiswa": "2-3 kalimat kekuatan dan yang perlu diperbaiki (bisa dibaca siswa)",
   "catatanOrangTua": "1-2 kalimat ramah untuk orang tua",
   "saranBelajar": ["..."]
 }`
