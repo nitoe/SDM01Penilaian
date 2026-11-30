@@ -249,6 +249,9 @@ function susunPromptSoal(data = {}) {
     ? data.hindariSoal.slice(0, 15).map((s) => potong(s, 120)).filter(Boolean)
     : []
   const tka = adalahMapelTka(mapel)
+  // Mapel biasa mengikuti mekanisme TKA (ANTIREGRESI §Soal.MapelSeperti TKA): bacaan panjang di "stimulus".
+  const pisahStimulus = tka ? levelStimulus !== 'tanpa' : levelStimulus === 'sedang' || levelStimulus === 'kaya'
+  const perluRumus = /matematika/i.test(mapel)
 
   const system = [
     'Anda penulis soal asesmen untuk sekolah dasar Indonesia (Kurikulum Merdeka / TKA).',
@@ -260,7 +263,7 @@ function susunPromptSoal(data = {}) {
     id: 'string (opsional)',
     tipe: 'pg | pgk | bs | isian | uraian | jodoh',
     teks: 'string — pertanyaan singkat (HTML sederhana boleh)',
-    stimulus: 'string opsional — bahan bacaan/stimulus (khusus bila diminta)',
+    stimulus: 'string opsional — bahan bacaan/stimulus (teks, data, atau tabel HTML sederhana; khusus bila diminta)',
     opsi: 'array { id, teks, benar? } untuk pg/pgk/bs',
     kunci: 'string atau array id opsi yang benar',
     skor: 'number',
@@ -279,9 +282,12 @@ function susunPromptSoal(data = {}) {
     konteks ? `Konteks tambahan dari guru:\n${konteks}` : '',
     hindari.length ? `Hindari kemiripan dengan soal berikut:\n- ${hindari.join('\n- ')}` : '',
     '',
-    tka && levelStimulus !== 'tanpa'
-      ? 'UNTUK TKA: narasi panjang masuk field "stimulus"; field "teks" hanya pertanyaan singkat.'
+    pisahStimulus
+      ? `${tka ? 'UNTUK TKA' : 'PENTING'}: narasi/bacaan/data panjang masuk field "stimulus" (boleh <p>, <b>, <table> sederhana); field "teks" hanya pertanyaan singkat yang merujuk bacaan.`
       : 'Narasi/stimulus boleh digabung di "teks" bila perlu.',
+    perluRumus
+      ? 'Tulis rumus/ekspresi matematika dengan LaTeX di antara tanda dolar, mis. $\\frac{3}{4}$ atau $12 \\times 5$. Jangan memakai tanda $ untuk mata uang (tulis "Rp").'
+      : '',
     '',
     'Skema JSON output (satu objek soal):',
     JSON.stringify(skema, null, 2),
