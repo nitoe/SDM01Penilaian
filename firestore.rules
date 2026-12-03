@@ -1715,7 +1715,7 @@ match /g7kaih/{id} {
     // ---- lms_pengumpulan / lms_pengumpulan_foto ------------------------------
     // Pengumpulan tugas siswa: FOTO di Firestore + VIDEO di Storage (ANTIREGRESI §132 + §Tugas.Video).
     //  - lms_pengumpulan/{tugasId_siswaId}            : meta (catatan, fotoIds, videos?, waktu).
-    //  - lms_pengumpulan_foto/{tugasId_siswaId_slot}  : satu foto (data URL ≤ 300.000 karakter, slot '1'..'10').
+    //  - lms_pengumpulan_foto/{tugasId_siswaId_slot}  : satu foto (data URL ≤ 450.000 karakter sejak 2026-12-03 — foto lama ≤ 300.000 tetap sah; ANTIREGRESI LMS §Tugas.Foto.ResolusiBukti; slot '1'..'10').
     //  - videos (opsional): map slot string → {path, tipe, ukuran, durasi}; maks 2 entri.
     // Siswa LMS: buat/ubah HANYA miliknya sendiri, hanya untuk tugas AKTIF rombelnya (kelas utama atau
     // kelasList), dan terkunci setelah ada lms_nilai_tugas/{tugasId_siswaId}. Tenggat TIDAK ditegakkan di
@@ -1925,7 +1925,7 @@ match /g7kaih/{id} {
                     && !lmsSudahDinilai(request.resource.data.tugasId, request.resource.data.siswaId)
                     && request.resource.data.data is string
                     && request.resource.data.data.size() > 0
-                    && request.resource.data.data.size() <= 300000
+                    && request.resource.data.data.size() <= 450000
                     && request.resource.data.createdAt == request.time
                     && request.resource.data.updatedAt == request.time
                     && (
@@ -1945,7 +1945,7 @@ match /g7kaih/{id} {
                          .hasOnly(['data', 'updatedAt'])
                     && request.resource.data.data is string
                     && request.resource.data.data.size() > 0
-                    && request.resource.data.data.size() <= 300000
+                    && request.resource.data.data.size() <= 450000
                     && request.resource.data.updatedAt == request.time
                     && (
                       (isSiswaLms()

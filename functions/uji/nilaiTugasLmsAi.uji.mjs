@@ -320,4 +320,16 @@ assert.equal(adalahGenerik('Gambar jantungmu sudah diberi nama bilik kiri dan ka
   await nilaiTugasDenganAi('K', tugas, bahan)
   assert.ok(!log3.some((x) => x.includes('/upload/') || x.includes('/files/')))
 }
+
+// ====================== v2.2: foto bukti lebih tajam (2026-12-03c) ======================
+{
+  const foto = (n) => ({ catatan: '', foto: { 1: 'data:image/jpeg;base64,' + 'A'.repeat(n) }, fotoUrut: [1], video: {} })
+  const sempit = { ...tugas, buktiList: [tugas.buktiList[0]] }
+  const baik = susunKonteks(sempit, foto(449_000))
+  assert.equal(baik.media.length, 1, 'foto ≈ 450.000 karakter (batas rules baru) ikut dianalisis')
+  const lama = susunKonteks(sempit, foto(300_000))
+  assert.equal(lama.media.length, 1, 'foto lama ≤ 300.000 tetap sah')
+  const besar = susunKonteks(sempit, foto(520_000))
+  assert.equal(besar.media.length, 0, 'foto di atas batas tetap dilewati')
+}
 console.log('SEMUA UJI LULUS')

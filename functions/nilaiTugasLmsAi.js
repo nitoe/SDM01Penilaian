@@ -47,7 +47,8 @@ export const AMBANG_DURASI_RESOLUSI_DETIK = 180
 /** Anggaran waktu unggah + pemrosesan video di Files API (sebelum panggilan model). */
 const WAKTU_UNGGAH_VIDEO_MS = 150_000
 const URL_GEMINI = 'https://generativelanguage.googleapis.com'
-const BATAS_FOTO_B64 = 400_000
+/** Foto bukti ≤ 450.000 karakter data URL (rules lms_pengumpulan_foto); sisakan ruang. */
+const BATAS_FOTO_B64 = 500_000
 
 const tunggu = (ms) => new Promise((r) => setTimeout(r, ms))
 
