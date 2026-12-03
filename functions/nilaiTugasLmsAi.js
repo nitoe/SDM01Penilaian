@@ -478,7 +478,7 @@ export function konfigModel(nama) {
   return { thinkingConfig: undefined, maxOutputTokens: 12288, sampling: true }
 }
 
-async function panggilGeminiMultimodal(apiKey, parts, sistem = SISTEM, daftarModel = MODEL_NILAI_TUGAS, opsi = {}) {
+export async function panggilGeminiMultimodal(apiKey, parts, sistem = SISTEM, daftarModel = MODEL_NILAI_TUGAS, opsi = {}) {
   if (!apiKey) throw new Error('GEMINI_API_KEY belum diatur di Cloud Functions.')
   const mulai = opsi.mulai ?? Date.now()
   const gagal = []
