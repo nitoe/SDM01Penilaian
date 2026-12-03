@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 const mod = await import('../nilaiTugasLmsAi.js').catch(e=>{console.error('IMPORT GAGAL', e.message); process.exit(1)})
-const { susunKonteks, susunParts, normalisasiHasil, nilaiTugasDenganAi, teksDariHtml, slotDariIdFoto, predikatTugasDenganAi, daftarPredikatTugas, susunPartsPredikat } = mod
+const { susunKonteks, susunParts, normalisasiHasil, nilaiTugasDenganAi, teksDariHtml, slotDariIdFoto, predikatTugasDenganAi, daftarPredikatTugas, susunPartsPredikat,
+  kalibrasiSkor, konfigModel, MODEL_NILAI_TUGAS, adalahGenerik, susunPoinPerbaikan, rentangEfektif, petaLevel, cakupanButir, normButir } = mod
 const jpg = 'data:image/jpeg;base64,' + 'A'.repeat(500)
 const tugas = {
   judul: 'Harmonisasi Not Angka', mapel: 'Seni Budaya', kelas: '5A', instruksi: '<p>Nyanyikan <b>lagu</b></p>',
@@ -113,4 +114,137 @@ assert.equal((await predikatTugasDenganAi('K',tanpaRubrik,{foto:{1:jpg},fotoUrut
 // tugas kelompok → prompt memberi tahu
 const pk = susunPartsPredikat(susunKonteks({...tugas,modeKelompok:true},bahan),['A','B'])
 assert.ok(pk[0].text.includes('Bentuk tugas: KELOMPOK'))
+
+// ====================== v2: penilaian kritis (2026-12-03) ======================
+// -- model & konfigurasi
+assert.equal(MODEL_NILAI_TUGAS[0], 'gemini-4-argon')
+assert.ok(MODEL_NILAI_TUGAS.includes('gemini-3.1-flash-lite'), 'cadangan lama tetap ada')
+assert.deepEqual(konfigModel('gemini-4-argon'), { thinkingConfig: { thinkingLevel: 'high' }, maxOutputTokens: 32768, sampling: false })
+assert.equal(konfigModel('gemini-3.8-flash').sampling, false)
+assert.equal(konfigModel('gemini-3.6-flash').thinkingConfig.thinkingLevel, 'low')
+assert.equal(konfigModel('gemini-3.6-flash').sampling, true)
+// -- skala & level
+assert.equal(rentangEfektif({})[0].min, 90)
+assert.deepEqual(petaLevel(rentangEfektif({})).map((l) => l.predikat), ['A', 'B', 'C', 'D', 'E'])
+assert.deepEqual(petaLevel([{ predikat: 'Mahir', min: 70, max: 100 }, { predikat: 'Dasar', min: 0, max: 69 }]).map((l) => l.predikat), ['Mahir', 'Mahir', 'Dasar', 'Dasar', 'Dasar'])
+// -- kalibrasi deterministik (hanya menurunkan)
+const ctxK = { petaLevel: petaLevel(rentangEfektif({})), batasPuncak: 90 }
+const btr = (status, wajib = true) => ({ butir: 'b', wajib, status, temuan: '' })
+assert.equal(kalibrasiSkor(null, {}, ctxK).skor, null)
+assert.equal(kalibrasiSkor(97, { level: 'sangat_baik', persyaratan: [btr('terpenuhi'), btr('terpenuhi')] }, ctxK).skor, 97, 'lengkap & level puncak → tidak diturunkan')
+assert.equal(kalibrasiSkor(95, { level: 'cukup' }, ctxK).skor, 83, 'skor di luar rentang level diturunkan')
+assert.equal(kalibrasiSkor(40, { level: 'baik' }, ctxK).skor, 40, 'tidak pernah dinaikkan')
+{
+  const r = kalibrasiSkor(96, { persyaratan: [btr('terpenuhi'), btr('sebagian')] }, ctxK)
+  assert.equal(r.skor, 87); assert.ok(r.penyesuaian.length >= 1)
+  const r2 = kalibrasiSkor(96, { persyaratan: [btr('terpenuhi'), btr('terpenuhi'), btr('terpenuhi'), btr('terpenuhi'), btr('sebagian', false)] }, ctxK)
+  assert.equal(r2.skor, 95, 'butir opsional sebagian: hanya batas cakupan 0,9 → 95')
+  const r3 = kalibrasiSkor(96, { persyaratan: [btr('terpenuhi'), btr('terpenuhi'), btr('terpenuhi'), btr('terpenuhi'), btr('terpenuhi'), btr('terpenuhi'), btr('terpenuhi'), btr('terpenuhi'), btr('terpenuhi'), btr('sebagian')] }, ctxK)
+  assert.equal(r3.skor, 89, '1 butir wajib sebagian dari 10 → plafon 97 tetapi tak boleh puncak (89)')
+  const r4 = kalibrasiSkor(92, { buktiKurang: ['Video penampilan'], totalBuktiWajib: 2 }, ctxK)
+  assert.equal(r4.skor, 75, 'bukti wajib 1 dari 2 belum ada → plafon 75'); assert.ok(r4.penyesuaian[0].includes('Video penampilan'))
+  assert.equal(kalibrasiSkor(80, { persyaratan: [btr('tidak_terlihat')] }, ctxK).perluCek, true)
+}
+assert.equal(cakupanButir([]), null)
+assert.equal(normButir([{ butir: 'x', status: 'ASAL' }])[0].status, 'tidak_terlihat', 'status tak dikenal = hati-hati')
+assert.equal(normButir([{ butir: 'x', status: 'Tidak-Ada', wajib: false }])[0].wajib, false)
+// -- umpan balik generik
+assert.equal(adalahGenerik('Kerja bagus!'), true)
+assert.equal(adalahGenerik('Semangat terus ya, tingkatkan lagi'), true)
+assert.equal(adalahGenerik('Gambar jantungmu sudah diberi nama bilik kiri dan kanan.'), false)
+{
+  const poin = susunPoinPerbaikan(
+    { perbaikan: [
+      { masalah: 'Gambar paru-paru belum diberi nama', langkah: 'Tulis nama bagian dengan garis penunjuk', contoh: 'Batang tenggorok' },
+      { masalah: 'Semangat', langkah: '', contoh: '' },
+      'Tingkatkan lagi',
+    ] },
+    [{ butir: 'Hitung denyut nadi 3 kali', temuan: 'Hanya satu hasil hitung yang tampak.' }],
+    ['Video penjelasan'],
+  )
+  assert.equal(poin.length, 3)
+  assert.ok(poin[0].includes('Contoh: Batang tenggorok'))
+  assert.ok(poin[1].startsWith('Lengkapi bagian «Hitung denyut nadi 3 kali»'))
+  assert.ok(poin[2].includes('Video penjelasan'))
+  assert.deepEqual(susunPoinPerbaikan({ poinPerbaikan: ['Tambahkan judul pada gambar kamu supaya jelas.'] }), ['Tambahkan judul pada gambar kamu supaya jelas.'], 'format lama tetap didukung')
+}
+// -- prompt memuat kalibrasi & bukti wajib yang belum ada
+{
+  const t2 = { ...tugas, buktiList: tugas.buktiList.map((b) => (b.id === 'b3' ? { ...b, wajib: true } : b)) }
+  const c2 = susunKonteks(t2, { catatan: '', foto: { 1: jpg }, fotoUrut: [1], video: { 2: { base64: 'QUJD'.repeat(50), mime: 'video/webm', ukuran: 150, durasi: 42 } } })
+  assert.deepEqual(c2.wajibBelumDikumpulkan, ['Foto refleksi'])
+  const teks = susunParts(c2)[0].text
+  assert.ok(teks.includes('LEVEL KUALITAS')); assert.ok(teks.includes('temuan dan butir ditulis SEBELUM skor') || teks.includes('SEBELUM skor'))
+  assert.ok(teks.includes('Instruksi guru'))
+  // k4 hanya tertaut ke b3 → tanpa bukti sama sekali (tidak dinilai); k1/k2 tidak punya bukti wajib kurang
+  assert.equal(c2.kategori.find((k) => k.id === 'k1').buktiKurang.length, 0)
+  assert.equal(c2.kategori.find((k) => k.id === 'k4').mode, 'tanpa_bukti')
+  const sis = (await (async () => { let s; globalThis.fetch = async (u, i) => { s = JSON.parse(i.body).systemInstruction.parts[0].text; return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: '{"kategori":[]}' }] } }] }) } }; await nilaiTugasDenganAi('K', tugas, bahan); return s })())
+  assert.ok(sis.includes('BUKTI DULU, NILAI BELAKANGAN')); assert.ok(sis.includes('TIDAK ADA SKOR TINGGI SECARA OTOMATIS')); assert.ok(sis.includes('SPESIFIK'))
+}
+// -- alur penuh: skema baru, kalibrasi, umpan balik; parameter model kelas atas
+{
+  let req
+  globalThis.fetch = async (url, init) => { req = { url, body: JSON.parse(init.body) }
+    return { ok: true, status: 200, json: async () => ({ usageMetadata: { promptTokenCount: 5000, candidatesTokenCount: 3000, thoughtsTokenCount: 9000, totalTokenCount: 17000 }, candidates: [{ content: { parts: [{ thought: true, text: 'abaikan' }, { text: JSON.stringify({
+      temuanBukti: [{ nomor: 1, isi: 'Teks notasi 6 baris dari 8', kualitas: 'jelas', sesuaiPermintaan: 'sebagian' }, { nomor: 99, isi: 'asing' }],
+      kelengkapan: [{ butir: 'Teks notasi 8 baris', wajib: true, status: 'sebagian', bukti: [1, 77], temuan: 'Hanya 6 baris tampak' }],
+      kategori: [
+        { id: 'k1', pengamatan: 'Teks tampak rapi', persyaratan: [{ butir: 'Teks notasi 8 baris', wajib: true, status: 'sebagian', temuan: 'Hanya 6 baris' }, { butir: 'Ada judul', wajib: true, status: 'terpenuhi' }], kekurangan: 'Dua baris belum ditulis', level: 'sangat_baik', skor: 96, keyakinan: 'tinggi', alasan: 'Rapi', bukti: [1] },
+        { id: 'k2', pengamatan: 'Tempo stabil', persyaratan: [{ butir: 'Menyanyi sampai akhir', wajib: true, status: 'terpenuhi' }], kekurangan: 'Nada akhir kurang tinggi', level: 'baik', skor: 88, keyakinan: 'sedang', alasan: 'Tempo stabil', bukti: [2] },
+      ],
+      ringkasan: 'Cukup baik', kekuatan: [{ hal: 'Tulisan notasimu rapi dan sejajar', bukti: [1] }],
+      perbaikan: [{ kategoriId: 'k1', masalah: 'Dua baris notasi terakhir belum ditulis', langkah: 'Lanjutkan menulis notasi sampai baris ke-8', contoh: 'baris 7: 1 2 3 1' }, { masalah: 'Semangat', langkah: '' }],
+      komentarSiswa: 'Kerja bagus!', catatanKualitas: [] }) }] } }] }) } }
+  const h2 = await nilaiTugasDenganAi('KUNCI', tugas, bahan)
+  assert.ok(req.url.includes('/models/gemini-4-argon:'), 'model terkuat dipakai lebih dulu')
+  const cfg = req.body.generationConfig
+  assert.equal(cfg.thinkingConfig.thinkingLevel, 'high'); assert.equal(cfg.temperature, undefined); assert.equal(cfg.mediaResolution, 'MEDIA_RESOLUTION_HIGH'); assert.equal(cfg.maxOutputTokens, 32768)
+  const kk = Object.fromEntries(h2.kategori.map((x) => [x.id, x]))
+  assert.equal(kk.k1.skor, 87); assert.equal(kk.k1.skorAi, 96); assert.ok(kk.k1.penyesuaian.length >= 1)
+  assert.equal(kk.k2.skor, 88); assert.equal(kk.k2.skorAi, undefined, 'tidak ada penyesuaian bila lengkap')
+  assert.equal(kk.k1.level, 'sangat_baik'); assert.equal(kk.k1.persyaratan.length, 2); assert.equal(kk.k1.kekurangan, 'Dua baris belum ditulis')
+  assert.equal(h2.temuanBukti.length, 1, 'nomor bukti asing dibuang'); assert.equal(h2.temuanBukti[0].label, 'Foto teks notasi')
+  assert.deepEqual(h2.kelengkapan[0].bukti, [1])
+  assert.equal(h2.poinPerbaikan[0], 'Dua baris notasi terakhir belum ditulis. Lanjutkan menulis notasi sampai baris ke-8. Contoh: baris 7: 1 2 3 1')
+  assert.ok(!h2.poinPerbaikan.some((x) => /^semangat/i.test(x)), 'poin generik dibuang')
+  assert.ok(h2.komentarSiswa.startsWith('Yang sudah bagus: Tulisan notasimu rapi'), 'komentar generik diganti dari kekuatan + saran')
+  assert.ok(!('pemakaian' in h2) === false, 'pemakaian dikembalikan dari fungsi inti (dibuang di jalankanAi)')
+}
+// -- cadangan model: 404 pada model pertama → model berikutnya dipakai
+{
+  const dicoba = []
+  globalThis.fetch = async (url) => { const m = /models\/([^:]+):/.exec(url)[1]; dicoba.push(m)
+    if (m === 'gemini-4-argon') return { ok: false, status: 404, json: async () => ({ error: { message: 'tidak ada' } }) }
+    return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: JSON.stringify({ kategori: [{ id: 'k1', skor: 80, keyakinan: 'sedang', alasan: 'x' }] }) }] } }] }) } }
+  const h3 = await nilaiTugasDenganAi('K', tugas, bahan)
+  assert.deepEqual(dicoba, ['gemini-4-argon', 'gemini-3.8-flash']); assert.equal(h3.model, 'gemini-3.8-flash')
+}
+// -- 400 (parameter tak didukung model) juga lanjut ke model berikutnya; 403 (kunci salah) tetap berhenti
+{
+  globalThis.fetch = async () => ({ ok: false, status: 403, json: async () => ({ error: { message: 'API key salah' } }) })
+  await assert.rejects(() => nilaiTugasDenganAi('K', tugas, bahan), /403/)
+}
+// -- mode predikat dikalibrasi
+{
+  const mock = (obj) => { globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: JSON.stringify(obj) }] } }] }) }) }
+  mock({ predikat: 'A', keyakinan: 'tinggi', alasan: 'Lengkap', kelengkapan: [{ butir: 'Gambar 3 organ', wajib: true, status: 'terpenuhi' }, { butir: 'Ada label', wajib: true, status: 'terpenuhi' }], perbaikan: [{ masalah: 'Judul belum ada di gambar', langkah: 'Tulis judul di atas gambar', contoh: 'Sistem peredaran darah' }], kekuatan: [{ hal: 'Label rapi' }], komentarSiswa: 'Gambar organmu lengkap dan labelnya rapi sekali. Tambahkan judul di atas gambar.' })
+  const a = await predikatTugasDenganAi('K', tugas, bahan)
+  assert.equal(a.predikat, 'A'); assert.equal(a.predikatAi, undefined); assert.deepEqual(a.penyesuaian, [])
+  assert.ok(a.poinPerbaikan[0].includes('Contoh: Sistem peredaran darah')); assert.equal(a.kelengkapan.length, 2)
+  mock({ predikat: 'A', keyakinan: 'tinggi', alasan: 'x', kelengkapan: [{ butir: 'Gambar 3 organ', wajib: true, status: 'tidak_ada', temuan: 'Hanya 2 organ' }, { butir: 'Ada label', wajib: true, status: 'terpenuhi' }, { butir: 'Ada judul', wajib: false, status: 'terpenuhi' }] })
+  const b = await predikatTugasDenganAi('K', tugas, bahan)
+  assert.equal(b.predikat, 'C', '2 dari 3 butir terpenuhi → cakupan 0,67 → plafon 83 → paling tinggi C'); assert.equal(b.predikatAi, 'A'); assert.ok(b.penyesuaian.length >= 1)
+  assert.ok(b.poinPerbaikan.some((x) => x.startsWith('Lengkapi bagian «Gambar 3 organ»')), 'butir wajib yang kurang menjadi poin perbaikan')
+  mock({ predikat: 'A', keyakinan: 'tinggi', alasan: 'x', kelengkapan: [...'abcdefghi'].map((h) => ({ butir: 'butir ' + h, wajib: true, status: 'terpenuhi' })).concat([{ butir: 'butir j', wajib: true, status: 'sebagian' }]) })
+  const p2 = await predikatTugasDenganAi('K', tugas, bahan)
+  assert.equal(p2.predikat, 'B', '9 dari 10 terpenuhi (plafon masih A) tetapi ada butir wajib kurang → bukan predikat tertinggi'); assert.equal(p2.predikatAi, 'A')
+  mock({ predikat: 'A', keyakinan: 'tinggi', alasan: 'x', kelengkapan: [{ butir: 'a', wajib: false, status: 'terpenuhi' }, { butir: 'b', wajib: false, status: 'terpenuhi' }, { butir: 'c', wajib: false, status: 'tidak_ada' }, { butir: 'd', wajib: false, status: 'tidak_ada' }, { butir: 'e', wajib: false, status: 'tidak_ada' }] })
+  assert.equal((await predikatTugasDenganAi('K', tugas, bahan)).predikat, 'D', 'cakupan 0,4 → plafon 70 → paling tinggi D')
+  mock({ predikat: 'E', keyakinan: 'sedang', alasan: 'x', kelengkapan: [{ butir: 'a', wajib: true, status: 'terpenuhi' }, { butir: 'b', wajib: true, status: 'terpenuhi' }] })
+  assert.equal((await predikatTugasDenganAi('K', tugas, bahan)).predikat, 'E', 'predikat tidak pernah dinaikkan walau semua butir terpenuhi')
+  mock({ predikat: 'B', keyakinan: 'tinggi', alasan: 'x', kelengkapan: [{ butir: 'a', wajib: true, status: 'tidak_terlihat' }, { butir: 'b', wajib: true, status: 'terpenuhi' }] })
+  const c = await predikatTugasDenganAi('K', tugas, bahan)
+  assert.equal(c.perluDicek, true, 'butir wajib tidak terlihat → guru perlu memeriksa bukti asli')
+}
 console.log('SEMUA UJI LULUS')
