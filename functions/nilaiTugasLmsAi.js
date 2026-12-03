@@ -460,6 +460,45 @@ export function susunParts(ctx) {
  */
 export const MODEL_NILAI_TUGAS = [...new Set(['gemini-4-argon', 'gemini-3.8-flash', 'gemini-3.7-flash', ...MODEL_GEMINI])]
 
+/**
+ * Tingkat mutu analisis (dipilih guru; default server `seimbang`): menukar ketelitian dengan biaya.
+ *  - hemat    : Flash, penalaran rendah, keluaran dibatasi 12K token   (± 1/10 biaya akurat)
+ *  - seimbang : Flash, penalaran sedang, keluaran dibatasi 16K token   (± 1/5 biaya akurat)
+ *  - akurat   : Gemini 4 Argon, penalaran tinggi, keluaran 32K token   (perilaku v2 awal)
+ * Tarif per 1 juta token ada di `TARIF` (taksiran, bukan tagihan). ANTIREGRESI §AI.Biaya.
+ */
+const MODEL_FLASH = [...new Set(['gemini-3.8-flash', 'gemini-3.7-flash', ...MODEL_GEMINI])]
+export const KUALITAS = {
+  hemat: { models: MODEL_FLASH, thinking: 'low', maxOut: 12288 },
+  seimbang: { models: MODEL_FLASH, thinking: 'medium', maxOut: 16384 },
+  akurat: { models: MODEL_NILAI_TUGAS, thinking: 'high', maxOut: 32768 },
+}
+export function normKualitas(k) {
+  return typeof k === 'string' && Object.hasOwn(KUALITAS, k) ? k : null
+}
+
+/** Kurs taksiran untuk tampilan biaya (Rp per USD). Ubah bila kurs bergeser jauh. */
+export const KURS_RP_PER_USD = 16_500
+/** USD per 1 juta token. Flash: tarif perkenalan sampai 31 Des 2026, naik dua kali lipat mulai 1 Jan 2027. */
+export function tarifModel(nama, sekarang = Date.now()) {
+  if (/^gemini-4-argon/.test(nama)) return { masuk: 4, keluar: 20 }
+  if (/^gemini-3\.5-flash-lite/.test(nama)) return { masuk: 0.3, keluar: 2.5 }
+  if (/^gemini-3\.1-flash-lite/.test(nama)) return { masuk: 0.25, keluar: 1.5 }
+  if (/^gemini-3\.\d+-flash/.test(nama)) {
+    return sekarang >= Date.UTC(2027, 0, 1) ? { masuk: 1.5, keluar: 7.5 } : { masuk: 0.75, keluar: 3.75 }
+  }
+  return null
+}
+/** Taksiran biaya satu panggilan dari `usageMetadata` (token berpikir ditagih sebagai keluaran). */
+export function taksirBiaya(model, pemakaian, sekarang = Date.now()) {
+  const t = pemakaian ? tarifModel(model, sekarang) : null
+  if (!t) return null
+  const masuk = Number(pemakaian.promptTokenCount) || 0
+  const keluar = (Number(pemakaian.candidatesTokenCount) || 0) + (Number(pemakaian.thoughtsTokenCount) || 0)
+  const usd = (masuk * t.masuk + keluar * t.keluar) / 1e6
+  return { usd: Math.round(usd * 1e6) / 1e6, rp: Math.round(usd * KURS_RP_PER_USD), masuk, keluar }
+}
+
 /** Anggaran waktu total satu analisis (fungsi dibatasi 540 dtk) dan per permintaan ke Gemini. */
 const TOTAL_WAKTU_MS = 480_000
 const WAKTU_PER_PERMINTAAN_MS = 240_000
@@ -469,9 +508,10 @@ const WAKTU_PER_PERMINTAAN_MS = 240_000
  * batas keluaran 32K (token berpikir ikut terhitung). Model cadangan lama: perilaku lama + batas lebih besar
  * karena skema keluaran kini lebih panjang.
  */
-export function konfigModel(nama) {
+export function konfigModel(nama, tingkat = 'akurat') {
   if (/^gemini-4/.test(nama) || /^gemini-3\.(7|8|9)/.test(nama)) {
-    return { thinkingConfig: { thinkingLevel: 'high' }, maxOutputTokens: 32768, sampling: false }
+    const k = KUALITAS[tingkat] ?? KUALITAS.akurat
+    return { thinkingConfig: { thinkingLevel: k.thinking }, maxOutputTokens: k.maxOut, sampling: false }
   }
   if (/^gemini-2\.5-/.test(nama)) return { thinkingConfig: { thinkingBudget: 0 }, maxOutputTokens: 12288, sampling: true }
   if (/^gemini-3/.test(nama)) return { thinkingConfig: { thinkingLevel: 'low' }, maxOutputTokens: 12288, sampling: true }
@@ -484,7 +524,7 @@ export async function panggilGeminiMultimodal(apiKey, parts, sistem = SISTEM, da
   const gagal = []
   let terakhir = 'Gemini tidak menjawab.'
   for (const nama of daftarModel) {
-    const kfg = konfigModel(nama)
+    const kfg = konfigModel(nama, opsi.kualitas)
     for (let percobaan = 0; percobaan < 2; percobaan++) {
       const sisa = TOTAL_WAKTU_MS - (Date.now() - mulai)
       if (sisa < 30_000) {
@@ -958,7 +998,7 @@ export async function denganVideoBesar(apiKey, ctx, kerja) {
 }
 
 /** Inti: konteks → Gemini → hasil rapi. Dipisah dari I/O agar bisa diuji tanpa Firebase. */
-export async function nilaiTugasDenganAi(apiKey, tugas, bahan) {
+export async function nilaiTugasDenganAi(apiKey, tugas, bahan, { kualitas = 'akurat' } = {}) {
   const ctx = susunKonteks(tugas, bahan)
   if (!ctx.kategori.length) {
     const e = new Error('Tugas ini belum punya kategori penilaian. Atur di Pengaturan penilaian.')
@@ -975,9 +1015,9 @@ export async function nilaiTugasDenganAi(apiKey, tugas, bahan) {
     throw e
   }
   const { json, model, pemakaian } = await denganVideoBesar(apiKey, ctx, (opsi) =>
-    panggilGeminiMultimodal(apiKey, susunParts(ctx), SISTEM, MODEL_NILAI_TUGAS, opsi),
+    panggilGeminiMultimodal(apiKey, susunParts(ctx), SISTEM, KUALITAS[kualitas].models, { ...opsi, kualitas }),
   )
-  return { ...normalisasiHasil(json, ctx), model, pemakaian }
+  return { ...normalisasiHasil(json, ctx), model, pemakaian, kualitas }
 }
 
 // ---------------------------------------------------------------------------
@@ -1140,7 +1180,7 @@ export function normalisasiPredikat(json, daftarPredikat, ctx) {
 }
 
 /** Inti mode predikat (tanpa I/O Firebase → bisa diuji). */
-export async function predikatTugasDenganAi(apiKey, tugas, bahan) {
+export async function predikatTugasDenganAi(apiKey, tugas, bahan, { kualitas = 'akurat' } = {}) {
   const ctx = susunKonteks(tugas, bahan)
   if (ctx.media.length === 0) {
     const e = new Error('Tidak ada bukti foto/video yang dapat dianalisis dari pengumpulan ini.')
@@ -1149,11 +1189,11 @@ export async function predikatTugasDenganAi(apiKey, tugas, bahan) {
   }
   const daftar = daftarPredikatTugas(tugas)
   const { json, model, pemakaian } = await denganVideoBesar(apiKey, ctx, (opsi) =>
-    panggilGeminiMultimodal(apiKey, susunPartsPredikat(ctx, daftar), SISTEM_PREDIKAT, MODEL_NILAI_TUGAS, opsi),
+    panggilGeminiMultimodal(apiKey, susunPartsPredikat(ctx, daftar), SISTEM_PREDIKAT, KUALITAS[kualitas].models, { ...opsi, kualitas }),
   )
   const hasil = normalisasiPredikat(json, daftar, ctx)
   if (hasil.predikat === null) throw new Error('AI tidak memberi predikat yang valid. Coba lagi.')
-  return { ...hasil, model, pemakaian }
+  return { ...hasil, model, pemakaian, kualitas }
 }
 
 function idAman(s) {
@@ -1337,7 +1377,10 @@ async function jalankanAi(nama, request, kerja) {
   }
   try {
     const b = await ambilBahan(tugasId, siswaId)
-    const { pemakaian, ...hasil } = await kerja(process.env.GEMINI_API_KEY || '', b.tugas, b.bahan)
+    // Default server `seimbang` (hemat biaya) bila klien tidak mengirim pilihan; klien lama otomatis ikut.
+    const kualitas = normKualitas(request.data?.kualitas) ?? 'seimbang'
+    const { pemakaian, ...hasil } = await kerja(process.env.GEMINI_API_KEY || '', b.tugas, b.bahan, { kualitas })
+    const biaya = taksirBiaya(hasil.model, pemakaian)
     logger.info(nama, {
       uid: request.auth.uid,
       tugasId,
@@ -1345,6 +1388,8 @@ async function jalankanAi(nama, request, kerja) {
       foto: b.jumlahFoto,
       video: b.jumlahVideo,
       model: hasil.model,
+      kualitas,
+      biayaRp: biaya?.rp,
       // Pantau biaya: token masukan/keluaran (termasuk token berpikir) per analisis.
       token: pemakaian
         ? {
@@ -1355,7 +1400,7 @@ async function jalankanAi(nama, request, kerja) {
           }
         : undefined,
     })
-    return { siswaId, siswaNama: b.siswaNama, ...hasil }
+    return { siswaId, siswaNama: b.siswaNama, ...hasil, kualitas, biaya }
   } catch (err) {
     if (err instanceof HttpsError) throw err
     if (err?.code === 'failed-precondition') throw new HttpsError('failed-precondition', err.message)

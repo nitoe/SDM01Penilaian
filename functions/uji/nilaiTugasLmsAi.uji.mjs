@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 const mod = await import('../nilaiTugasLmsAi.js').catch(e=>{console.error('IMPORT GAGAL', e.message); process.exit(1)})
 const { susunKonteks, susunParts, normalisasiHasil, nilaiTugasDenganAi, teksDariHtml, slotDariIdFoto, predikatTugasDenganAi, daftarPredikatTugas, susunPartsPredikat,
-  kalibrasiSkor, konfigModel, pilihResolusi, denganVideoBesar, partMedia, BATAS_VIDEO_BESAR_BYTE, MAKS_DURASI_TOTAL_DETIK, MODEL_NILAI_TUGAS, adalahGenerik, susunPoinPerbaikan, rentangEfektif, petaLevel, cakupanButir, normButir } = mod
+  kalibrasiSkor, konfigModel, KUALITAS, normKualitas, taksirBiaya, tarifModel, pilihResolusi, denganVideoBesar, partMedia, BATAS_VIDEO_BESAR_BYTE, MAKS_DURASI_TOTAL_DETIK, MODEL_NILAI_TUGAS, adalahGenerik, susunPoinPerbaikan, rentangEfektif, petaLevel, cakupanButir, normButir } = mod
 const jpg = 'data:image/jpeg;base64,' + 'A'.repeat(500)
 const tugas = {
   judul: 'Harmonisasi Not Angka', mapel: 'Seni Budaya', kelas: '5A', instruksi: '<p>Nyanyikan <b>lagu</b></p>',
@@ -331,5 +331,37 @@ assert.equal(adalahGenerik('Gambar jantungmu sudah diberi nama bilik kiri dan ka
   assert.equal(lama.media.length, 1, 'foto lama ≤ 300.000 tetap sah')
   const besar = susunKonteks(sempit, foto(520_000))
   assert.equal(besar.media.length, 0, 'foto di atas batas tetap dilewati')
+}
+
+// ====================== v2.4: tingkat mutu & taksiran biaya (2026-12-04) ======================
+{
+  assert.equal(normKualitas('hemat'), 'hemat'); assert.equal(normKualitas('toString'), null); assert.equal(normKualitas(undefined), null); assert.equal(normKualitas('x'), null)
+  assert.equal(KUALITAS.akurat.models[0], 'gemini-4-argon')
+  assert.equal(KUALITAS.seimbang.models[0], 'gemini-3.8-flash'); assert.ok(!KUALITAS.seimbang.models.includes('gemini-4-argon'))
+  assert.deepEqual(konfigModel('gemini-3.8-flash', 'hemat'), { thinkingConfig: { thinkingLevel: 'low' }, maxOutputTokens: 12288, sampling: false })
+  assert.equal(konfigModel('gemini-3.8-flash', 'seimbang').thinkingConfig.thinkingLevel, 'medium')
+  assert.equal(konfigModel('gemini-3.6-flash', 'seimbang').thinkingConfig.thinkingLevel, 'low', 'model lama tetap konfigurasi lama')
+  // tarif & taksiran (tarif Flash naik 2× mulai 1 Jan 2027)
+  const pem = { promptTokenCount: 5000, candidatesTokenCount: 3000, thoughtsTokenCount: 9000 }
+  const desember = Date.UTC(2026, 11, 4); const januari = Date.UTC(2027, 0, 2)
+  assert.deepEqual(tarifModel('gemini-4-argon'), { masuk: 4, keluar: 20 })
+  assert.equal(taksirBiaya('gemini-4-argon', pem, desember).usd, 0.26)
+  assert.equal(taksirBiaya('gemini-3.8-flash', pem, desember).usd, 0.04875)
+  assert.equal(taksirBiaya('gemini-3.8-flash', pem, januari).usd, 0.0975)
+  assert.equal(taksirBiaya('gemini-3.8-flash', pem, desember).rp, Math.round(0.04875 * 16500))
+  assert.ok(taksirBiaya('gemini-4-argon', pem, desember).usd / taksirBiaya('gemini-3.8-flash', pem, desember).usd > 5)
+  assert.equal(taksirBiaya('model-asing', pem), null); assert.equal(taksirBiaya('gemini-3.8-flash', undefined), null)
+  // alur: kualitas hemat → Flash, penalaran rendah, keluaran dibatasi, tanpa Argon
+  let req
+  globalThis.fetch = async (url, init) => { req = { url, body: JSON.parse(init.body) }
+    return { ok: true, status: 200, json: async () => ({ usageMetadata: pem, candidates: [{ content: { parts: [{ text: '{"kategori":[]}' }] } }] }) } }
+  const h = await nilaiTugasDenganAi('K', tugas, bahan, { kualitas: 'hemat' })
+  assert.ok(req.url.includes('/models/gemini-3.8-flash:')); assert.equal(req.body.generationConfig.thinkingConfig.thinkingLevel, 'low'); assert.equal(req.body.generationConfig.maxOutputTokens, 12288)
+  assert.equal(h.kualitas, 'hemat'); assert.equal(h.model, 'gemini-3.8-flash')
+  await nilaiTugasDenganAi('K', tugas, bahan, { kualitas: 'seimbang' }); assert.equal(req.body.generationConfig.thinkingConfig.thinkingLevel, 'medium')
+  await nilaiTugasDenganAi('K', tugas, bahan); assert.ok(req.url.includes('gemini-4-argon'), 'tanpa opsi (pemanggil langsung) = akurat, kompatibel')
+  // predikat
+  await predikatTugasDenganAi('K', tugas, bahan, { kualitas: 'hemat' }).catch(() => {})
+  assert.ok(req.url.includes('/models/gemini-3.8-flash:'))
 }
 console.log('SEMUA UJI LULUS')

@@ -12,7 +12,7 @@ import { onCall, HttpsError } from 'firebase-functions/v2/https'
 import { getFirestore } from 'firebase-admin/firestore'
 import { logger } from 'firebase-functions'
 import { bolehPemanggilAi, mintaModel } from './generateAi.js'
-import { panggilGeminiMultimodal, adalahGenerik } from './nilaiTugasLmsAi.js'
+import { panggilGeminiMultimodal, adalahGenerik, KUALITAS, normKualitas, taksirBiaya } from './nilaiTugasLmsAi.js'
 
 function potong(s, n) {
   const t = String(s ?? '').trim()
@@ -510,19 +510,25 @@ export const analisisKuisLmsAi = onCall(
     let json = {}
     let model = ''
     let pemakaian
+    // Mutu dipilih guru; default server `seimbang` (Flash, penalaran sedang) agar biaya per siswa kecil.
+    const kualitas = normKualitas(request.data?.kualitas) ?? 'seimbang'
     if (butirRef.length) {
       try {
-        // Penalaran tinggi (model terkuat dulu): penilaian per poin pedoman butuh pemeriksaan teliti.
-        ;({ json, model, pemakaian } = await panggilGeminiMultimodal(apiKey, [{ text: user }], sistem))
+        ;({ json, model, pemakaian } = await panggilGeminiMultimodal(apiKey, [{ text: user }], sistem, KUALITAS[kualitas].models, {
+          kualitas,
+        }))
       } catch (err) {
         logger.error('analisisKuisLmsAi siswa', { pesan: err?.message })
         throw new HttpsError('internal', err?.message || 'Gagal memanggil model AI.')
       }
     }
     const rapi = normalisasiSiswa(json, butirRef, otomatis)
+    const biaya = taksirBiaya(model, pemakaian)
     const hasil = {
       mode: 'siswa',
       ...rapi,
+      kualitas,
+      biaya,
       meta: {
         ...meta,
         judul: potong(kuis.judul, 200),
@@ -538,6 +544,8 @@ export const analisisKuisLmsAi = onCall(
       n: rapi.penilaian.length,
       diAi: butirRef.length,
       model,
+      kualitas,
+      biayaRp: biaya?.rp,
       token: pemakaian
         ? {
             masukan: pemakaian.promptTokenCount,
