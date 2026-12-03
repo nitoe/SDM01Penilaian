@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 const mod = await import('../nilaiTugasLmsAi.js').catch(e=>{console.error('IMPORT GAGAL', e.message); process.exit(1)})
 const { susunKonteks, susunParts, normalisasiHasil, nilaiTugasDenganAi, teksDariHtml, slotDariIdFoto, predikatTugasDenganAi, daftarPredikatTugas, susunPartsPredikat,
-  kalibrasiSkor, konfigModel, MODEL_NILAI_TUGAS, adalahGenerik, susunPoinPerbaikan, rentangEfektif, petaLevel, cakupanButir, normButir } = mod
+  kalibrasiSkor, konfigModel, pilihResolusi, denganVideoBesar, partMedia, BATAS_VIDEO_BESAR_BYTE, MAKS_DURASI_TOTAL_DETIK, MODEL_NILAI_TUGAS, adalahGenerik, susunPoinPerbaikan, rentangEfektif, petaLevel, cakupanButir, normButir } = mod
 const jpg = 'data:image/jpeg;base64,' + 'A'.repeat(500)
 const tugas = {
   judul: 'Harmonisasi Not Angka', mapel: 'Seni Budaya', kelas: '5A', instruksi: '<p>Nyanyikan <b>lagu</b></p>',
@@ -246,5 +246,78 @@ assert.equal(adalahGenerik('Gambar jantungmu sudah diberi nama bilik kiri dan ka
   mock({ predikat: 'B', keyakinan: 'tinggi', alasan: 'x', kelengkapan: [{ butir: 'a', wajib: true, status: 'tidak_terlihat' }, { butir: 'b', wajib: true, status: 'terpenuhi' }] })
   const c = await predikatTugasDenganAi('K', tugas, bahan)
   assert.equal(c.perluDicek, true, 'butir wajib tidak terlihat → guru perlu memeriksa bukti asli')
+}
+
+// ====================== v2.1: video besar/panjang lewat Files API (2026-12-03) ======================
+{
+  const besar = (detik, mb = 20) => ({ besar: true, buffer: Buffer.alloc(mb * 1024 * 1024, 1), mime: 'video/mp4', ukuran: mb * 1024 * 1024, durasi: detik })
+  const bhn = (v) => ({ catatan: '', foto: { 1: jpg }, fotoUrut: [1], video: { 2: v } })
+  // video besar tidak dibase64, tidak memakan kuota media inline, dan tetap ikut dinilai
+  const c3 = susunKonteks(tugas, bhn(besar(600)))
+  const vb = c3.media.find((m) => m.jenis === 'video')
+  assert.equal(vb.fileBesar, true); assert.equal(vb.base64, undefined); assert.ok(Buffer.isBuffer(vb.buffer))
+  assert.equal(c3.kategori.find((k) => k.id === 'k2').mode, 'dinilai')
+  assert.deepEqual(partMedia({ mime: 'video/mp4', fileUri: 'https://x/files/abc' }), { fileData: { mimeType: 'video/mp4', fileUri: 'https://x/files/abc' } })
+  assert.ok(partMedia(vb).inlineData !== undefined || vb.fileUri === undefined)
+  // total durasi melewati batas → dilewati dengan catatan
+  const c4 = susunKonteks(tugas, bhn(besar(MAKS_DURASI_TOTAL_DETIK + 60)))
+  assert.equal(c4.media.some((m) => m.jenis === 'video'), false); assert.ok(c4.catatan.some((x) => x.includes('total durasi video')))
+  // resolusi
+  assert.equal(pilihResolusi(c3), 'MEDIA_RESOLUTION_MEDIUM')
+  assert.equal(pilihResolusi(susunKonteks(tugas, bhn(besar(60)))), 'MEDIA_RESOLUTION_HIGH')
+  assert.equal(pilihResolusi(susunKonteks(tugas, bahan)), 'MEDIA_RESOLUTION_HIGH')
+  assert.equal(BATAS_VIDEO_BESAR_BYTE, 100 * 1024 * 1024)
+
+  // alur penuh: unggah → PROCESSING → ACTIVE → generate dengan fileData → hapus berkas
+  const log = []
+  let isiGenerate
+  const respJson = (obj, ok = true, status = 200, headers = {}) => ({ ok, status, headers: { get: (k) => headers[k.toLowerCase()] ?? null }, json: async () => obj })
+  globalThis.fetch = async (url, init = {}) => {
+    const u = String(url); const metode = init.method || 'GET'
+    log.push(`${metode} ${u.replace(/\?.*/, '').replace('https://generativelanguage.googleapis.com', '')}`)
+    if (u.includes('/upload/v1beta/files')) {
+      assert.equal(init.headers['X-Goog-Upload-Command'], 'start'); assert.equal(init.headers['x-goog-api-key'], 'KUNCI')
+      assert.ok(!JSON.parse(init.body).file.display_name.match(/siswa|budi/i), 'nama tampilan generik')
+      return respJson({}, true, 200, { 'x-goog-upload-url': 'https://upload.test/sesi1' })
+    }
+    if (u === 'https://upload.test/sesi1') { assert.equal(init.headers['X-Goog-Upload-Command'], 'upload, finalize'); assert.ok(Buffer.isBuffer(init.body)); return respJson({ file: { name: 'files/abc123', uri: 'https://generativelanguage.googleapis.com/v1beta/files/abc123', state: 'PROCESSING', mimeType: 'video/mp4' } }) }
+    if (u.endsWith('/v1beta/files/abc123') && metode === 'GET') return respJson({ name: 'files/abc123', uri: 'https://generativelanguage.googleapis.com/v1beta/files/abc123', state: 'ACTIVE', mimeType: 'video/mp4' })
+    if (metode === 'DELETE') return respJson({})
+    const body = JSON.parse(init.body); isiGenerate = body
+    return respJson({ candidates: [{ content: { parts: [{ text: JSON.stringify({ kategori: [{ id: 'k2', skor: 80, keyakinan: 'sedang', alasan: 'x', level: 'baik', persyaratan: [{ butir: 'Tampil sampai akhir', wajib: true, status: 'terpenuhi' }] }] }) }] } }] })
+  }
+  const h5 = await nilaiTugasDenganAi('KUNCI', tugas, bhn(besar(600)))
+  const fd = isiGenerate.contents[0].parts.find((p) => p.fileData)
+  assert.equal(fd.fileData.fileUri, 'https://generativelanguage.googleapis.com/v1beta/files/abc123'); assert.equal(fd.fileData.mimeType, 'video/mp4')
+  assert.equal(isiGenerate.contents[0].parts.some((p) => p.inlineData && p.inlineData.mimeType === 'video/mp4'), false, 'video besar tidak inline')
+  assert.equal(isiGenerate.generationConfig.mediaResolution, 'MEDIA_RESOLUTION_MEDIUM', 'video panjang → MEDIUM')
+  assert.ok(isiGenerate.contents[0].parts[0].text.includes('menit:detik'))
+  assert.deepEqual(log.filter((x) => x.includes('files/abc123') || x.includes('/upload/')).map((x) => x.split(' ')[0]), ['POST', 'GET', 'DELETE'], 'urutan: unggah, cek status, hapus')
+  assert.ok(log.some((x) => x === 'DELETE /v1beta/files/abc123'), 'berkas Files API dihapus setelah analisis')
+  assert.equal(h5.kategori.find((k) => k.id === 'k2').skor, 80)
+
+  // berkas tetap dihapus walau panggilan model gagal
+  const log2 = []
+  globalThis.fetch = async (url, init = {}) => {
+    const u = String(url); const metode = init.method || 'GET'; log2.push(`${metode} ${u}`)
+    if (u.includes('/upload/v1beta/files')) return respJson({}, true, 200, { 'x-goog-upload-url': 'https://upload.test/sesi2' })
+    if (u === 'https://upload.test/sesi2') return respJson({ file: { name: 'files/zzz', uri: 'https://g/files/zzz', state: 'ACTIVE', mimeType: 'video/mp4' } })
+    if (metode === 'DELETE') return respJson({})
+    return respJson({ error: { message: 'kunci salah' } }, false, 403)
+  }
+  await assert.rejects(() => nilaiTugasDenganAi('K', tugas, bhn(besar(100))), /403/)
+  assert.ok(log2.some((x) => x.startsWith('DELETE') && x.endsWith('files/zzz')))
+
+  // gagal memulai unggah → galat jelas, tanpa memanggil model
+  let modelDipanggil = false
+  globalThis.fetch = async (url) => { if (String(url).includes('/upload/')) return respJson({ error: {} }, false, 500); modelDipanggil = true; return respJson({}) }
+  await assert.rejects(() => nilaiTugasDenganAi('K', tugas, bhn(besar(100))), /gagal disiapkan untuk analisis AI/)
+  assert.equal(modelDipanggil, false)
+
+  // pengumpulan tanpa video besar: tidak ada panggilan Files API
+  const log3 = []
+  globalThis.fetch = async (url, init = {}) => { log3.push(String(url)); return respJson({ candidates: [{ content: { parts: [{ text: '{"kategori":[]}' }] } }] }) }
+  await nilaiTugasDenganAi('K', tugas, bahan)
+  assert.ok(!log3.some((x) => x.includes('/upload/') || x.includes('/files/')))
 }
 console.log('SEMUA UJI LULUS')
