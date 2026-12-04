@@ -3,8 +3,12 @@ import { Link, useSearchParams } from 'react-router-dom'
 import type { AppUser } from '../../types/user'
 import type { Mapel, TipeTp, TujuanPembelajaran } from '../../types/akademik'
 import {
+  BOBOT_SAS_DEFAULT,
+  BOBOT_SAS_MAKS,
+  BOBOT_SLM_DEFAULT,
   LEVEL_LABEL,
   LEVEL_RANGE_DEFAULT,
+  bobotSlmSasEfektif,
   deleteTP,
   faseDariTingkatan,
   tingkatanDariKelas,
@@ -96,8 +100,8 @@ function formBaru(nomor: number): FormState {
     namaTp: '',
     cp: '',
     tipe: 'pengetahuan',
-    bobotSlm: '60',
-    bobotSas: '40',
+    bobotSlm: String(BOBOT_SLM_DEFAULT),
+    bobotSas: String(BOBOT_SAS_DEFAULT),
     levels: LEVEL_RANGE_DEFAULT.map((l) => ({ min: String(l.min), maks: String(l.maks), deskripsi: '' })),
   }
 }
@@ -109,8 +113,8 @@ function formDariTp(tp: TujuanPembelajaran): FormState {
     namaTp: tp.namaTp,
     cp: tp.cp || '',
     tipe: tp.tipe,
-    bobotSlm: String(tp.bobotSlm ?? 60),
-    bobotSas: String(tp.bobotSas ?? 40),
+    bobotSlm: String(bobotSlmSasEfektif(tp).slm),
+    bobotSas: String(bobotSlmSasEfektif(tp).sas),
     disiplinSeni: normalisasiDisiplinSeni(tp.disiplinSeni),
     levels: (tp.levels?.length === 4 ? tp.levels : LEVEL_RANGE_DEFAULT.map((l) => ({ ...l, deskripsi: '' }))).map(
       (l) => ({ min: String(l.min), maks: String(l.maks), deskripsi: l.deskripsi || '' }),
@@ -1128,6 +1132,9 @@ export default function SetupTp({ profile }: { profile: AppUser }) {
     if (![bSlm, bSas].every((v) => Number.isFinite(v) && v >= 0) || bSlm + bSas !== 100) {
       return show('Bobot SLM + SAS harus berjumlah tepat 100.', true)
     }
+    if (bSas > BOBOT_SAS_MAKS) {
+      return show(`Bobot SAS maksimal ${BOBOT_SAS_MAKS}% (SLM minimal ${100 - BOBOT_SAS_MAKS}%): SAS tidak boleh melebihi SLM.`, true)
+    }
     const levels = form.levels.map((l) => ({
       min: Number(l.min),
       maks: Number(l.maks),
@@ -1533,8 +1540,8 @@ export default function SetupTp({ profile }: { profile: AppUser }) {
                       namaTp: tp.namaTp,
                       cp: tp.cp,
                       tipe: tp.tipe,
-                      bobotSlm: tp.bobotSlm ?? 60,
-                      bobotSas: tp.bobotSas ?? 40,
+                      bobotSlm: bobotSlmSasEfektif(tp).slm,
+                      bobotSas: bobotSlmSasEfektif(tp).sas,
                       disiplinSeni: tp.disiplinSeni,
                       levels:
                         tp.levels?.length === 4
@@ -1797,7 +1804,7 @@ export default function SetupTp({ profile }: { profile: AppUser }) {
                             <Badge tone="green">{tp.tipe}</Badge>
                             {badgeDisiplin(tp)}
                             <Badge>
-                              SLM {tp.bobotSlm ?? 60}% · SAS {tp.bobotSas ?? 40}%
+                              SLM {bobotSlmSasEfektif(tp).slm}% · SAS {bobotSlmSasEfektif(tp).sas}%
                             </Badge>
                             {badgeSemester(tp)}
                           </span>
@@ -1947,7 +1954,7 @@ export default function SetupTp({ profile }: { profile: AppUser }) {
                                       <Badge tone="peach">KKTP {terisi}/{JUMLAH_LEVEL_KKTP}</Badge>
                                     )}
                                     <Badge>
-                                      SLM {tp.bobotSlm ?? 60}% · SAS {tp.bobotSas ?? 40}%
+                                      SLM {bobotSlmSasEfektif(tp).slm}% · SAS {bobotSlmSasEfektif(tp).sas}%
                                     </Badge>
                                     {badgeSemester(tp)}
                                   </span>
@@ -2362,7 +2369,7 @@ export default function SetupTp({ profile }: { profile: AppUser }) {
                         </label>
                       </div>
                       <p className="text-[11.5px] leading-relaxed text-muted">
-                        Dipakai kalau SAS TP ini diisi. Kalau SAS kosong, nilai akhir TP = SLM saja.
+                        Dipakai kalau SAS TP ini diisi (bawaan SLM 75% · SAS 25%; SAS maksimal 40%). Kalau SAS kosong, nilai akhir TP = SLM saja.
                       </p>
 
                       <div className="space-y-2.5">

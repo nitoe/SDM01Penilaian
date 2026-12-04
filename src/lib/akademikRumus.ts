@@ -47,24 +47,83 @@ export function mapelBerlakuDiTingkatan(mapel: Mapel | null | undefined, tingkat
 type Angka = number | string | null | undefined
 const kosong = (v: Angka) => v === '' || v === null || v === undefined
 
+/** Bobot default nilai akhir TP: SLM 75% + SAS 25% (v. 2026-12: SLM dasar rapor, SAS pelengkap). */
+export const BOBOT_SLM_DEFAULT = 75
+export const BOBOT_SAS_DEFAULT = 25
+/** Batas atas bobot SAS (dipaksa): tidak pernah melebihi SLM — SLM minimal 60%. */
+export const BOBOT_SAS_MAKS = 40
+
 /**
- * Nilai akhir satu TP. efektifSLM = STS bila STS > SLM, selain itu SLM.
- * SAS kosong → efektifSLM saja; SAS ada → campuran sesuai bobot TP (default 60/40).
+ * Bobot SLM/SAS efektif (persen, jumlah selalu 100) dari satu TP.
+ * - SAS = bobotSas (bila ada), selain itu 100 − bobotSlm, selain itu default 25.
+ * - SAS dipaksa ke rentang 0…BOBOT_SAS_MAKS; SLM = 100 − SAS.
+ * Pemaksaan ada di sini agar data lama/impor yang melanggar batas tetap terhitung benar.
+ */
+export function bobotSlmSasEfektif(
+  tp: Pick<TujuanPembelajaran, 'bobotSlm' | 'bobotSas'> | null | undefined,
+): { slm: number; sas: number } {
+  const ada = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+  const bSasTp = tp?.bobotSas
+  const bSlmTp = tp?.bobotSlm
+  let sas = BOBOT_SAS_DEFAULT
+  if (ada(bSasTp)) sas = bSasTp
+  else if (ada(bSlmTp)) sas = 100 - bSlmTp
+  sas = Math.min(BOBOT_SAS_MAKS, Math.max(0, sas))
+  return { slm: 100 - sas, sas }
+}
+
+/** Komponen SLM minimal yang dibutuhkan untuk menghitung jumlah penugasan. */
+type DokSlm = { slm?: Angka; slmKomponen?: { nilai: number; bobot?: number }[] | null } | null | undefined
+
+/**
+ * Jumlah penugasan SLM yang membentuk nilai SLM satu TP satu siswa.
+ * - SLM dari LMS: banyaknya komponen (`slmKomponen`) selama SLM masih sama dengan rata-rata berbobotnya.
+ * - SLM manual (tanpa rincian, atau sudah ditimpa guru sehingga berbeda dari rata-rata komponen): 1 penugasan.
+ */
+export function jumlahSumberSlm(dok: DokSlm): number {
+  const komp = Array.isArray(dok?.slmKomponen) ? dok.slmKomponen : []
+  if (!dok || !komp.length || kosong(dok.slm)) return 1
+  const bb = (k: { bobot?: number }) => (typeof k.bobot === 'number' && k.bobot > 0 ? k.bobot : 1)
+  const tot = komp.reduce((a, k) => a + bb(k), 0)
+  const rata = komp.reduce((a, k) => a + k.nilai * bb(k), 0) / tot
+  const slm = parseFloat(String(dok.slm))
+  return Math.abs(slm - rata) <= 0.1 ? komp.length : 1
+}
+
+/**
+ * SLM efektif: STS dipakai hanya bila lebih tinggi dari SLM, sebagai SATU penugasan tambahan
+ * dengan bobot setara rata-rata penugasan SLM (sehingga = (SLM × n + STS) / (n + 1), n = jumlah penugasan SLM).
+ * STS yang sama atau lebih rendah tidak dipakai. Tidak dibulatkan (pembulatan di nilai akhir TP).
+ */
+export function hitungSlmEfektif(nilaiSlm: Angka, nilaiSts: Angka = null, jumlahSumber = 1): number | null {
+  if (kosong(nilaiSlm)) return null
+  const slm = parseFloat(String(nilaiSlm))
+  if (kosong(nilaiSts)) return slm
+  const sts = parseFloat(String(nilaiSts))
+  if (!Number.isFinite(sts) || !(sts > slm)) return slm
+  const n = Number.isFinite(jumlahSumber) && jumlahSumber >= 1 ? Math.floor(jumlahSumber) : 1
+  return (slm * n + sts) / (n + 1)
+}
+
+/**
+ * Nilai akhir satu TP.
+ * SLM efektif (lihat hitungSlmEfektif); SLM kosong → null (SLM wajib diisi guru).
+ * SAS kosong → SLM efektif saja; SAS ada → SLM efektif × bobot SLM + SAS × bobot SAS
+ * (default 75/25, SAS maksimal 40% — lihat bobotSlmSasEfektif).
+ * `jumlahSumberSlm`: banyak penugasan pembentuk SLM (default 1); ambil dari jumlahSumberSlm(dokumen nilai_tp).
  */
 export function hitungNilaiAkhirTP(
   nilaiSlm: Angka,
   nilaiSas: Angka,
   tp: Pick<TujuanPembelajaran, 'bobotSlm' | 'bobotSas'> | null | undefined,
   nilaiSts: Angka = null,
+  jumlahSumber = 1,
 ): number | null {
-  if (kosong(nilaiSlm)) return null
-  const slm = parseFloat(String(nilaiSlm))
-  const sts = kosong(nilaiSts) ? null : parseFloat(String(nilaiSts))
-  const efektif = sts !== null && sts > slm ? sts : slm
+  const efektif = hitungSlmEfektif(nilaiSlm, nilaiSts, jumlahSumber)
+  if (efektif === null) return null
   if (kosong(nilaiSas)) return Math.round(efektif)
-  const bSlm = (tp?.bobotSlm ?? 60) / 100
-  const bSas = (tp?.bobotSas ?? 40) / 100
-  return Math.round(efektif * bSlm + parseFloat(String(nilaiSas)) * bSas)
+  const b = bobotSlmSasEfektif(tp)
+  return Math.round(efektif * (b.slm / 100) + parseFloat(String(nilaiSas)) * (b.sas / 100))
 }
 
 /** Level KKTP dari nilai akhir TP; di luar rentang → level terakhir (perilaku v2). */

@@ -1,5 +1,5 @@
 import type { TujuanPembelajaran } from '../types/akademik.ts'
-import { bobotTpDiSemester, hitungNilaiAkhirMapel, hitungNilaiAkhirTP, tentukanLevel } from './akademikRumus.ts'
+import { bobotTpDiSemester, hitungNilaiAkhirMapel, hitungNilaiAkhirTP, jumlahSumberSlm, tentukanLevel } from './akademikRumus.ts'
 
 // Rumus murni nilai STS/SAS untuk rapor cetak (ANTIREGRESI §21). Tanpa Firebase agar bisa diuji:
 // node --experimental-strip-types scripts/cek-laporan-cetak.mjs
@@ -35,16 +35,20 @@ export function bobotUntukSts(
 }
 
 type SumberSas = {
-  slm: PerTp<{ slm: number }>
+  slm: PerTp<{ slm: number; slmKomponen?: { nilai: number; bobot?: number }[] | null }>
   sts: PerTp<{ nilai: number }>
   sas: PerTp<{ nilai: number }>
   cakupanSas: Set<string>
 }
 
-/** Nilai akhir satu TP: SLM, STS (bila lebih tinggi menggantikan SLM), dan SAS hanya bila TP masuk cakupan SAS. */
+/**
+ * Nilai akhir satu TP: SLM, STS (bila lebih tinggi ditambahkan sebagai satu penugasan SLM lagi),
+ * dan SAS hanya bila TP masuk cakupan SAS. Bobot SLM/SAS per TP (default 75/25, SAS maks 40).
+ */
 function nilaiAkhirPerTp(tp: TpRumus & Pick<TujuanPembelajaran, 'tipe' | 'levels'>, data: SumberSas, siswaId: string) {
   const sas = data.cakupanSas.has(tp.id) ? (data.sas[tp.id]?.[siswaId]?.nilai ?? null) : null
-  return hitungNilaiAkhirTP(data.slm[tp.id]?.[siswaId]?.slm, sas, tp, data.sts[tp.id]?.[siswaId]?.nilai ?? null)
+  const dokSlm = data.slm[tp.id]?.[siswaId]
+  return hitungNilaiAkhirTP(dokSlm?.slm, sas, tp, data.sts[tp.id]?.[siswaId]?.nilai ?? null, jumlahSumberSlm(dokSlm))
 }
 
 /**

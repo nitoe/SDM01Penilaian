@@ -10,6 +10,7 @@ import {
   getNilaiTPKelas,
   getTPList,
   hitungNilaiAkhirTP,
+  jumlahSumberSlm,
   saveCakupanTP,
   saveNilaiAsesmenBatch,
   tingkatanDariKelas,
@@ -1108,7 +1109,7 @@ function Detail(props: {
                                 jenis === 'sas'
                                   ? `Harian ${slmN ?? '—'} · STS ${stsN ?? '—'}${
                                       teks.trim() !== '' && !invalid
-                                        ? ` · Akhir ${hitungNilaiAkhirTP(slmN, teks, t, stsN) ?? '—'}`
+                                        ? ` · Akhir ${hitungNilaiAkhirTP(slmN, teks, t, stsN, jumlahSumberSlm(props.slm[t.id]?.[s.id])) ?? '—'}`
                                         : ''
                                     }`
                                   : undefined

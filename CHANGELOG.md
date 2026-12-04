@@ -1,3 +1,31 @@
+## 2026-12-04 — Rumus nilai TP: STS jadi tambahan penugasan SLM, bobot bawaan SLM 75% / SAS 25%, SAS maksimal 40% (basis: package.json 0.1.0)
+
+### Latar
+- STS (sumatif tengah semester) tidak ada dalam Kurikulum Merdeka; di aplikasi ini STS adalah **SLM yang dilaksanakan serentak** atas kebijakan sekolah. Fungsinya hanya konfirmasi dan penguatan SLM, bukan komponen dengan bobot sendiri.
+- Nilai rapor diperoleh dari **SLM dan SAS**. SLM adalah dasar karena bersumber dari banyak penugasan selama pembelajaran. SAS (satu penugasan) tidak boleh mengalahkan SLM: tidak semua TP di-SAS-kan dan tes tertulis yang soalnya belum teruji validitasnya kurang tepat sebagai penentu utama.
+
+### Yang berubah
+- **STS lebih tinggi dari SLM → ditambahkan sebagai SATU penugasan SLM lagi** ke rata-rata SLM TP itu (bobot setara rata-rata bobot penugasan SLM). Rumus: `SLM efektif = (SLM × n + STS) / (n + 1)`, n = jumlah penugasan SLM. Sebelumnya STS yang lebih tinggi **menggantikan** SLM sepenuhnya. STS yang sama atau lebih rendah tidak dipakai (tetap).
+- **n** diambil dari `slmKomponen` (SLM sinkron LMS) selama `slm` masih sama dengan rata-rata berbobot komponen (toleransi 0,1). SLM yang diketik/ditimpa guru (beda dari rata-rata komponen) atau tanpa rincian dihitung **1 penugasan**.
+- **Bobot bawaan nilai TP: SLM 75% + SAS 25%** (sebelumnya 60/40). Berlaku di rumus, form Setup TP, impor JSON/Excel/templat, salin TP antar kelas, dan prompt/penyaring `generateAi`.
+- **Batas SAS maksimal 40% (dipaksa)**; SLM = 100 − SAS (jadi SLM selalu ≥ 60%). Dipaksa di: rumus (`bobotSlmSasEfektif`, data lama/impor yang melanggar tetap terhitung benar), `saveTP`/`importTPBatch`/`salinTPKeKelas`, validasi form Setup TP, impor, dan penyaring hasil AI.
+- **SLM kosong → nilai TP kosong** (tidak berubah, kini sengaja): setiap guru wajib mengisi SLM; STS/SAS tanpa SLM tidak menghasilkan nilai. Tidak ada pengalihan STS menjadi SLM.
+- Halaman Nilai STS & SAS: petunjuk «Akhir» memakai rumus yang sama dengan Rapor SAS.
+- Rapor STS (laporan tengah semester) **tidak berubah**: tetap STS murni dengan bobot `tpBobot` cakupan.
+- Berkas contoh `docs/tp-import-kelas5-faseC.json`: 137 TP diubah dari 60/40 ke 75/25 agar impor ulang tidak mengembalikan bobot lama.
+
+### Berkas
+- `src/lib/akademikRumus.ts` (konstanta `BOBOT_SLM_DEFAULT`/`BOBOT_SAS_DEFAULT`/`BOBOT_SAS_MAKS`, `bobotSlmSasEfektif`, `jumlahSumberSlm`, `hitungSlmEfektif`, `hitungNilaiAkhirTP` + parameter `jumlahSumber`), `src/lib/asesmenRumus.ts`, `src/lib/akademik.ts`, `src/lib/tpImport.ts`, `src/types/akademik.ts` (komentar), `src/pages/akademik/SetupTp.tsx`, `src/pages/akademik/NilaiStsSas.tsx`, `functions/generateAi.js`.
+- Skrip baru: `scripts/migrasi-bobot-tp.mjs` (hitung dan migrasi bobot TP lama; dry-run bawaan, cadangan nilai lama, pulihkan) dan `scripts/cek-migrasi-bobot-tp.mjs`.
+- Uji diperbarui: `scripts/cek-rumus-akademik.mjs`, `scripts/cek-rapor-sas.mjs`, `scripts/cek-generate-ai.mjs`, dan satu uji di `scripts/cek-laporan-cetak.mjs` (nilai SAS dengan bobot bawaan 75/25).
+
+### Yang perlu diketahui
+- **Data lama tidak berubah sendiri.** TP yang sudah tersimpan 60/40 tetap 60/40 sampai dimigrasi. Jalankan `node scripts/migrasi-bobot-tp.mjs --key=<kunci>` (dry-run: hanya menghitung), cek angkanya, lalu ulangi dengan `--apply`. Keputusan: semua TP dimigrasi ke 75/25 setelah jumlah yang terdampak diperiksa.
+- Rapor SAS dihitung dari data saat dibuka atau dicetak (`raporSas.ts`), jadi angka dapat bergeser setelah perubahan rumus dan migrasi bobot; rapor yang sudah dicetak di kertas tidak ikut berubah. Rapor STS tidak terpengaruh.
+- `functions/generateAi.js` berubah: perlu `firebase deploy --only functions` agar prompt dan penyaring TP bawaan AI (`generateTpAi`) memakai 75/25. Tanpa deploy, AI masih menyarankan 60/40 (tetap sah karena SAS = 40 adalah batas).
+- `firestore.rules` tidak diubah.
+- Fitur penyesuaian nilai minimal (batas bawah 65) **dibatalkan**; tidak ada kode untuk itu.
+
 ## 2026-11-26 — firestore.rules: koleksi `lms_tugas_hasil_ortu` (nilai dan status tugas untuk portal orang tua)
 
 - Menambah blok `match /lms_tugas_hasil_ortu/{id}` di bagian LMS. Hanya penambahan; tidak ada aturan lain yang diubah.

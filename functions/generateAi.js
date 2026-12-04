@@ -128,8 +128,8 @@ function susunPromptTpIpas(input, mapel, kelas, fase, elemen, teks, disiplin) {
     'Contoh gaya nama TP: "Melalui pengamatan dan pencatatan, murid menjelaskan bentuk dan fungsi pancaindra." — proses tersirat di awal, pemahaman di predikat.',
     'Nama TP: bahasa Indonesia, satu kalimat, terukur, sesuai fase dan kelas. Jangan menyalin utuh teks CP sebagai nama TP. Jangan mengubah makna CP resmi.',
     'tipe: "kinerja" bila unjuk kerja/pengamatan/penyelidikan/produk dominan; "pengetahuan" bila penekanan utama pada konsep/penjelasan tanpa unjuk kerja kuat.',
-    'bobotSlm dan bobotSas bilangan bulat, jumlah tepat 100. Default 60 dan 40 bila tidak ada alasan kuat.',
-    'Balas HANYA JSON: {"tp":[{"namaTp":"...","tipe":"kinerja","bobotSlm":60,"bobotSas":40}]}',
+    'bobotSlm dan bobotSas bilangan bulat, jumlah tepat 100, bobotSas maksimal 40 (SAS tidak boleh melebihi SLM). Default 75 dan 25 bila tidak ada alasan kuat.',
+    'Balas HANYA JSON: {"tp":[{"namaTp":"...","tipe":"kinerja","bobotSlm":75,"bobotSas":25}]}',
     satuUnit
       ? 'Array tp berisi tepat 1 objek.'
       : `Array tp berisi tepat ${jumlahUnit} objek, urut unit 1 sampai ${jumlahUnit}.`,
@@ -177,8 +177,8 @@ export function susunPromptTp(input) {
     'Jangan memotong, memperpanjang, atau mengubah teks CP. Jangan menyalin ulang teks CP sebagai nama TP.',
     'Nama TP operasional, terukur, sesuai fase dan kelas, bahasa Indonesia, satu kalimat.',
     'tipe: "pengetahuan" bila kognitif/konsep, "kinerja" bila unjuk kerja/praktik/produk.',
-    'bobotSlm dan bobotSas bilangan bulat, jumlah tepat 100. Default 60 dan 40 bila tidak ada alasan kuat.',
-    'Balas HANYA JSON: {"tp":[{"namaTp":"...","tipe":"pengetahuan","bobotSlm":60,"bobotSas":40}]}',
+    'bobotSlm dan bobotSas bilangan bulat, jumlah tepat 100, bobotSas maksimal 40 (SAS tidak boleh melebihi SLM). Default 75 dan 25 bila tidak ada alasan kuat.',
+    'Balas HANYA JSON: {"tp":[{"namaTp":"...","tipe":"pengetahuan","bobotSlm":75,"bobotSas":25}]}',
     'Minimal 1 TP, maksimal 6.',
   ].join(' ')
   const user = [
@@ -254,9 +254,16 @@ export function normalisasiTp(data) {
     const tipe = item?.tipe === 'kinerja' ? 'kinerja' : 'pengetahuan'
     let bobotSlm = Number(item?.bobotSlm)
     let bobotSas = Number(item?.bobotSas)
-    if (!Number.isFinite(bobotSlm) || !Number.isFinite(bobotSas) || bobotSlm + bobotSas !== 100) {
-      bobotSlm = 60
-      bobotSas = 40
+    // Aturan bobot: jumlah 100, SAS 0–40 (SAS tidak melebihi SLM); selain itu pakai default 75/25.
+    if (
+      !Number.isFinite(bobotSlm) ||
+      !Number.isFinite(bobotSas) ||
+      bobotSlm + bobotSas !== 100 ||
+      bobotSas < 0 ||
+      bobotSas > 40
+    ) {
+      bobotSlm = 75
+      bobotSas = 25
     }
     keluar.push({ namaTp, tipe, bobotSlm, bobotSas })
   }

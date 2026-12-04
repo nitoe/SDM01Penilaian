@@ -14,7 +14,7 @@ import {
   writeBatch,
 } from 'firebase/firestore'
 import { auth, db } from './firebase'
-import { faseDariTingkatan, LEVEL_RANGE_DEFAULT, tingkatanDariKelas } from './akademikRumus'
+import { bobotSlmSasEfektif, faseDariTingkatan, LEVEL_RANGE_DEFAULT, tingkatanDariKelas } from './akademikRumus'
 import { aliasNamaMapel } from './tpImport'
 import { adalahSeniBudaya, normalisasiDisiplinSeni } from './disiplinSeniRumus'
 import { MAPEL_BAWAAN } from './mapelBawaan'
@@ -244,8 +244,9 @@ export async function saveTP(p: TpPayload): Promise<void> {
     namaTp: p.namaTp,
     cp: p.cp || '',
     tipe: p.tipe === 'kinerja' ? 'kinerja' : 'pengetahuan',
-    bobotSlm: p.bobotSlm ?? 60,
-    bobotSas: p.bobotSas ?? 40,
+    // Bobot dipaksa: SAS 0–40%, SLM = 100 − SAS (default 75/25)
+    bobotSlm: bobotSlmSasEfektif(p).slm,
+    bobotSas: bobotSlmSasEfektif(p).sas,
     levels: p.levels,
   }
   if (p.mapel === 'Seni Budaya' && p.disiplinSeni) {
@@ -395,8 +396,8 @@ export async function importTPBatch(
           namaTp: it.namaTp,
           cp: it.cp || '',
           tipe: it.tipe === 'kinerja' ? 'kinerja' : 'pengetahuan',
-          bobotSlm: it.bobotSlm ?? 60,
-          bobotSas: it.bobotSas ?? 40,
+          bobotSlm: bobotSlmSasEfektif(it).slm,
+          bobotSas: bobotSlmSasEfektif(it).sas,
           levels: it.levels?.length === 4 ? it.levels : LEVEL_RANGE_DEFAULT.map((l) => ({ ...l, deskripsi: '' })),
           ...(adalahSeniBudaya(it.mapel) && normalisasiDisiplinSeni(it.disiplinSeni)
             ? { disiplinSeni: normalisasiDisiplinSeni(it.disiplinSeni) }
@@ -511,8 +512,8 @@ export async function salinTPKeKelas(opts: {
           namaTp: tp.namaTp,
           cp: tp.cp || '',
           tipe: tp.tipe === 'kinerja' ? 'kinerja' : 'pengetahuan',
-          bobotSlm: tp.bobotSlm ?? 60,
-          bobotSas: tp.bobotSas ?? 40,
+          bobotSlm: bobotSlmSasEfektif(tp).slm,
+          bobotSas: bobotSlmSasEfektif(tp).sas,
           levels:
             tp.levels?.length === 4
               ? tp.levels.map((l) => ({ min: l.min, maks: l.maks, deskripsi: l.deskripsi || '' }))

@@ -10,7 +10,7 @@
  *    Field materiBuku diabaikan.
  */
 
-import { LEVEL_RANGE_DEFAULT } from './akademikRumus'
+import { BOBOT_SAS_DEFAULT, BOBOT_SAS_MAKS, BOBOT_SLM_DEFAULT, bobotSlmSasEfektif, LEVEL_RANGE_DEFAULT } from './akademikRumus'
 import { adalahSeniBudaya, disiplinDariTeks, normalisasiDisiplinSeni } from './disiplinSeniRumus'
 import type { LevelKktp, TipeTp } from '../types/akademik'
 
@@ -144,6 +144,17 @@ function asNum(v: unknown, fallback: number): number {
   return Number.isFinite(n) ? n : fallback
 }
 
+/**
+ * Bobot SLM/SAS dari baris impor (JSON/Excel). Kosong → default 75/25. Hanya salah satu diisi → yang lain 100 − nilai.
+ * SAS dipaksa 0…BOBOT_SAS_MAKS, SLM = 100 − SAS (aturan sama dengan bobotSlmSasEfektif).
+ */
+function bobotImpor(slmMentah: unknown, sasMentah: unknown): { bobotSlm: number; bobotSas: number } {
+  const ada = (v: unknown) => v !== '' && v !== null && v !== undefined && Number.isFinite(Number(v))
+  const sas = ada(sasMentah) ? Number(sasMentah) : ada(slmMentah) ? 100 - Number(slmMentah) : undefined
+  const b = bobotSlmSasEfektif({ bobotSas: sas })
+  return { bobotSlm: b.slm, bobotSas: b.sas }
+}
+
 /** "5A" / "5" / 5 → "5" */
 export function normalisasiTingkatan(v: unknown): string {
   const digits = String(v ?? '').replace(/[^0-9]/g, '')
@@ -256,8 +267,7 @@ export function parseTpImport(data: unknown): TpImportHasil {
         namaTp,
         cp: cp || undefined,
         tipe: parseTipe(r.tipe),
-        bobotSlm: asNum(r.bobotSlm, 60),
-        bobotSas: asNum(r.bobotSas, 40),
+        ...bobotImpor(r.bobotSlm, r.bobotSas),
         levels: parseLevels(r.levels),
         code: clean(r.code) || undefined,
         source: clean(r.source) || undefined,
@@ -311,8 +321,7 @@ export function parseTpImport(data: unknown): TpImportHasil {
         namaTp,
         cp: clean(r.cp || r.element) || undefined,
         tipe: parseTipe(r.tipe),
-        bobotSlm: asNum(r.bobotSlm, 60),
-        bobotSas: asNum(r.bobotSas, 40),
+        ...bobotImpor(r.bobotSlm, r.bobotSas),
         levels: parseLevels(r.levels),
         code: clean(r.code) || undefined,
         source: clean(r.source) || undefined,
@@ -340,8 +349,7 @@ export function parseTpImport(data: unknown): TpImportHasil {
         namaTp,
         cp: clean(r.cp || r.element) || undefined,
         tipe: parseTipe(r.tipe),
-        bobotSlm: asNum(r.bobotSlm, 60),
-        bobotSas: asNum(r.bobotSas, 40),
+        ...bobotImpor(r.bobotSlm, r.bobotSas),
         levels: parseLevels(r.levels),
         disiplinSeni: ambilDisiplin(mapel, r),
       })
@@ -517,8 +525,8 @@ function barisContohTemplate(mapel?: string, kelas?: string): (string | number)[
     namaTp: 'Contoh: Membaca, menulis, dan membandingkan bilangan cacah sampai 100.000',
     cp: 'Bilangan',
     tipe: 'pengetahuan',
-    bobotSlm: 60,
-    bobotSas: 40,
+    bobotSlm: BOBOT_SLM_DEFAULT,
+    bobotSas: BOBOT_SAS_DEFAULT,
     disiplinSeni: adalahSeniBudaya(mapel) ? 'Seni Rupa' : undefined,
     levels: [
       { min: 0, maks: 60, deskripsi: 'belum konsisten membaca bilangan besar' },
@@ -619,9 +627,7 @@ export function parseTpExcelRows(rows: unknown[][]): TpImportHasil {
       if (desk) levels[lv]!.deskripsi = desk
     }
 
-    const bobotSlm = asNum(get(row, 'bobotSlm'), 60)
-    let bobotSas = asNum(get(row, 'bobotSas'), 40)
-    if (get(row, 'bobotSlm') !== '' && get(row, 'bobotSas') === '') bobotSas = 100 - bobotSlm
+    const { bobotSlm, bobotSas } = bobotImpor(get(row, 'bobotSlm'), get(row, 'bobotSas'))
 
     let disiplinSeni: string | undefined
     if (adalahSeniBudaya(mapel)) {
@@ -749,7 +755,7 @@ export async function buatExcelTp(opts?: {
     ['2. Kolom wajib: mapel, tingkatan, namaTp. nomorTp boleh dikosongkan (otomatis urut).'],
     ['3. kelas diisi rombel lengkap (contoh: 5A). TP kelas 5A tidak dipakai di 5B/5C.'],
     ['4. tipe: pengetahuan atau kinerja (default: pengetahuan).'],
-    ['5. bobotSlm + bobotSas sebaiknya 100 (default 60 dan 40).'],
+    [`5. bobotSlm + bobotSas harus 100 (default ${BOBOT_SLM_DEFAULT} dan ${BOBOT_SAS_DEFAULT}). bobotSas maksimal ${BOBOT_SAS_MAKS}; nilai lebih besar otomatis dipotong ke ${BOBOT_SAS_MAKS}.`],
     ['6. Level 1–4: min/maks dan deskripsi capaian rapor (KKTP). Deskripsi boleh dikosongkan — dilengkapi nanti di website.'],
     ['7. Baris yang namaTp-nya diawali "Contoh:" diabaikan saat impor.'],
     ['8. Nama mapel harus sama dengan di sistem (Al-Islam, Bahasa Indonesia, Matematika, IPAS, …).'],

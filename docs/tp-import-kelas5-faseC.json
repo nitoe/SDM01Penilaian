@@ -13,8 +13,8 @@
       "namaTp": "Melafalkan QS Al-A'la dengan menerapkan hukum nun sukun atau tanwin, serta menjelaskan pesan pokoknya tentang rasa syukur melalui penyajian lisan atau bagan sederhana.",
       "cp": "Al-Qur'an dan Hadis",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -51,8 +51,8 @@
       "namaTp": "Menjelaskan makna Asmaulhusna (Al-Qawiyy, Al-Qayyum, Al-Muhyiy, Al-Mumit, Al-Ba'is) dan menyajikan contoh konkret perilaku mandiri dan bermanfaat bagi sesama berdasarkan nilai nama-nama tersebut.",
       "cp": "Aqidah",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -89,8 +89,8 @@
       "namaTp": "Menunjukkan adab berdoa dan sikap tawakal kepada Allah Swt. dengan menyimulasikan tata cara berdoa yang benar serta mencatat pengalaman bertawakal dalam jurnal keseharian.",
       "cp": "Akhlak",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -127,8 +127,8 @@
       "namaTp": "Membedakan macam-macam puasa sunah beserta ketentuan dan hikmahnya, lalu menyusun kalender atau rencana pribadi untuk mempraktikkan puasa sunah secara bertahap.",
       "cp": "Fiqih",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -165,8 +165,8 @@
       "namaTp": "Menceritakan kronologi peristiwa Hijrah Nabi Muhammad saw. dan mengidentifikasi nilai keberanian serta kolaborasi untuk diterapkan sebagai komitmen dalam kegiatan kerja kelompok di kelas.",
       "cp": "Sejarah Peradaban Islam",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -203,8 +203,8 @@
       "namaTp": "Melafalkan QS Al-Hujurat/49:13 dengan menerapkan hukum mad tabii, mad wajib muttasil, dan mad jaiz munfasil, serta menjelaskan pesan pokoknya tentang sikap moderat dan menghargai perbedaan.",
       "cp": "Al-Qur'an dan Hadis",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -241,8 +241,8 @@
       "namaTp": "Menjelaskan makna beriman kepada Hari Akhir beserta dalilnya, dan menyajikan contoh sikap gemar beramal saleh sebagai wujud keimanan tersebut dalam kehidupan sehari-hari.",
       "cp": "Aqidah",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -279,8 +279,8 @@
       "namaTp": "Menjelaskan prinsip akhlak terhadap non-Muslim dan menunjukkan contoh sikap toleran serta menghargai perbedaan dalam kehidupan di sekolah dan dalam kehidupan bernegara.",
       "cp": "Akhlak",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -317,8 +317,8 @@
       "namaTp": "Membedakan infak, sedekah, dan hadiah beserta hikmahnya, lalu menyusun contoh rencana berbagi, termasuk berinfak dan bersedekah melalui Lazismu.",
       "cp": "Fiqih",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -355,8 +355,8 @@
       "namaTp": "Menceritakan latar belakang dan proses Fathu Makkah serta mengidentifikasi nilai keberanian dan pengampunan untuk diterapkan dalam kehidupan sehari-hari.",
       "cp": "Sejarah Peradaban Islam",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -393,8 +393,8 @@
       "namaTp": "Mengidentifikasi dan mencatat informasi penting dari teks nonsastra aural sederhana (pengumuman, berita pendek, percakapan) yang dibacakan atau diperdengarkan, dengan respons yang tepat.",
       "cp": "Menyimak",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -431,8 +431,8 @@
       "namaTp": "Menjelaskan hubungan antarbagian informasi (sebab-akibat atau urutan kejadian) dari teks aural yang diperdengarkan.",
       "cp": "Menyimak",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -469,8 +469,8 @@
       "namaTp": "Membaca lancar kata-kata dengan pola kombinasi huruf yang kompleks (gabungan konsonan, kata serapan) dari teks tertulis otentik berbahasa Indonesia.",
       "cp": "Membaca dan Memirsa",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -507,8 +507,8 @@
       "namaTp": "Menganalisis informasi dan nilai-nilai dalam teks nonsastra dan sastra berbentuk visual dan/atau audiovisual.",
       "cp": "Membaca dan Memirsa",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -545,8 +545,8 @@
       "namaTp": "Mempresentasikan gagasan dari satu jenis teks (laporan pengamatan sederhana atau hasil diskusi kelompok) secara efektif dan santun di depan kelas.",
       "cp": "Berbicara dan Mempresentasikan",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -583,8 +583,8 @@
       "namaTp": "Menyampaikan perasaan dan imajinasi secara lisan dalam bentuk sastra sederhana (pembacaan cerita atau puisi pendek karya sendiri) dengan diksi sederhana.",
       "cp": "Berbicara dan Mempresentasikan",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -621,8 +621,8 @@
       "namaTp": "Menulis laporan hasil pengamatan sederhana terhadap objek atau peristiwa nyata di sekitar, dengan urutan yang sistematis dan kalimat majemuk dasar.",
       "cp": "Menulis",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -659,8 +659,8 @@
       "namaTp": "Menulis cerita pendek berdasarkan pengalaman pribadi dengan struktur awal-tengah-akhir yang jelas dan rangkaian kalimat yang bervariasi.",
       "cp": "Menulis",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -697,8 +697,8 @@
       "namaTp": "Menulis cerita imajinatif pendek dengan tokoh, latar, dan alur sederhana, menggunakan minimal satu contoh kosakata bermakna konotatif.",
       "cp": "Menulis",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -735,8 +735,8 @@
       "namaTp": "Menulis teks berisi gagasan atau pendapat sederhana tentang suatu topik dengan alasan pendukung, menggunakan kalimat majemuk (karena, sehingga, meskipun).",
       "cp": "Menulis",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -773,8 +773,8 @@
       "namaTp": "Peserta didik dapat menjelaskan pengertian dan ciri-ciri karya sastra fiksi serta memberikan contoh bentuknya (novel, puisi, cerpen).",
       "cp": "Karya Sastra",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -811,8 +811,8 @@
       "namaTp": "Peserta didik dapat mengidentifikasi unsur intrinsik karya sastra fiksi (tema, tokoh, penokohan, alur, latar, amanat, sudut pandang) dan membedakannya dari unsur ekstrinsik.",
       "cp": "Karya Sastra",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -849,8 +849,8 @@
       "namaTp": "Peserta didik dapat menerapkan teknik membaca puisi yang tepat (lafal, intonasi, ekspresi, jeda) saat membacakan puisi.",
       "cp": "Karya Sastra",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -887,8 +887,8 @@
       "namaTp": "Peserta didik dapat menjelaskan pengertian dan ciri-ciri majas serta membedakan jenis majas (metafora, hiperbola, simile, personifikasi, ironi, litotes, sarkasme).",
       "cp": "Menulis Majas",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -925,8 +925,8 @@
       "namaTp": "Peserta didik dapat mengidentifikasi dan menggunakan majas yang sesuai dalam kalimat atau teks sederhana.",
       "cp": "Menulis Majas",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -963,8 +963,8 @@
       "namaTp": "Peserta didik dapat membedakan makna denotatif dan konotatif pada kata atau frasa dalam teks.",
       "cp": "Menulis Majas",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1001,8 +1001,8 @@
       "namaTp": "Peserta didik dapat menjelaskan pengertian, ciri-ciri, jenis (nonfiksi murni dan nonfiksi kreatif), struktur, dan unsur karya nonfiksi.",
       "cp": "Informasi dari Teks Nonfiksi",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1039,8 +1039,8 @@
       "namaTp": "Peserta didik dapat memilah informasi penting dari teks nonfiksi dengan teknik membaca sekilas (skimming) dan membaca memindai (scanning).",
       "cp": "Informasi dari Teks Nonfiksi",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1077,8 +1077,8 @@
       "namaTp": "Peserta didik dapat menjelaskan pengertian, ciri-ciri, dan struktur pantun (sampiran dan isi; pola sajak).",
       "cp": "Pantun",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1115,8 +1115,8 @@
       "namaTp": "Peserta didik dapat membedakan jenis pantun (nasihat, jenaka, agama, peribahasa, teka-teki) dan menyusun pantun sederhana sesuai jenisnya.",
       "cp": "Pantun",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1153,8 +1153,8 @@
       "namaTp": "Peserta didik dapat menyebutkan nama mata pelajaran dan hobi dalam bahasa Inggris (history, math, geography, English, music, art, PE, science, dan kegiatan sejenis).",
       "cp": "Interests and Hobbies",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1191,8 +1191,8 @@
       "namaTp": "Peserta didik dapat menggunakan kata sifat interesting, boring, easy, dan hard untuk menyatakan minat atau penilaian terhadap mata pelajaran/hobi.",
       "cp": "Interests and Hobbies",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1229,8 +1229,8 @@
       "namaTp": "Peserta didik dapat memahami dan menyebutkan waktu dalam bahasa Inggris (o'clock, half past, a quarter past, a quarter to, a.m., p.m.).",
       "cp": "Busy Weekends",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1267,8 +1267,8 @@
       "namaTp": "Peserta didik dapat menyebutkan kegiatan akhir pekan (play a game, study, sing songs, coloring) dan perasaan terkait (bored, excited, tired).",
       "cp": "Busy Weekends",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1305,8 +1305,8 @@
       "namaTp": "Peserta didik dapat mengidentifikasi bahan benda (plastic, metal, glass, card, paper, wood, glue) dan sifatnya (heavy, light, soft, hard) dalam bahasa Inggris.",
       "cp": "The Science Competition",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1343,8 +1343,8 @@
       "namaTp": "Peserta didik dapat mengenali bunyi fonik awal pl, bl, pr, br, sl, sw, sm, sn pada kata-kata sederhana (mis. plastic, black, project, bridge, slow, swim, small, snow).",
       "cp": "The Science Competition",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1381,8 +1381,8 @@
       "namaTp": "Peserta didik dapat menyebutkan bagian tubuh dinosaurus dalam bahasa Inggris (head, neck, teeth, wing, tail).",
       "cp": "Dinosaurs",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1419,8 +1419,8 @@
       "namaTp": "Peserta didik dapat mendeskripsikan dinosaurus dengan kata sifat famous, dangerous, interesting, dan popular, termasuk perbandingan sederhana.",
       "cp": "Dinosaurs",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1457,8 +1457,8 @@
       "namaTp": "Peserta didik dapat menyebutkan empat musim (spring, summer, autumn, winter) dan dua belas bulan (January–December) dalam bahasa Inggris.",
       "cp": "Festivals and Holidays",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1495,8 +1495,8 @@
       "namaTp": "Peserta didik dapat menghubungkan bulan atau musim dengan konteks perayaan/liburan sederhana (mis. New Year di winter).",
       "cp": "Festivals and Holidays",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1533,8 +1533,8 @@
       "namaTp": "Peserta didik dapat menggunakan angka urut (1st–31st) untuk menyatakan tanggal, termasuk tanggal ulang tahun.",
       "cp": "The Birthday Party",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1571,8 +1571,8 @@
       "namaTp": "Peserta didik dapat menyebutkan kegiatan pesta (play games, make snacks, do magic) dan tempat terkait (restaurant, cinema, circus).",
       "cp": "The Birthday Party",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1609,8 +1609,8 @@
       "namaTp": "Peserta didik dapat menyebutkan nama-nama pekerjaan dalam bahasa Inggris (businessman/businesswoman, secretary, cook, waiter/waitress, engineer, fireman, policeman/policewoman).",
       "cp": "Off to Work",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1647,8 +1647,8 @@
       "namaTp": "Peserta didik dapat menghubungkan pekerjaan dengan tempat kerjanya (office, factory, fire station, police station, university).",
       "cp": "Off to Work",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1685,8 +1685,8 @@
       "namaTp": "Peserta didik dapat menyebutkan arah mata angin (north, south, east, west) dan tempat umum (bus stop, hotel, museum, post office, theater, hospital).",
       "cp": "Getting Around",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1723,8 +1723,8 @@
       "namaTp": "Peserta didik dapat memahami dan menyusun petunjuk jalan sederhana (go straight, turn left/right, on the corner, walk one block, cross the road).",
       "cp": "Getting Around",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1761,8 +1761,8 @@
       "namaTp": "Menyimak dan memahami isi teks geguritan (pupuh magatru, maskumambang) serta wawangsalan/tatarucingan yang diperdengarkan dengan respons yang tepat.",
       "cp": "Menyimak",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1799,8 +1799,8 @@
       "namaTp": "Menyimak sajak Sunda dan syair lagu (kawih) sederhana, lalu menyebutkan gagasan pokok dan pesan yang disampaikan.",
       "cp": "Menyimak",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1837,8 +1837,8 @@
       "namaTp": "Menyimak teks eksposisi dan argumentasi sederhana berbahasa Sunda, lalu mencatat informasi penting dan alasan pendukung yang disampaikan.",
       "cp": "Menyimak",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1875,8 +1875,8 @@
       "namaTp": "Membaca dan memahami teks geguritan (pupuh magatru) sederhana berbahasa Sunda serta mengidentifikasi strukturnya.",
       "cp": "Membaca dan Memirsa",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1913,8 +1913,8 @@
       "namaTp": "Membaca dan memahami teks sajak Sunda sederhana, mengidentifikasi ciri sajak, serta mengenal perkembangan sajak Sunda.",
       "cp": "Membaca dan Memirsa",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1951,8 +1951,8 @@
       "namaTp": "Membaca dan memahami teks eksposisi sederhana berbahasa Sunda tentang ragam makanan khas tradisional Sunda.",
       "cp": "Membaca dan Memirsa",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -1989,8 +1989,8 @@
       "namaTp": "Membaca dan memahami teks argumentasi sederhana dalam bahasa Sunda serta mengidentifikasi ciri dan strukturnya.",
       "cp": "Membaca dan Memirsa",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2027,8 +2027,8 @@
       "namaTp": "Menghafal, mengidentifikasi, dan membaca aksara swara (u, o), aksara ngalagena (ja, nya, ta, da), serta rarangkén (panolong, pamepet, paneuleung, pamaèh) beserta fungsinya dengan benar.",
       "cp": "Membaca dan Memirsa",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2065,8 +2065,8 @@
       "namaTp": "Menyanyikan teks geguritan (pupuh magatru dan pupuh maskumambang) serta mendiskusikan isinya secara santun.",
       "cp": "Berbicara dan Menyajikan",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2103,8 +2103,8 @@
       "namaTp": "Membaca dan mendeklamasikan sajak Sunda sederhana dengan intonasi dan ekspresi yang sesuai.",
       "cp": "Berbicara dan Menyajikan",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2141,8 +2141,8 @@
       "namaTp": "Berbicara dan berdiskusi tentang makanan tradisional khas Sunda menggunakan bahasa Sunda yang komunikatif.",
       "cp": "Berbicara dan Menyajikan",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2179,8 +2179,8 @@
       "namaTp": "Menjelaskan isi teks argumentasi sederhana berbahasa Sunda secara lisan dengan alasan yang runtut.",
       "cp": "Berbicara dan Menyajikan",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2217,8 +2217,8 @@
       "namaTp": "Menuliskan perbandingan teks geguritan dengan tatarucingan dan wawangsalan dalam bahasa Sunda sederhana.",
       "cp": "Menulis",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2255,8 +2255,8 @@
       "namaTp": "Membedakan makna kata denotatif dan konotatif serta menulis dan menggunakan kata jadian dalam kalimat bahasa Sunda.",
       "cp": "Menulis",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2293,8 +2293,8 @@
       "namaTp": "Menuliskan dan mengenal istilah tempat atau geografi dalam bahasa Sunda serta menyusun kalimat keadaan (kalimah kaayaan) sederhana.",
       "cp": "Menulis",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2331,8 +2331,8 @@
       "namaTp": "Menuliskan kata, frasa, dan kalimat sederhana berbahasa Sunda mengenai buah-buahan, umbi, dan makanan tradisional khas Sunda, serta menulis syair lagu sederhana tentang makanan khas Sunda.",
       "cp": "Menulis",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2369,8 +2369,8 @@
       "namaTp": "Menyusun dan menuliskan kalimat argumentatif sederhana, membedakan serta mengubah kalimat aktif dan pasif, dan menggunakan sinonim dalam bahasa Sunda.",
       "cp": "Menulis",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2407,8 +2407,8 @@
       "namaTp": "Menuliskan aksara swara (u, o), aksara ngalagena (ja, nya, ta, da), dan rarangkén (panolong, pamepet, paneuleung, pamaèh) dengan tepat serta menerapkannya dalam kata atau kalimat sederhana.",
       "cp": "Menulis",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2445,8 +2445,8 @@
       "namaTp": "Mengukur dan membandingkan respons tubuh (detak jantung, frekuensi napas) sebelum dan sesudah aktivitas fisik, lalu merefleksikan kaitannya dengan kebiasaan menjaga kesehatan diri sendiri.",
       "cp": "Sistem Organ Tubuh dan Kesehatan",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2483,8 +2483,8 @@
       "namaTp": "Menjelaskan struktur dan fungsi dasar organ-organ utama tubuh manusia (jantung, paru-paru, organ pencernaan) menggunakan model atau diagram sebagai pengetahuan pendukung.",
       "cp": "Sistem Organ Tubuh dan Kesehatan",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2521,8 +2521,8 @@
       "namaTp": "Mengamati komponen biotik dan abiotik di satu area lingkungan serta mengidentifikasi kemungkinan hubungan atau pengaruh antarkomponen tersebut.",
       "cp": "Ekosistem",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2559,8 +2559,8 @@
       "namaTp": "Merencanakan dan melaksanakan percobaan sederhana untuk menguji pengaruh satu faktor lingkungan terhadap pertumbuhan tanaman, dengan panduan yang dikurangi secara bertahap menuju kemandirian.",
       "cp": "Ekosistem",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2597,8 +2597,8 @@
       "namaTp": "Melakukan eksperimen tentang perambatan bunyi dan pemantulan cahaya pada berbagai bahan atau permukaan, lalu menjelaskan kaitannya dengan fenomena sehari-hari.",
       "cp": "Gelombang Bunyi dan Cahaya",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2635,8 +2635,8 @@
       "namaTp": "Menjelaskan letak dan kondisi geografis Indonesia (posisi antara dua benua dan dua samudra, bentang kepulauan) menggunakan peta konvensional atau digital.",
       "cp": "Letak Geografis Indonesia",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2673,8 +2673,8 @@
       "namaTp": "Menumbuhkan rasa ingin tahu terhadap sejarah perjuangan dan keragaman budaya di lingkungan sekitar tempat tinggal, dengan merujuk pembelajaran pada Pendidikan Pancasila.",
       "cp": "Sejarah dan Keragaman Budaya",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2711,8 +2711,8 @@
       "namaTp": "Mengamati dan mengklasifikasikan jenis-jenis kegiatan ekonomi (produksi, distribusi, konsumsi) di lingkungan sekitar rumah atau sekolah.",
       "cp": "Kegiatan Ekonomi Masyarakat",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2749,8 +2749,8 @@
       "namaTp": "Memahami karakter pelajar Muhammadiyah",
       "cp": "Manhaj",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2787,8 +2787,8 @@
       "namaTp": "Memahami sejarah berdirinya Muhammadiyah dan Aisyiyah, serta organisasi otonom Muhammadiyah",
       "cp": "Sejarah",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2825,8 +2825,8 @@
       "namaTp": "Membaca, menulis, menentukan nilai tempat, serta membandingkan dan mengurutkan bilangan cacah sampai 100.000.",
       "cp": "Bilangan",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2863,8 +2863,8 @@
       "namaTp": "Melakukan operasi pengurangan bersusun dengan peminjaman berganda secara konsisten dan akurat.",
       "cp": "Bilangan",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2901,8 +2901,8 @@
       "namaTp": "Melakukan operasi pembagian bersusun dengan pembagi lebih dari satu digit secara konsisten dan akurat.",
       "cp": "Bilangan",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2939,8 +2939,8 @@
       "namaTp": "Menyelesaikan masalah sehari-hari yang berkaitan dengan KPK dan FPB.",
       "cp": "Bilangan",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -2977,8 +2977,8 @@
       "namaTp": "Menyelesaikan masalah sehari-hari yang berkaitan dengan uang (transaksi, kembalian, perbandingan harga) menggunakan operasi hitung bilangan cacah.",
       "cp": "Bilangan",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3015,8 +3015,8 @@
       "namaTp": "Membandingkan, mengurutkan, dan mengoperasikan penjumlahan serta pengurangan pecahan, termasuk pecahan campuran.",
       "cp": "Bilangan",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3053,8 +3053,8 @@
       "namaTp": "Melakukan operasi perkalian dan pembagian pecahan dengan bilangan asli, serta mengubah pecahan ke bentuk pecahan lain yang setara.",
       "cp": "Bilangan",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3091,8 +3091,8 @@
       "namaTp": "Memahami simbol kesetaraan sebagai hubungan antara dua nilai, bukan sekadar penanda hasil.",
       "cp": "Aljabar",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3129,8 +3129,8 @@
       "namaTp": "Menemukan nilai yang belum diketahui dalam kalimat matematika yang melibatkan keempat operasi hitung pada bilangan cacah sampai 1.000.",
       "cp": "Aljabar",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3167,8 +3167,8 @@
       "namaTp": "Mengidentifikasi, meniru, dan mengembangkan pola bilangan membesar dan mengecil yang melibatkan perkalian dan pembagian.",
       "cp": "Aljabar",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3205,8 +3205,8 @@
       "namaTp": "Bernalar secara proporsional untuk menyelesaikan masalah sehari-hari dengan rasio satuan sederhana.",
       "cp": "Aljabar",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3243,8 +3243,8 @@
       "namaTp": "Menentukan keliling dan luas persegi, persegi panjang, dan segitiga melalui pemahaman konsep pengukuran, bukan rumus hafalan.",
       "cp": "Pengukuran",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3281,8 +3281,8 @@
       "namaTp": "Menentukan keliling dan luas segi banyak sederhana serta bangun gabungan dari bangun-bangun dasar.",
       "cp": "Pengukuran",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3319,8 +3319,8 @@
       "namaTp": "Menghitung durasi waktu termasuk konversi antarsatuan dan situasi lintas tengah malam.",
       "cp": "Pengukuran",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3357,8 +3357,8 @@
       "namaTp": "Mengukur besar sudut pada bangun datar dan mengklasifikasikan jenis sudut (lancip, siku-siku, tumpul).",
       "cp": "Pengukuran",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3395,8 +3395,8 @@
       "namaTp": "Mengonstruksi dan mengurai bangun ruang (kubus dan balok) melalui manipulasi fisik, serta mengenali visualisasi spasial dari berbagai sisi.",
       "cp": "Geometri",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3433,8 +3433,8 @@
       "namaTp": "Membandingkan karakteristik antarbangun datar dan antarbangun ruang berdasarkan jumlah sisi, rusuk, dan titik sudut.",
       "cp": "Geometri",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3471,8 +3471,8 @@
       "namaTp": "Menentukan lokasi pada peta atau bidang yang menggunakan sistem berpetak (koordinat sederhana).",
       "cp": "Geometri",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3509,8 +3509,8 @@
       "namaTp": "Mengurutkan, membandingkan, dan menyajikan data hasil pengukuran atau pengamatan dalam bentuk piktogram, diagram batang, dan tabel frekuensi.",
       "cp": "Analisis Data dan Peluang",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3547,8 +3547,8 @@
       "namaTp": "Mengenal secara informal konsep nilai rata-rata, nilai tengah, dan nilai yang paling sering muncul dari sekumpulan data sederhana.",
       "cp": "Analisis Data dan Peluang",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3585,8 +3585,8 @@
       "namaTp": "Menentukan kejadian dengan kemungkinan lebih besar atau lebih kecil melalui eksplorasi konkret.",
       "cp": "Analisis Data dan Peluang",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3623,8 +3623,8 @@
       "namaTp": "Menceritakan kronologi sejarah kelahiran Pancasila secara berurutan menggunakan kata-kata sendiri.",
       "cp": "Pancasila",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3661,8 +3661,8 @@
       "namaTp": "Menunjukkan perilaku yang meneladani satu sikap spesifik tokoh perumus Pancasila secara konsisten dalam keseharian di sekolah.",
       "cp": "Pancasila",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3699,8 +3699,8 @@
       "namaTp": "Mengenali kehadiran nilai-nilai kelima sila secara bersamaan dalam satu situasi sosial yang akrab dengan keseharian siswa.",
       "cp": "Pancasila",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3737,8 +3737,8 @@
       "namaTp": "Menjelaskan gagasan pokok pada setiap alinea Pembukaan UUD 1945 dengan kata-kata sendiri.",
       "cp": "UUD 1945",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3775,8 +3775,8 @@
       "namaTp": "Mengidentifikasi contoh norma, hak, dan kewajiban dalam lingkup keluarga dan sekolah sebagai dasar menjadi warga negara yang baik.",
       "cp": "UUD 1945",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3813,8 +3813,8 @@
       "namaTp": "Mempraktikkan musyawarah untuk membuat kesepakatan dan aturan bersama di lingkungan kelas, serta menerapkannya secara konsisten.",
       "cp": "UUD 1945",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3851,8 +3851,8 @@
       "namaTp": "Mengumpulkan dan menyajikan informasi tentang keberagaman budaya asal keluarga teman-teman sekelas.",
       "cp": "Bhinneka Tunggal Ika",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3889,8 +3889,8 @@
       "namaTp": "Menunjukkan sikap menghormati dan menjaga keberagaman budaya yang ditemukan di lingkungan sekitar melalui perilaku konkret sehari-hari.",
       "cp": "Bhinneka Tunggal Ika",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3927,8 +3927,8 @@
       "namaTp": "Menunjukkan rasa ingin tahu terhadap sejarah lingkungan tempat tinggal sebagai bagian dari keberagaman dan dinamika sejarah bangsa.",
       "cp": "Bhinneka Tunggal Ika",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -3965,8 +3965,8 @@
       "namaTp": "Mengenal letak kabupaten atau kota dan provinsi tempat tinggal sebagai bagian dari wilayah Negara Kesatuan Republik Indonesia menggunakan peta.",
       "cp": "NKRI",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4003,8 +4003,8 @@
       "namaTp": "Menunjukkan perilaku gotong royong yang menjaga persatuan di lingkungan sekolah melalui kegiatan nyata.",
       "cp": "NKRI",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4041,8 +4041,8 @@
       "namaTp": "Mengenali dan menirukan pola irama sederhana menggunakan anggota tubuh dan alat musik ritmis yang tersedia di sekolah.",
       "cp": "Semester 1 — Fondasi Irama",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4079,8 +4079,8 @@
       "namaTp": "Menjelaskan unsur rupa dan prinsip desain yang ditemukan pada benda nyata di sekitar sekolah, lalu mengapresiasi, menguji teknik, menciptakan, dan memajang karya berdasarkan pengamatan langsung.",
       "cp": "Proyek 1 — Tekstur dan Lingkungan",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4117,8 +4117,8 @@
       "namaTp": "Mengenal istilah musik dasar (tempo, dinamika, ritme) melalui pengalaman langsung.",
       "cp": "Semester 1 — Fondasi Irama",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4155,8 +4155,8 @@
       "namaTp": "Menguji coba variasi teknik penggunaan alat dan bahan untuk membuat karya yang mewakili pengalaman atau perasaan pribadi melalui rangkaian mengalami, mengapresiasi, dan berpikir artistik.",
       "cp": "Proyek 2 — Warna dan Ekspresi",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4193,8 +4193,8 @@
       "namaTp": "Memberikan umpan balik sederhana terhadap penampilan musik teman menggunakan istilah dasar yang telah dikenal.",
       "cp": "Semester 1 — Fondasi Irama",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4231,8 +4231,8 @@
       "namaTp": "Mengenal simbol notasi musik paling dasar (not panjang dan pendek) sebagai pengantar literasi musik bertahap.",
       "cp": "Semester 2 — Notasi dan Penciptaan",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4269,8 +4269,8 @@
       "namaTp": "Mengeksplorasi bunyi dari material sederhana di lingkungan sekitar untuk menemukan variasi bunyi.",
       "cp": "Semester 2 — Notasi dan Penciptaan",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4307,8 +4307,8 @@
       "namaTp": "Membuat dan mengembangkan pola irama sederhana berdasarkan idiom musik dari daerah asal keluarga masing-masing siswa.",
       "cp": "Semester 2 — Notasi dan Penciptaan",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4345,8 +4345,8 @@
       "namaTp": "Menunjukkan minat dan rasa ingin tahu dalam kegiatan bermusik sebagai indikator keberhasilan proses, bukan vonis bakat individual.",
       "cp": "Semester 2 — Notasi dan Penciptaan",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4383,8 +4383,8 @@
       "namaTp": "Memahami ungkapan sapaan perjumpaan serta pertanyaan dan jawaban sederhana yang disimak, lalu memilih respons yang tepat.",
       "cp": "Menyimak",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4421,8 +4421,8 @@
       "namaTp": "Mengucapkan ungkapan sapaan perjumpaan serta pertanyaan dan jawaban sederhana dalam percakapan berpasangan dengan lafal yang jelas.",
       "cp": "Berbicara",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4459,8 +4459,8 @@
       "namaTp": "Membaca dan memahami ungkapan sapaan perjumpaan serta pertanyaan dan jawaban sederhana dalam dialog pendek.",
       "cp": "Membaca",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4497,8 +4497,8 @@
       "namaTp": "Menulis ungkapan sapaan perjumpaan serta pertanyaan dan jawaban sederhana sesuai dengan kaidah penulisan.",
       "cp": "Menulis",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4535,8 +4535,8 @@
       "namaTp": "Memahami ungkapan sapaan perpisahan serta pertanyaan dan jawaban sederhana yang disimak, lalu memilih respons yang tepat.",
       "cp": "Menyimak",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4573,8 +4573,8 @@
       "namaTp": "Mengucapkan ungkapan sapaan perpisahan serta pertanyaan dan jawaban sederhana dalam percakapan berpasangan dengan lafal yang jelas.",
       "cp": "Berbicara",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4611,8 +4611,8 @@
       "namaTp": "Membaca dan memahami ungkapan sapaan perpisahan serta pertanyaan dan jawaban sederhana dalam dialog pendek.",
       "cp": "Membaca",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4649,8 +4649,8 @@
       "namaTp": "Menulis ungkapan sapaan perpisahan serta pertanyaan dan jawaban sederhana sesuai dengan kaidah penulisan.",
       "cp": "Menulis",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4687,8 +4687,8 @@
       "namaTp": "Memahami pertanyaan dan jawaban sederhana tentang profesi atau pekerjaan yang disimak, serta menyebutkan profesi yang dimaksud.",
       "cp": "Menyimak",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4725,8 +4725,8 @@
       "namaTp": "Menanyakan dan menyebutkan profesi sendiri maupun orang lain dalam percakapan sederhana dengan lafal yang jelas.",
       "cp": "Berbicara",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4763,8 +4763,8 @@
       "namaTp": "Membaca dan memahami teks pendek tentang profesi atau pekerjaan beserta pertanyaan dan jawaban sederhananya.",
       "cp": "Membaca",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4801,8 +4801,8 @@
       "namaTp": "Menulis kalimat sederhana tentang profesi atau pekerjaan sesuai dengan kaidah penulisan.",
       "cp": "Menulis",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4840,8 +4840,8 @@
       "namaTp": "Melakukan teknik dasar lari (start, langkah, finis) dan lompat (awalan, tumpuan, mendarat) dengan koreksi teknis eksplisit dari guru, sebagai pemulihan fondasi yang absen dari CP.",
       "cp": "Terampil Bergerak",
       "tipe": "kinerja",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4876,8 +4876,8 @@
       "namaTp": "Melakukan teknik dasar lempar-tangkap dan menendang dengan akurasi yang meningkat melalui latihan berulang dan terstruktur.",
       "cp": "Terampil Bergerak",
       "tipe": "kinerja",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4912,8 +4912,8 @@
       "namaTp": "Melakukan rangkaian gerak dasar senam lantai sederhana (guling depan, sikap lilin, keseimbangan) dengan teknik yang benar dan aman.",
       "cp": "Terampil Bergerak",
       "tipe": "kinerja",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4948,8 +4948,8 @@
       "namaTp": "Berpartisipasi dalam permainan kelompok (bola besar/kecil sederhana) sambil menerapkan satu-dua aturan fair play yang dipahami secara konkret.",
       "cp": "Belajar Melalui Gerak",
       "tipe": "kinerja",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -4984,8 +4984,8 @@
       "namaTp": "Menjalankan satu peran sederhana dalam tim (menyerang/bertahan/mendukung) untuk mendukung keberhasilan kelompok, dengan penekanan pada kerja sama nyata.",
       "cp": "Belajar Melalui Gerak",
       "tipe": "kinerja",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -5020,8 +5020,8 @@
       "namaTp": "Berpartisipasi secara nyata dan terukur dalam aktivitas jasmani terjadwal, dicatat dalam jurnal aktivitas mingguan.",
       "cp": "Bergaya Hidup Aktif",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -5056,8 +5056,8 @@
       "namaTp": "Menjelaskan secara sederhana pengaruh aktivitas fisik teratur terhadap tubuh, berdasarkan pengalaman pribadi dari jurnal aktivitas yang telah dijalani.",
       "cp": "Bergaya Hidup Aktif",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -5092,8 +5092,8 @@
       "namaTp": "Melakukan pemanasan yang sistematis dan tepat (peregangan, mobilisasi sendi) sebelum setiap aktivitas fisik, sebagai kebiasaan wajib yang dipraktikkan secara konsisten.",
       "cp": "Memilih Hidup yang Menyehatkan",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -5128,8 +5128,8 @@
       "namaTp": "Mengenali tanda-tanda cedera ringan dan langkah dasar mencari bantuan orang dewasa/tenaga terpercaya.",
       "cp": "Memilih Hidup yang Menyehatkan",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,
@@ -5164,8 +5164,8 @@
       "namaTp": "Mengidentifikasi makanan sehat sederhana yang menunjang aktivitas fisik berdasarkan pengamatan kandungan gizi pada kemasan makanan sehari-hari.",
       "cp": "Memilih Hidup yang Menyehatkan",
       "tipe": "pengetahuan",
-      "bobotSlm": 60,
-      "bobotSas": 40,
+      "bobotSlm": 75,
+      "bobotSas": 25,
       "levels": [
         {
           "min": 0,

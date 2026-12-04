@@ -33,7 +33,7 @@ export interface TujuanPembelajaran {
   namaTp: string
   cp?: string
   tipe: TipeTp
-  /** Bobot SLM/SAS di dalam satu TP (persen, default 60/40). */
+  /** Bobot SLM/SAS di dalam satu TP (persen, default 75/25; SAS dipaksa 0–40, SLM = 100 − SAS). */
   bobotSlm?: number
   bobotSas?: number
   /**

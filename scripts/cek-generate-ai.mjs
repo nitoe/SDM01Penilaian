@@ -52,8 +52,19 @@ const tp = normalisasiTp({
 assert.equal(tp.length, 2)
 assert.equal(tp[0].tipe, 'pengetahuan')
 assert.equal(tp[1].tipe, 'pengetahuan')
-assert.equal(tp[1].bobotSlm, 60)
-assert.equal(tp[1].bobotSas, 40)
+assert.equal(tp[1].bobotSlm, 75)
+assert.equal(tp[1].bobotSas, 25)
+// SAS > 40 tidak dipakai → default 75/25; SAS ≤ 40 dengan jumlah 100 dipertahankan
+const tpBobot = normalisasiTp({
+  tp: [
+    { namaTp: 'A', bobotSlm: 40, bobotSas: 60 },
+    { namaTp: 'B', bobotSlm: 70, bobotSas: 30 },
+  ],
+})
+assert.equal(tpBobot[0].bobotSlm, 75)
+assert.equal(tpBobot[0].bobotSas, 25)
+assert.equal(tpBobot[1].bobotSlm, 70)
+assert.equal(tpBobot[1].bobotSas, 30)
 
 const kk = normalisasiKktp({ deskripsi: ['a', 'b', 'c', 'd', 'e'] })
 assert.deepEqual(kk, ['a', 'b', 'c', 'd'])

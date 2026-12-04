@@ -103,7 +103,7 @@ cek('muatan: Bahasa Arab & Kemuhammadiyahan = yayasan', muatanMapel('Bahasa Arab
 cek('muatan: Al-Islam dan lainnya = wajib', muatanMapel('Al-Islam') === 'wajib' && muatanMapel('IPAS') === 'wajib')
 const slm = { t1: { a: { slm: 70 } }, t2: { a: { slm: 80 } } }
 const sas = { t1: { a: { nilai: 90 } }, t2: { a: { nilai: 100 } } }
-cek('SAS: gabung SLM+SAS per TP lalu bobot = 82', nilaiSasMapel([tp1, tp2], { slm, sts: {}, sas, cakupanSas: new Set(['t1', 't2']) }, 'a', '1') === 82)
+cek('SAS: gabung SLM+SAS per TP (bobot bawaan 75/25: TP1 75, TP2 85) lalu bobot = 79', nilaiSasMapel([tp1, tp2], { slm, sts: {}, sas, cakupanSas: new Set(['t1', 't2']) }, 'a', '1') === 79)
 
 
 // ── Nama file PDF cetak ──

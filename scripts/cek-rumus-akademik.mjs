@@ -1,27 +1,83 @@
 // Uji rumus nilai Akademik. Jalankan: node --experimental-strip-types scripts/cek-rumus-akademik.mjs
 import assert from 'node:assert/strict'
 import {
+  BOBOT_SAS_MAKS, bobotSlmSasEfektif, hitungSlmEfektif, jumlahSumberSlm,
   bobotTpDiSemester,
   hitungNilaiAkhirTP, hitungNilaiAkhirMapel, normalisasiAlokasiTp, normalisasiPersenBobotMapel,
   tentukanLevel, tpMasukSemester, validasiLevels,
 } from '../src/lib/akademikRumus.ts'
 
-const tp = { bobotSlm: 60, bobotSas: 40, tipe: 'pengetahuan', levels: [
+const levels = [
   { min: 0, maks: 60, deskripsi: 'a' }, { min: 61, maks: 75, deskripsi: 'b' },
-  { min: 76, maks: 85, deskripsi: 'c' }, { min: 86, maks: 100, deskripsi: 'd' } ] }
+  { min: 76, maks: 85, deskripsi: 'c' }, { min: 86, maks: 100, deskripsi: 'd' } ]
+const tp = { bobotSlm: 75, bobotSas: 25, tipe: 'pengetahuan', levels }
 
 // SAS kosong → SLM saja
 assert.equal(hitungNilaiAkhirTP(80, null, tp), 80)
 assert.equal(hitungNilaiAkhirTP(80, '', tp), 80)
-// SLM 80, SAS 90 → 80*.6 + 90*.4 = 84
-assert.equal(hitungNilaiAkhirTP(80, 90, tp), 84)
-// STS lebih tinggi menggantikan SLM; STS lebih rendah diabaikan
-assert.equal(hitungNilaiAkhirTP(70, null, tp, 85), 85)
+// SLM 80, SAS 90 → 80*.75 + 90*.25 = 82,5 → 83
+assert.equal(hitungNilaiAkhirTP(80, 90, tp), 83)
+// TP lama yang masih tersimpan 60/40 tetap dihitung 60/40 (80*.6 + 90*.4 = 84)
+assert.equal(hitungNilaiAkhirTP(80, 90, { bobotSlm: 60, bobotSas: 40 }), 84)
+// TP tanpa bobot tersimpan → default 75/25
+assert.equal(hitungNilaiAkhirTP(80, 90, {}), 83)
+assert.equal(hitungNilaiAkhirTP(80, 90, null), 83)
+
+// ── Bobot dipaksa: SAS 0–40, SLM = 100 − SAS ──
+assert.equal(BOBOT_SAS_MAKS, 40)
+assert.deepEqual(bobotSlmSasEfektif(null), { slm: 75, sas: 25 })
+assert.deepEqual(bobotSlmSasEfektif({ bobotSlm: 60, bobotSas: 40 }), { slm: 60, sas: 40 })
+assert.deepEqual(bobotSlmSasEfektif({ bobotSlm: 40, bobotSas: 60 }), { slm: 60, sas: 40 }) // SAS > 40 dipotong
+assert.deepEqual(bobotSlmSasEfektif({ bobotSlm: 20, bobotSas: 80 }), { slm: 60, sas: 40 })
+assert.deepEqual(bobotSlmSasEfektif({ bobotSlm: 100, bobotSas: 0 }), { slm: 100, sas: 0 })
+assert.deepEqual(bobotSlmSasEfektif({ bobotSlm: 70 }), { slm: 70, sas: 30 }) // hanya SLM → SAS = sisanya
+assert.deepEqual(bobotSlmSasEfektif({ bobotSlm: 30 }), { slm: 60, sas: 40 }) // sisanya 70 → dipotong 40
+assert.deepEqual(bobotSlmSasEfektif({ bobotSas: -5 }), { slm: 100, sas: 0 })
+// nilai TP memakai bobot yang sudah dipaksa: SAS 60 → 40 (SLM 60)
+assert.equal(hitungNilaiAkhirTP(80, 90, { bobotSlm: 40, bobotSas: 60 }), 84)
+
+// ── STS = satu penugasan SLM tambahan, hanya bila lebih tinggi ──
+// SLM 75 dari dua penugasan (70, 80), STS 90 → (75×2 + 90)/3 = 80
+assert.equal(hitungSlmEfektif(75, 90, 2), 80)
+assert.equal(hitungNilaiAkhirTP(75, null, tp, 90, 2), 80)
+// SLM satu penugasan / manual (n = 1): rata-rata SLM dan STS
+assert.equal(hitungSlmEfektif(70, 85), 77.5)
+assert.equal(hitungNilaiAkhirTP(70, null, tp, 85), 78)
+// STS lebih rendah atau sama → tidak dipakai
 assert.equal(hitungNilaiAkhirTP(90, null, tp, 60), 90)
-// SLM kosong → null
+assert.equal(hitungNilaiAkhirTP(90, null, tp, 90), 90)
+assert.equal(hitungSlmEfektif(90, 90, 3), 90)
+// STS kosong / tidak valid → SLM apa adanya
+assert.equal(hitungSlmEfektif(80, null, 2), 80)
+assert.equal(hitungSlmEfektif(80, '', 2), 80)
+assert.equal(hitungSlmEfektif(80, 'x', 2), 80)
+// n tidak valid → dianggap 1
+assert.equal(hitungSlmEfektif(70, 90, 0), 80)
+assert.equal(hitungSlmEfektif(70, 90, NaN), 80)
+// STS naik lalu SAS: SLM 70, STS 90 (n=1 → 80), SAS 60 → 80×.75 + 60×.25 = 75
+assert.equal(hitungNilaiAkhirTP(70, 60, tp, 90), 75)
+// SLM kosong → null (SLM wajib), walaupun STS/SAS ada
 assert.equal(hitungNilaiAkhirTP(null, 90, tp), null)
-// nilai 0 sah (bukan kosong)
+assert.equal(hitungNilaiAkhirTP('', 90, tp, 95), null)
+assert.equal(hitungNilaiAkhirTP(null, null, tp, 95), null)
+// nilai 0 sah (bukan kosong); STS menaikkan SLM 0
 assert.equal(hitungNilaiAkhirTP(0, null, tp), 0)
+assert.equal(hitungSlmEfektif(0, 80, 1), 40)
+
+// ── jumlah penugasan SLM ──
+const komp = [{ nilai: 70, bobot: 1 }, { nilai: 80, bobot: 1 }]
+assert.equal(jumlahSumberSlm({ slm: 75, slmKomponen: komp }), 2) // SLM LMS = rata-rata komponen
+assert.equal(jumlahSumberSlm({ slm: 75.04, slmKomponen: komp }), 2) // toleransi pembulatan
+assert.equal(jumlahSumberSlm({ slm: 90, slmKomponen: komp }), 1) // guru menimpa manual → 1 penugasan
+assert.equal(jumlahSumberSlm({ slm: 85, slmKomponen: [] }), 1)
+assert.equal(jumlahSumberSlm({ slm: 85 }), 1)
+assert.equal(jumlahSumberSlm({ slm: null, slmKomponen: komp }), 1)
+assert.equal(jumlahSumberSlm(null), 1)
+assert.equal(jumlahSumberSlm(undefined), 1)
+// berbobot: (70×1 + 80×3)/4 = 77,5 → n = 2 (bobot STS = rata-rata bobot, jadi hanya jumlah yang berperan)
+assert.equal(jumlahSumberSlm({ slm: 77.5, slmKomponen: [{ nilai: 70, bobot: 1 }, { nilai: 80, bobot: 3 }] }), 2)
+// tanpa bobot pada komponen = bobot 1
+assert.equal(jumlahSumberSlm({ slm: 80, slmKomponen: [{ nilai: 70 }, { nilai: 80 }, { nilai: 90 }] }), 3)
 
 // Level
 assert.equal(tentukanLevel(61, tp).index, 1)
