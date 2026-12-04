@@ -1,0 +1,8887 @@
+{
+  "proyek": "sdm01kukusan-2e735",
+  "koleksi": "tp_kktp",
+  "target": {
+    "slm": 75,
+    "sas": 25
+  },
+  "dibuat": "2026-12-04T03:51:32.847Z",
+  "perubahan": [
+    {
+      "id": "00AqbGLbczrJBartNia1",
+      "mapel": "Bahasa Sunda",
+      "kelas": "4A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "0IOlrHC3mQo6EW3zAqSw",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "1C",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "0IrXgyqvjJk65j368b0W",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "6B",
+      "nomorTp": 10,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "0LYkecFXgtricUg1ujVl",
+      "mapel": "Bahasa Arab",
+      "kelas": "5B",
+      "nomorTp": 8,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "0R2JTG5kAe4ZuvbdpgaC",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "6A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "0YpKtY0AQ8Q2KRvvR8hn",
+      "mapel": "Bahasa Inggris",
+      "kelas": "6A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "0ocbd0tqgHLhRK2uLJca",
+      "mapel": "Bahasa Inggris",
+      "kelas": "3C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "0opJUKvV132TIWPwOUJd",
+      "mapel": "Matematika",
+      "kelas": "5C",
+      "nomorTp": 9,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "0xYp95X2Su4OOXWxoocZ",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "2B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "1A0xoXTKw6wx6GNNGrm3",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "5A",
+      "nomorTp": 16,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "1JKrd5rY8vea9FCoIJ2X",
+      "mapel": "Matematika",
+      "kelas": "3B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "1JnjjdNBPg6aaJUZc7tF",
+      "mapel": "Matematika",
+      "kelas": "6A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "1K3yfddHxgFqAhWfZlDs",
+      "mapel": "PJOK",
+      "kelas": "5C",
+      "nomorTp": 10,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "1huhjgUcIir9reC4Hupt",
+      "mapel": "Al-Islam",
+      "kelas": "1A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "1qAuWgu32CzZuDUGVcaT",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "6B",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "1ynljVahhNQhUwgsjVSL",
+      "mapel": "Seni Budaya",
+      "kelas": "3C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "29pbYWaEfQltmQzyqP7L",
+      "mapel": "Matematika",
+      "kelas": "4A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "2AIwRLp4yyaUQJ3onRui",
+      "mapel": "Informatika",
+      "kelas": "5C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "2CBWVQngS6ZfWlUTlAMw",
+      "mapel": "Matematika",
+      "kelas": "5B",
+      "nomorTp": 6,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "2ES6RFppI7zV9kXjJL58",
+      "mapel": "Matematika",
+      "kelas": "5B",
+      "nomorTp": 15,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "2NZ3XR9yTb2Q99AKY3oi",
+      "mapel": "Kemuhammadiyahan",
+      "kelas": "4B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "2RewbKNGxWxQQM5VBmzD",
+      "mapel": "PJOK",
+      "kelas": "5B",
+      "nomorTp": 8,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "2TeqWfJj0qkhimLiRPx0",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "2B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "2g5Svam9W5fYv15KAeOE",
+      "mapel": "Matematika",
+      "kelas": "5C",
+      "nomorTp": 6,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "2nVUPfAz51ObCZ4j7B4i",
+      "mapel": "Matematika",
+      "kelas": "5B",
+      "nomorTp": 17,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "2tDsDgJ5X6236SOLXUqq",
+      "mapel": "Matematika",
+      "kelas": "5B",
+      "nomorTp": 8,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "2unPDvLFhC1DLQiB1LEZ",
+      "mapel": "Bahasa Inggris",
+      "kelas": "1C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "2vt1zRixKC844suWRDzl",
+      "mapel": "Bahasa Inggris",
+      "kelas": "2A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "32PY47oYwrHq3ETpIiFY",
+      "mapel": "Al-Islam",
+      "kelas": "3A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "35kOXw34RMEptBhz8RLj",
+      "mapel": "Informatika",
+      "kelas": "4A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "3DD9aZLC10tkwsID3tqc",
+      "mapel": "Matematika",
+      "kelas": "5A",
+      "nomorTp": 15,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "3DkSOe2Wxt0cToVmemn1",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "5B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "3ESDJihnXxUCMu0iBxtQ",
+      "mapel": "Bahasa Arab",
+      "kelas": "3C",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "3GpADlhYc18k1eNMJlkY",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "2A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "3NX9mjvDMtDHw4cBEuT0",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "5A",
+      "nomorTp": 9,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "3ToGDLWpiQdn9c5ExfgW",
+      "mapel": "Bahasa Arab",
+      "kelas": "5B",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "3Y0btAzSWUS61BKExkyD",
+      "mapel": "Matematika",
+      "kelas": "5A",
+      "nomorTp": 19,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "3cJz8ImpOUF4zh5E1zRr",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "1B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "3dbxoRxh5mvPgHihYTiH",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "4A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "3jP2WiLTH0Zn2znu1BXp",
+      "mapel": "Bahasa Arab",
+      "kelas": "6A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "3nmwkERi2WMHZfIFZDvD",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "6B",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "42D6v3ZasLmAQPivY2a1",
+      "mapel": "Seni Budaya",
+      "kelas": "3B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "42cJrevDSAPyDTi9PUh7",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5B",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "42mo596kkbemOzAIsUdn",
+      "mapel": "Matematika",
+      "kelas": "5C",
+      "nomorTp": 16,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "48CSnT8gdpuqMcwhYfT0",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "5A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "49BBo1fGqT7Hg2Thtweq",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "6B",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "4ANVx2pWH1rOoaqOAtel",
+      "mapel": "PJOK",
+      "kelas": "6A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "4B2n6URJFnAigbldelNu",
+      "mapel": "Bahasa Sunda",
+      "kelas": "6B",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "4BivruECXaAUc5NWRzkl",
+      "mapel": "Matematika",
+      "kelas": "5C",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "4CvfMMFXzWTiGWgCnDJK",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "2B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "4HHAJ8hCck4ZNvHejMSo",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "5A",
+      "nomorTp": 12,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "4dGeLR9LL3lmxOiK6w46",
+      "mapel": "Matematika",
+      "kelas": "5B",
+      "nomorTp": 19,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "4dIQ6nRMNkM2vbaTrT1M",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "2A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "4dllBRpnuHkrQ2CUHaPe",
+      "mapel": "Seni Budaya",
+      "kelas": "6B",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "4fIrExIwpQAtvxFnsQau",
+      "mapel": "Al-Islam",
+      "kelas": "6A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "4fy2hTorlpJbqrLp1IJo",
+      "mapel": "Bahasa Arab",
+      "kelas": "5C",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "4iQsMoWTJlJsi03Fv0M8",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "3A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "4jnVLFEXUgXSPAzizewQ",
+      "mapel": "Bahasa Arab",
+      "kelas": "3B",
+      "nomorTp": 6,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "4lZOHdmzLovSsQH1HorF",
+      "mapel": "Bahasa Inggris",
+      "kelas": "5A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "4qc4xN2RxxGBmravOCjn",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "5A",
+      "nomorTp": 8,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "4ucovmmGUoyiMX7BqqvV",
+      "mapel": "Seni Budaya",
+      "kelas": "5B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "52Q4ueVbmJFWpDUtfKsu",
+      "mapel": "Seni Budaya",
+      "kelas": "5A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "558YLTvGHp0mMGU9NHPC",
+      "mapel": "Matematika",
+      "kelas": "5A",
+      "nomorTp": 20,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "55FFzgVhhmUKhtDtzPNf",
+      "mapel": "Seni Budaya",
+      "kelas": "1A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "5VQguiFdZY9aaXQVB8qQ",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "5A",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "5ZzPHOV7mW0fU9Aya5l0",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "4A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "5cBQayIwEt10cOzz1RkU",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "4A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "5fEETT5hPQcaKPnS5tvE",
+      "mapel": "Seni Budaya",
+      "kelas": "5A",
+      "nomorTp": 9,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "5fakwirZMLXvOt6Ul9YD",
+      "mapel": "Bahasa Arab",
+      "kelas": "5A",
+      "nomorTp": 7,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "5mc5YvZbg6fzUufTxRCw",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "5C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "6DMxy1hxBRq0OaPlnbfE",
+      "mapel": "Kemuhammadiyahan",
+      "kelas": "5A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "6GEnsbR8fxDUWA8ZSwcG",
+      "mapel": "Bahasa Sunda",
+      "kelas": "1A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "6JhonjqPVDRgi9qN6gIj",
+      "mapel": "Matematika",
+      "kelas": "4A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "6MnQ172l1yWuG8c6WptO",
+      "mapel": "Matematika",
+      "kelas": "6A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "6gawMs7kr89q7GD8a76I",
+      "mapel": "Seni Budaya",
+      "kelas": "1B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "6ihgJs8xUWcGPvtUbVDd",
+      "mapel": "Matematika",
+      "kelas": "1B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "6pRJHtG5KaKFXzyDFEc3",
+      "mapel": "Bahasa Arab",
+      "kelas": "6B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "6rd8Q7lW8uEchnMVQCcq",
+      "mapel": "PJOK",
+      "kelas": "3A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "71UqDeIasP3Lk00eS21c",
+      "mapel": "Seni Budaya",
+      "kelas": "4B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "71pbFtQSpvunBmSKnasG",
+      "mapel": "Al-Islam",
+      "kelas": "3A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "775SwyvHP3j3nBWbUG9l",
+      "mapel": "PJOK",
+      "kelas": "1C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "79OjPXVeIjgvdjBQO9m7",
+      "mapel": "Matematika",
+      "kelas": "5C",
+      "nomorTp": 11,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "7X2M97fFMSxXuWNWLZ03",
+      "mapel": "Matematika",
+      "kelas": "6B",
+      "nomorTp": 7,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "7ZYnbUuBA1cg1oWplE7f",
+      "mapel": "Al-Islam",
+      "kelas": "5C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "7ez0qTBOSz9JDVrRF6E1",
+      "mapel": "PJOK",
+      "kelas": "3B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "7iPr5MZByZPkZLTXD7Fu",
+      "mapel": "Matematika",
+      "kelas": "6B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "7mtudqYNzxIM5gmIE5F9",
+      "mapel": "PJOK",
+      "kelas": "3A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "7yPB7ECZHcpX12UwWYuY",
+      "mapel": "Al-Islam",
+      "kelas": "5A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "82PHdjN4sEj6yvUszPs3",
+      "mapel": "Bahasa Sunda",
+      "kelas": "3B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "82oMiQDPI8oT0vXlxEqJ",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "6B",
+      "nomorTp": 7,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "84fHPc24lS9NJszqWbj1",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "85aYpbQrXZRJQxW071O8",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "5A",
+      "nomorTp": 14,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "88i8QfwlQTMYPfIASP0K",
+      "mapel": "Bahasa Arab",
+      "kelas": "5A",
+      "nomorTp": 6,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "8E4tezZmOVEWMJP8Zgdd",
+      "mapel": "Al-Islam",
+      "kelas": "3A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "8EqsGkEUyLVLpnV0GsAf",
+      "mapel": "PJOK",
+      "kelas": "1C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "8Gi7SGilXJx8viOzngYP",
+      "mapel": "Kemuhammadiyahan",
+      "kelas": "4A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "8JDsLA9aFsGzhPO3pp1d",
+      "mapel": "Bahasa Inggris",
+      "kelas": "4B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "8LjpE4HAJNfGrCUXu4zb",
+      "mapel": "Informatika",
+      "kelas": "5B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "8PJAhJo4HExqSVFSt8IE",
+      "mapel": "Matematika",
+      "kelas": "5A",
+      "nomorTp": 17,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "8YQjmJLRlLPgojkplQ8W",
+      "mapel": "Bahasa Arab",
+      "kelas": "5A",
+      "nomorTp": 11,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "8jU3C05URcNSdpltfHQi",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "3C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "90qGc82YuKvTeiok9Ono",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "6B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "9Ki1QxB7nTyrHpffjLai",
+      "mapel": "Matematika",
+      "kelas": "5C",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "9R3Nr8xutCymcBMx2TzY",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "5B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "9T7xHMAiMp3tzfsu1IEs",
+      "mapel": "Al-Islam",
+      "kelas": "6B",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "9XO6CPb9hSCKg842JqQo",
+      "mapel": "Al-Islam",
+      "kelas": "5B",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "9ZovDTMX6S1SXaJMkJwK",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "4A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "9dAWfIeKtERH6oJsvGw5",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "2A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "9h93U2yJWHapSp14gsEH",
+      "mapel": "Seni Budaya",
+      "kelas": "2A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "9j3EY8gT1lvkKJml49TY",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "5B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "9j5Gb2VNQ3uOuci309tb",
+      "mapel": "Bahasa Arab",
+      "kelas": "5A",
+      "nomorTp": 10,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "9lzDqdsbI8e2BXh1Af6F",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "6A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "9mf5qxyJ0tTKAMEAxncm",
+      "mapel": "Matematika",
+      "kelas": "2B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "9v5lWxEnQUBFfPGjh7gL",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "3B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "AExzdHZ7oO93w6mvbNHL",
+      "mapel": "Bahasa Arab",
+      "kelas": "5C",
+      "nomorTp": 9,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Ad30a80E6B8SwSiPOur5",
+      "mapel": "PJOK",
+      "kelas": "5B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "AedGLEu9tf8etAlYJB08",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Ar3LPUcAl2TwhKKoGeiW",
+      "mapel": "Kemuhammadiyahan",
+      "kelas": "3C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "B9KEAvjTdwRhFyJXDykf",
+      "mapel": "Pendidikan Jasmani, Olahraga, dan Kesehatan",
+      "kelas": "5A",
+      "nomorTp": 8,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "BJ4IeXZ3yeqW15jJsBz1",
+      "mapel": "Al-Islam",
+      "kelas": "1A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "BRhlmTCat6LptxPpg9hY",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "3B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "BTVVdvsAvcm765sLJRhy",
+      "mapel": "Bahasa Arab",
+      "kelas": "5A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "BUr1gq12myJnaSN7dfsR",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "6A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "BW1n0nxvQTb68rJZ0l9Q",
+      "mapel": "Matematika",
+      "kelas": "5C",
+      "nomorTp": 14,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "BaDbXJz1JDnTO082crG3",
+      "mapel": "Bahasa Sunda",
+      "kelas": "6A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "BbTl9ETGf1vWsjrJ4cbO",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "5B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "BbdLE9WmT1GasWOwMlf5",
+      "mapel": "Bahasa Arab",
+      "kelas": "5B",
+      "nomorTp": 11,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "BhHck0AGCcHW57hpdJM6",
+      "mapel": "Pendidikan Jasmani, Olahraga, dan Kesehatan",
+      "kelas": "4A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "BjBT4nOvuoec4CcthCvh",
+      "mapel": "Bahasa Arab",
+      "kelas": "3A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "BkEgt3d6GmhOTHk9cTrL",
+      "mapel": "Matematika",
+      "kelas": "5C",
+      "nomorTp": 19,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "BncvkiXfPjfl9UXjpr00",
+      "mapel": "Matematika",
+      "kelas": "1A",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "BuIyIWzIuBhfeW2CXzOc",
+      "mapel": "Matematika",
+      "kelas": "5A",
+      "nomorTp": 14,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "BxRDeaikvUZB0u1cxgzs",
+      "mapel": "Bahasa Inggris",
+      "kelas": "3A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "C18daItp5LUuLCdTskQS",
+      "mapel": "PJOK",
+      "kelas": "5B",
+      "nomorTp": 7,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "C7tue9Uu0OZQ4wIK5eHD",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "6B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "CBQIbs0CECeCzNrlOkqS",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "5A",
+      "nomorTp": 20,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "CDbr17SWIfdmXAiJArcO",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "5A",
+      "nomorTp": 18,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "CFKmRzAntnuNARUjZ6co",
+      "mapel": "Bahasa Arab",
+      "kelas": "4B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "CILzI8M2TfyoH4rLp4Qm",
+      "mapel": "Al-Islam",
+      "kelas": "6B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "CIYmBB5W9B68H64Da5y2",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "5A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "CKeARZOrggcsTQUwrx68",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "1B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "CN5Tna4z2SXQszYnIy21",
+      "mapel": "Bahasa Sunda",
+      "kelas": "6B",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "CWC5b1HmMjNKLwLyKbx5",
+      "mapel": "Bahasa Sunda",
+      "kelas": "4B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "CjEZ2rj0nXLaS9FSnw6W",
+      "mapel": "Matematika",
+      "kelas": "4A",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "CkiQV0RBcIoCnI1fr3Ph",
+      "mapel": "Bahasa Arab",
+      "kelas": "3B",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "ClBLLlxZAvHXZwUdP1Vw",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "6B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Cr35PL5n6CH6BECLkS2r",
+      "mapel": "Bahasa Arab",
+      "kelas": "3A",
+      "nomorTp": 8,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "CrsvrhRdLLoPG4iT95jG",
+      "mapel": "Matematika",
+      "kelas": "5A",
+      "nomorTp": 13,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Cy9F4YGmCqmp3aBNXPPw",
+      "mapel": "Matematika",
+      "kelas": "5A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "D1PGNfMUpdS5sxhpyRfb",
+      "mapel": "Bahasa Inggris",
+      "kelas": "5B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "D1zqZGhGVxnzr1CpxxJg",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "2A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "D7HfpKtjwzWLjoV2sUVX",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "6A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "DGHpeyRyE2GxVlmVPc12",
+      "mapel": "Bahasa Sunda",
+      "kelas": "2A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "DNwWqM0T852UhLfd5e99",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "4B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "DPoPVXSYbeYJ7IjTKGTx",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5A",
+      "nomorTp": 20,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "DQQDpG1hKj15ZS1wUPD4",
+      "mapel": "Matematika",
+      "kelas": "3C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "DRr55E2AsrApYDqhQ9HN",
+      "mapel": "Matematika",
+      "kelas": "6B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "DVKGOdD7ILTe2wXtMY14",
+      "mapel": "Bahasa Sunda",
+      "kelas": "1C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "DitCJPTi4ldwjTpbV6Vg",
+      "mapel": "Seni Budaya",
+      "kelas": "5A",
+      "nomorTp": 12,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Dq2it6vmrkwadBHEvcpB",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "3B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "DtMTnsf9W3OWDFW6Irpi",
+      "mapel": "Seni Budaya",
+      "kelas": "5A",
+      "nomorTp": 14,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "E8n1BhopCwGnIjehiaPT",
+      "mapel": "Matematika",
+      "kelas": "6B",
+      "nomorTp": 9,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "EOWHVhs4Gs00XfjYRbQI",
+      "mapel": "Matematika",
+      "kelas": "5B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "EOWM1NOUY9LP8waiGftW",
+      "mapel": "Matematika",
+      "kelas": "3C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "ERkrAFcz0PsdD3qHDd7Q",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "4B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Eaqzwj3cTngOMrqipayO",
+      "mapel": "Al-Islam",
+      "kelas": "1A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "EgjpPIWBUcxq0XVtKxtG",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "2A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "F9bza5RGuqc4ioyu5pDj",
+      "mapel": "Bahasa Arab",
+      "kelas": "3C",
+      "nomorTp": 6,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "FMPwahh8pLyM83CZF677",
+      "mapel": "Pendidikan Jasmani, Olahraga, dan Kesehatan",
+      "kelas": "1A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "FMxI9Q2JYcmN3IZX8nkw",
+      "mapel": "Al-Islam",
+      "kelas": "5B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "FQ53lEX81PwWDmIcKS69",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "4A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "FQNdgBzYrjI2EBOsEpqI",
+      "mapel": "Al-Islam",
+      "kelas": "6B",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "FQSeXeOvYdAe0nuPfOfP",
+      "mapel": "Bahasa Arab",
+      "kelas": "3A",
+      "nomorTp": 6,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "FZwxpVk2FrkhUL50oBmQ",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "5A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "FZzQyQXOFP11oTEkUCNN",
+      "mapel": "Seni Budaya",
+      "kelas": "3B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "FbaXx3j6VIf2SVKdWC3l",
+      "mapel": "Informatika",
+      "kelas": "5C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "FexXRmjrYSha17zaTNYH",
+      "mapel": "Bahasa Arab",
+      "kelas": "3A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "FhokAjbexGc8KA1o3Isb",
+      "mapel": "Informatika",
+      "kelas": "6A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "FocYbb6ztFGe6QGFBKnX",
+      "mapel": "Al-Islam",
+      "kelas": "1B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "FtIxIg1zOcTcsARC4Ul1",
+      "mapel": "Matematika",
+      "kelas": "5A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "GJQ0M1iaabFYX0MYykM4",
+      "mapel": "Bahasa Inggris",
+      "kelas": "2B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "GLhzphLLt6zpNV6e4JBA",
+      "mapel": "Seni Budaya",
+      "kelas": "3A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Gh9Vv3XroyCbZJtRwSNa",
+      "mapel": "Al-Islam",
+      "kelas": "5A",
+      "nomorTp": 9,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "GoX8AIBAaHoT3MEwLAHW",
+      "mapel": "Matematika",
+      "kelas": "1B",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "GqOecX0Xy20HJFuE6pIe",
+      "mapel": "Bahasa Arab",
+      "kelas": "5C",
+      "nomorTp": 8,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "GrBKvEkfq6Pq5Htx3XLp",
+      "mapel": "Matematika",
+      "kelas": "5C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "GtjTMo3Z0jCMdwc13HYP",
+      "mapel": "Matematika",
+      "kelas": "5B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Gu3TLvUQbJtR3tl2vTbL",
+      "mapel": "PJOK",
+      "kelas": "1B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "GzamVmLczSJXj1Vele8F",
+      "mapel": "Matematika",
+      "kelas": "5B",
+      "nomorTp": 16,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "GzklLXsX2WhKSIhnc5Hi",
+      "mapel": "Seni Budaya",
+      "kelas": "6B",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "HAmSgP2VK8LLfyjWbSbA",
+      "mapel": "Al-Islam",
+      "kelas": "1C",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "HMCfi2GP5GAA58EZwN2B",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "3B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "HO7uaSRNDpufl9iHZIXt",
+      "mapel": "Matematika",
+      "kelas": "2A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "HUM4qgQTx7W600xsovSa",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "5A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "HXqh2HyoR8HBVnhaoqcZ",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "6A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Hc3f34cRuYZKcir5jY0y",
+      "mapel": "Matematika",
+      "kelas": "1A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "HjJLpkAutssToHQEFOZm",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "5A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "IEfTsIiFjMWDU27lGp60",
+      "mapel": "Informatika",
+      "kelas": "4B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "IFOvCQyeclWLYUPY7oVp",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "3C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "IKTZ42oly0DJCPvZ6Bpr",
+      "mapel": "Bahasa Arab",
+      "kelas": "5B",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "IfQwKB7bSslsvq5Fwy4X",
+      "mapel": "Al-Islam",
+      "kelas": "5C",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Iq4ef2KsneoY8HLm2Tib",
+      "mapel": "Matematika",
+      "kelas": "5A",
+      "nomorTp": 21,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "IrW4HqDBAbHVRYXdWIKA",
+      "mapel": "Matematika",
+      "kelas": "3A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "ItYwCjMFfVUP7SRXQ6dq",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "6B",
+      "nomorTp": 9,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "IzDBfuxeLtZ42bNKhCme",
+      "mapel": "Kemuhammadiyahan",
+      "kelas": "6A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "J2RedmGM3YwSRMdUV8V7",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5A",
+      "nomorTp": 8,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "JBWqhZi1PBbdwEYPYGkq",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "5A",
+      "nomorTp": 11,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "JCUhd221fxB0Hkk4HSEx",
+      "mapel": "Kemuhammadiyahan",
+      "kelas": "3A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "JD7lqiLFk18Dc5GAR2jt",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5A",
+      "nomorTp": 17,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "JLou5Bt19M79qTem7aPt",
+      "mapel": "Kemuhammadiyahan",
+      "kelas": "6B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "JMEWF2IgtZyjM2az3yyv",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "5A",
+      "nomorTp": 10,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "JO6uNYpE85WHiGifOWgJ",
+      "mapel": "Al-Islam",
+      "kelas": "2B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "JYtU1Halm11PjdbWaLvp",
+      "mapel": "Al-Islam",
+      "kelas": "4B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "JZlGjpf9GA8ECUv26dKH",
+      "mapel": "Matematika",
+      "kelas": "5B",
+      "nomorTp": 21,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "JgF1GjUw5z4P42OnFLhk",
+      "mapel": "Bahasa Inggris",
+      "kelas": "4B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "JppVm7Dtz63fyBplECvU",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "1A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "JskprMBmm3biOfERvHgC",
+      "mapel": "Seni Budaya",
+      "kelas": "5A",
+      "nomorTp": 13,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "JvYUtbzhlPofohL6IwQl",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "5C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "K4AeBdVntVblk2nQmSuo",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "1A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "K9vMVJkpKEV0fJBFfqqN",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "5C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "KKHLAjKMwUsyU7xOLzn1",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "5A",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "KN8tarrOhi0BeW5adEdh",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "5B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "KQ5ebppIIxm1h6bmQIxd",
+      "mapel": "Seni Budaya",
+      "kelas": "5A",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "KWFk5YCkCA2SYrkAMVJa",
+      "mapel": "Pendidikan Jasmani, Olahraga, dan Kesehatan",
+      "kelas": "5A",
+      "nomorTp": 7,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "KWxQr1TbQw82LVDEYvLq",
+      "mapel": "Al-Islam",
+      "kelas": "3B",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Ka7qJUI4HpJtIplFf8wf",
+      "mapel": "Matematika",
+      "kelas": "5C",
+      "nomorTp": 21,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Kd4hFTMCiQrW0e2f54xt",
+      "mapel": "Matematika",
+      "kelas": "5C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "KhhzT9rYS3LHyfSZIMt1",
+      "mapel": "Bahasa Arab",
+      "kelas": "4B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Ki048Al4Xma5lVx22ShJ",
+      "mapel": "Al-Islam",
+      "kelas": "5A",
+      "nomorTp": 8,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "KjFVQRE20eZ6P2C7Tee9",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "KtFchYqC4Q0Wy4xpsCRM",
+      "mapel": "Bahasa Arab",
+      "kelas": "5C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "KwZyZlvZ3lKehiK3uw82",
+      "mapel": "PJOK",
+      "kelas": "5B",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "KzoXeDz58IfGKnClUA4U",
+      "mapel": "Al-Islam",
+      "kelas": "1C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "L46pMFjiW35ThRy1OTZt",
+      "mapel": "Seni Budaya",
+      "kelas": "2A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "LIuHDiFBuoG8JRFggJzG",
+      "mapel": "Al-Islam",
+      "kelas": "2B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Lat6UFz59bXgksHx85VI",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "6B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "LbZUbIVb09T7me83R3WI",
+      "mapel": "Matematika",
+      "kelas": "4B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Le6Pt0iyL7TWElbPhA1m",
+      "mapel": "PJOK",
+      "kelas": "3B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "LoImOKhmo9sFtQtOGLOp",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "5A",
+      "nomorTp": 13,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "LobsRbh2NqSQdah86Z1w",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "4B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "LvsV6ACmW81KyXrcJBzO",
+      "mapel": "Bahasa Sunda",
+      "kelas": "4A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Lx4EJYhIXPKrKOW0CCqk",
+      "mapel": "Bahasa Arab",
+      "kelas": "5B",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "M65sZdmjSU9h3fsQqlCS",
+      "mapel": "Bahasa Sunda",
+      "kelas": "2B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "MHlpelWfyc7XZZyFaHQI",
+      "mapel": "Bahasa Inggris",
+      "kelas": "6B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "MIVqrQbUGrsERvJHm7ou",
+      "mapel": "Kemuhammadiyahan",
+      "kelas": "5A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "MKJ9IZtcMWDyI2grFdmT",
+      "mapel": "Bahasa Arab",
+      "kelas": "6A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "MNDxeIcWWv7INOaSkhUR",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "1A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "MZiJrVWSyWC8vRFeHXEO",
+      "mapel": "Kemuhammadiyahan",
+      "kelas": "5C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "McXYw9VyPEvCzTjsk8zk",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "6B",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Mjf5A02l2SYsd212zCwm",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Mk1mJzbBAhEj8557Pn8m",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "1A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "MwNdEBAXjneijzwg3Nq1",
+      "mapel": "Kemuhammadiyahan",
+      "kelas": "5B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "N8ch7XjuZGmrV7aHZGex",
+      "mapel": "Bahasa Arab",
+      "kelas": "5B",
+      "nomorTp": 6,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "NHyeQZ3lzcXN08V8i4sU",
+      "mapel": "Bahasa Sunda",
+      "kelas": "6A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "NcuVNJsMpeUXYeomux2f",
+      "mapel": "Bahasa Inggris",
+      "kelas": "5C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "NiGl08O7JkgH4aGmI1rV",
+      "mapel": "Al-Islam",
+      "kelas": "1A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Nr8jNfuiXZ0xmMp36nGc",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "4A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "NrnFYsRaovP4p9oLYnTS",
+      "mapel": "Matematika",
+      "kelas": "4B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "O2OrhaYx5eLF5Pq5KnRV",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "6B",
+      "nomorTp": 8,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "O68aHTGixpt6OcoJOPvN",
+      "mapel": "PJOK",
+      "kelas": "5B",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "OBeKSgriIoTW02puFzTL",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "5A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "OCMMqmjR6TCJHvHMdLxL",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "3C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "OEj1sjupJB2lk76I2BDH",
+      "mapel": "Matematika",
+      "kelas": "1C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "OYYgIVgMKPu0tJuALk0t",
+      "mapel": "Bahasa Arab",
+      "kelas": "5B",
+      "nomorTp": 10,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "OextQgUJQilBmnvoHaF4",
+      "mapel": "Bahasa Sunda",
+      "kelas": "2A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "OfGWGZbTkiWI4zXOIZrU",
+      "mapel": "Bahasa Arab",
+      "kelas": "3B",
+      "nomorTp": 8,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "OsynfMg3GR5C64jdJAvW",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "5A",
+      "nomorTp": 6,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "OwntRL5eRP711z88v9o7",
+      "mapel": "Seni Budaya",
+      "kelas": "1C",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "P45R7NshTojIrIm0tJ5W",
+      "mapel": "Bahasa Sunda",
+      "kelas": "1C",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "P6SiQRCmLbLRtFhOcXMA",
+      "mapel": "Bahasa Arab",
+      "kelas": "3C",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "PSpxqsT6BSRBBxLJK2Pn",
+      "mapel": "Matematika",
+      "kelas": "5A",
+      "nomorTp": 6,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "PUvbLHgTDtW9IwRh9k6w",
+      "mapel": "Al-Islam",
+      "kelas": "1B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Patv4W9m9HbEQZR54gPC",
+      "mapel": "Seni Budaya",
+      "kelas": "6B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Pba3cZYl8CfG1BxLTQ0u",
+      "mapel": "Al-Islam",
+      "kelas": "6A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "PbtBQijZHKbJGTo3jzSX",
+      "mapel": "Seni Budaya",
+      "kelas": "1C",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "PgCLbmpW6xonY4g0hgma",
+      "mapel": "Matematika",
+      "kelas": "2A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Q0HjjVUfKLR3wVsrRFi5",
+      "mapel": "Matematika",
+      "kelas": "5B",
+      "nomorTp": 18,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Q1i5C5RZ6qlTyZVh53r6",
+      "mapel": "Kemuhammadiyahan",
+      "kelas": "5C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "QDbCnsrslO9NipiN0cOy",
+      "mapel": "Bahasa Arab",
+      "kelas": "5A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "QE8iPdVwqKuQ4nJvytIn",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "5A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "QG3ZhRwQXqyig4jdiNBY",
+      "mapel": "Kemuhammadiyahan",
+      "kelas": "4B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "QLYaDtkM2UdrAoYti9HN",
+      "mapel": "Bahasa Arab",
+      "kelas": "5C",
+      "nomorTp": 10,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "QVMIsa1G3G7BpGSKPcFv",
+      "mapel": "Matematika",
+      "kelas": "5B",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "QaAUUZbVAoUoESyaKqRm",
+      "mapel": "Al-Islam",
+      "kelas": "1B",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "QdWwB0eUgQsEjLqysDLf",
+      "mapel": "Bahasa Sunda",
+      "kelas": "6B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "QgZAWma3rgdYJgwDyI4h",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "1C",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "QkB1cs0WdV167rgAR9GO",
+      "mapel": "Bahasa Inggris",
+      "kelas": "5A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "QltQoV6lVNvCKjDOqeP7",
+      "mapel": "Seni Budaya",
+      "kelas": "5A",
+      "nomorTp": 10,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Qqh09Gu2ZX6Fq1FtCbBj",
+      "mapel": "Al-Islam",
+      "kelas": "2A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "QsNIB0aHsY8WQDad1c5G",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5B",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "R2B0oz4S7VnhXKHnly4L",
+      "mapel": "Bahasa Arab",
+      "kelas": "5A",
+      "nomorTp": 12,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "RibQf04hiKk9NOBpD5LP",
+      "mapel": "Matematika",
+      "kelas": "5C",
+      "nomorTp": 8,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Rj2C70T4plubTTFZpJEF",
+      "mapel": "Matematika",
+      "kelas": "3B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Ru5cKFwswo3uHuiMQ1wh",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "5B",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "RzVCZHnCxrD9FlqLQDDM",
+      "mapel": "Al-Islam",
+      "kelas": "5B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "RzhBRsFhGavxY3j6k9Ca",
+      "mapel": "Bahasa Sunda",
+      "kelas": "6B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Rzo0IDx18fxwdUzgNTv2",
+      "mapel": "Informatika",
+      "kelas": "4A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "S16AsP3st54hxilblEse",
+      "mapel": "Seni Budaya",
+      "kelas": "1A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "SCmNELJ4C1qpif274Rcl",
+      "mapel": "Bahasa Inggris",
+      "kelas": "6B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "SDdTBXfkps7HdRCvrdm2",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "4A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "SNKkq6TZcctafWfBxUCL",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5A",
+      "nomorTp": 11,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "SS9Ep6lI0ieLkFiIYchC",
+      "mapel": "Bahasa Sunda",
+      "kelas": "1C",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "SWxtHb1MwRFSh1aorC6I",
+      "mapel": "Informatika",
+      "kelas": "5A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "SaQewgkkLwZvbKV3Ndhl",
+      "mapel": "Matematika",
+      "kelas": "5A",
+      "nomorTp": 7,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "SdrXrcbIntmifC7LNYaQ",
+      "mapel": "Bahasa Inggris",
+      "kelas": "3C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "SgtTNgTXZ3oS6QE1sFdz",
+      "mapel": "Matematika",
+      "kelas": "5C",
+      "nomorTp": 18,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "SiBoS4sgpmPMpXSIrtPN",
+      "mapel": "PJOK",
+      "kelas": "3C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Sosa2fuGj5pL1I0qR05V",
+      "mapel": "Bahasa Inggris",
+      "kelas": "6A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "TBbdw8Yvs4obH9Ae1u7b",
+      "mapel": "Kemuhammadiyahan",
+      "kelas": "4A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "TPlDNff6p6QzcC8zTOR9",
+      "mapel": "Bahasa Sunda",
+      "kelas": "3B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "TVJ28bTdedm2ucl2UwN5",
+      "mapel": "Seni Budaya",
+      "kelas": "5B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "TVLtU0cEbxYLSUIt754C",
+      "mapel": "Matematika",
+      "kelas": "1B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "TzCq2QtwnTO7IPmr9Xc7",
+      "mapel": "Seni Budaya",
+      "kelas": "4A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "U0JDEpht9OJZmCaA8QWG",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "3A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "U3DdynOIFwnN2NqCF85l",
+      "mapel": "Bahasa Arab",
+      "kelas": "6B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "U3En10UxigjwLHD50zRi",
+      "mapel": "Seni Budaya",
+      "kelas": "5A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "UOKnymLb7d5pxxxrf09p",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "3A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "UUkqVuUjJrVz1lbx5gOf",
+      "mapel": "Bahasa Arab",
+      "kelas": "5A",
+      "nomorTp": 9,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "UVWktgZ3g3rz8EtdKJdG",
+      "mapel": "Seni Budaya",
+      "kelas": "2A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "UbTvUn111KOS5tnh2AV2",
+      "mapel": "Pendidikan Jasmani, Olahraga, dan Kesehatan",
+      "kelas": "5A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Ufj45HIIOHrmrasLNDiX",
+      "mapel": "Al-Islam",
+      "kelas": "3C",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Un9ObYzZD3TDTq5hQBsb",
+      "mapel": "Seni Budaya",
+      "kelas": "5A",
+      "nomorTp": 6,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "UnzR2ba3wJwAvZDiA64y",
+      "mapel": "Matematika",
+      "kelas": "5B",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Uod8AiJMTpLfeTJw1Dw6",
+      "mapel": "Bahasa Sunda",
+      "kelas": "1A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "V3DQlLABPPqBYNST9efY",
+      "mapel": "Al-Islam",
+      "kelas": "5A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "VBRpC6R0CW0MPqgd4BC8",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "4B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "VG7KCqJnat48WZozSCag",
+      "mapel": "Matematika",
+      "kelas": "5A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "VTQtWvi3MIA83ITTMOTY",
+      "mapel": "Matematika",
+      "kelas": "5A",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "VU2HRAe0x2hPODPiOnox",
+      "mapel": "Pendidikan Jasmani, Olahraga, dan Kesehatan",
+      "kelas": "5A",
+      "nomorTp": 6,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Vb0yjJOc4x5qT5YYAf9n",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "5B",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "VdQxOAD7oe43ZQBYa6O8",
+      "mapel": "Bahasa Arab",
+      "kelas": "5A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "W0PzGMpZyWfYrDesyhFT",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "4A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "W3VqtUgojJflCI6oKn8D",
+      "mapel": "Bahasa Arab",
+      "kelas": "3A",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "W7OiQeoIxJK7gyGRL3Zz",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "5A",
+      "nomorTp": 7,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "WYA8typfn47GXWNEOZQL",
+      "mapel": "Al-Islam",
+      "kelas": "6A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "WYmdBwuShJ7YyCmQqVKk",
+      "mapel": "Pendidikan Jasmani, Olahraga, dan Kesehatan",
+      "kelas": "2A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Wb9ohOppOoRfMgQGnlgP",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "1B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "WcfbxbJ4QJbZazO3afU4",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "6A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "XOnri5I0Mutjn9EmY9TS",
+      "mapel": "Al-Islam",
+      "kelas": "4A",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "XSCwn5B7dO1gHdQ3tDcl",
+      "mapel": "Matematika",
+      "kelas": "5A",
+      "nomorTp": 12,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "XWsgCsyXLEXexXG3vmGt",
+      "mapel": "Bahasa Arab",
+      "kelas": "3B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "XYFpXmT50BUOKl8qt1AM",
+      "mapel": "Pendidikan Jasmani, Olahraga, dan Kesehatan",
+      "kelas": "5A",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "XbnMLkekHDkG7pJV6YfD",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "5A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "XiELRbGohhmaeyH8HA5G",
+      "mapel": "Matematika",
+      "kelas": "1A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "XmwswyE01mtQsfbw2dXZ",
+      "mapel": "Bahasa Inggris",
+      "kelas": "1B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "XnTApZ3NuVvxOrGP5QUY",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "1C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "XqcTWuR3gVr074rSJ6sA",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5A",
+      "nomorTp": 14,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "XsEqj7lxFvBFQ9irdzj6",
+      "mapel": "Al-Islam",
+      "kelas": "3B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Y1slKgBn8zxeRm2RCgyd",
+      "mapel": "Bahasa Arab",
+      "kelas": "5A",
+      "nomorTp": 8,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Y4k9K0pt9OMIA1fBgx16",
+      "mapel": "Bahasa Arab",
+      "kelas": "3C",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Y8BY4vKhSlDkiAL2zaCQ",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5A",
+      "nomorTp": 19,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "YO04NpTg5aHCsdgu1JDE",
+      "mapel": "PJOK",
+      "kelas": "5C",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "YPZtGnOkmPeZZSYQM49i",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "1A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "YXsDGp7D7JZupNP8aGni",
+      "mapel": "Bahasa Arab",
+      "kelas": "3B",
+      "nomorTp": 7,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "YlfxooOOiDGpNfe2ughl",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "5A",
+      "nomorTp": 7,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "YuYMgyzITVxbq5WDi2bG",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5A",
+      "nomorTp": 15,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "YyzrnqABpgnxe8Sm9Q7I",
+      "mapel": "Seni Budaya",
+      "kelas": "5A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "YzeT9HJEUW5HEjr2bkag",
+      "mapel": "Matematika",
+      "kelas": "5A",
+      "nomorTp": 10,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Z7pEbZw8TttqPmQk0kHX",
+      "mapel": "Pendidikan Jasmani, Olahraga, dan Kesehatan",
+      "kelas": "5A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Z8am3gLusQx6s7sjNa8B",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "5A",
+      "nomorTp": 15,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Z8kn9Qs8dIBl6SrdzgGD",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "3C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Z8mRQggqcvCcmrWPrUCg",
+      "mapel": "Matematika",
+      "kelas": "5C",
+      "nomorTp": 20,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "ZBbAHT0rl9LyL3U58rYG",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5A",
+      "nomorTp": 9,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "ZCAjui1AMUGlHJaODHrr",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "3B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "ZF1mA5fvHJt14wEZ5M5L",
+      "mapel": "Al-Islam",
+      "kelas": "3C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "ZLERIUeCyKhWMNtNgz22",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "6B",
+      "nomorTp": 12,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "ZNNAC4cMQJov3WKmIJxl",
+      "mapel": "Seni Budaya",
+      "kelas": "5A",
+      "nomorTp": 7,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "ZRxWMMJoJwu516wYPeXN",
+      "mapel": "Matematika",
+      "kelas": "5A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "ZaDevSHoswJNCTItGmCZ",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "5A",
+      "nomorTp": 9,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Zh0eRwEIyTPHksW7pXJi",
+      "mapel": "Al-Islam",
+      "kelas": "1C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "ZtKbPNGFliQdRM6CVtqh",
+      "mapel": "Bahasa Inggris",
+      "kelas": "5C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "Zy3LJZgaSiFKDCWwZ7m1",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "4A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "a31jauGAMd2zGt6SFX5e",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "4A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "a4tnCo3jvU6kDL5vTqsF",
+      "mapel": "Al-Islam",
+      "kelas": "5A",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "aGXHObKgUU0lNaxGL2pf",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "3C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "aLO8XUAolachcajlYTYZ",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "5A",
+      "nomorTp": 8,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "aU98wqcqC62gQkijS1uY",
+      "mapel": "Matematika",
+      "kelas": "5C",
+      "nomorTp": 12,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "aYTKFnsYDuRbKNCq4EYL",
+      "mapel": "Al-Islam",
+      "kelas": "5A",
+      "nomorTp": 6,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "aZX2vxaPM8LqPduZTAco",
+      "mapel": "Informatika",
+      "kelas": "5A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "aiG04KYeftNjaPfPLWIE",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "3B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "aibG7goNcNGXJjpw6fsG",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "5C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "airhL7Y8Py1ENArpHHc4",
+      "mapel": "Matematika",
+      "kelas": "1C",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "alfQmrgTomBtGejGV2jt",
+      "mapel": "Bahasa Arab",
+      "kelas": "5C",
+      "nomorTp": 12,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "amK5UpWoM9yrEMN0LqoI",
+      "mapel": "Matematika",
+      "kelas": "5C",
+      "nomorTp": 15,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "atauKlF36BMUGhrI3IRE",
+      "mapel": "Bahasa Arab",
+      "kelas": "3C",
+      "nomorTp": 8,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "b05bnEAPhu9r9WuGtNSU",
+      "mapel": "Bahasa Arab",
+      "kelas": "5C",
+      "nomorTp": 6,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "b099VR36A7D8nMsFfqfb",
+      "mapel": "Matematika",
+      "kelas": "5B",
+      "nomorTp": 11,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "b8lVf4Bu5E9ejGfY8ytm",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "5A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "b9ODXG8sRX4YVG0SkxoZ",
+      "mapel": "Matematika",
+      "kelas": "5C",
+      "nomorTp": 10,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "bD1SS7onA5kkz13653YG",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "5A",
+      "nomorTp": 19,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "bJlQg0FBQjhQ7gz9mVRw",
+      "mapel": "Pendidikan Jasmani, Olahraga, dan Kesehatan",
+      "kelas": "2B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "bQGIUo5yCgvtuGzcPBKn",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5A",
+      "nomorTp": 6,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "bVIRV5MhbxlOJnBemXXs",
+      "mapel": "Pendidikan Jasmani, Olahraga, dan Kesehatan",
+      "kelas": "1A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "bWaiQng8y4oJxHPtE31G",
+      "mapel": "Matematika",
+      "kelas": "5C",
+      "nomorTp": 13,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "bY857xpusw7GMADGQrOk",
+      "mapel": "Bahasa Sunda",
+      "kelas": "2A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "bkLPfSO6adqKUvaQncEW",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "2B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "boCzZm2Jjj3852N8BtRA",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "6A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "bqnF0XLHWjzNNUptn1TE",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "6B",
+      "nomorTp": 6,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "bqsBV1bNyIPO3cipXW6r",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "5A",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "bxq5Rh1BtG6AXRxKCYxw",
+      "mapel": "Kemuhammadiyahan",
+      "kelas": "3C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "c4v4Wvob7VXxfGQksDdX",
+      "mapel": "Seni Budaya",
+      "kelas": "6A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "cDJherzYoNs3HGZkabtT",
+      "mapel": "Matematika",
+      "kelas": "6A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "cDqncyfKonu1hSSgxB1U",
+      "mapel": "Bahasa Arab",
+      "kelas": "4A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "cGbEdTu7iXijQZOA1lrJ",
+      "mapel": "Kemuhammadiyahan",
+      "kelas": "6B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "cNtfdchpxF6mzl3mDgtQ",
+      "mapel": "Seni Budaya",
+      "kelas": "5A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "cYGJUnji6dMpqXRLeiG2",
+      "mapel": "Pendidikan Jasmani, Olahraga, dan Kesehatan",
+      "kelas": "5A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "ccVsIHkLf4JJV3YP7bVG",
+      "mapel": "Matematika",
+      "kelas": "2A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "cumMQPGTv3AzJIOO1JnZ",
+      "mapel": "Kemuhammadiyahan",
+      "kelas": "3B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "d258E5nNAzeUKjlid4Tg",
+      "mapel": "Pendidikan Jasmani, Olahraga, dan Kesehatan",
+      "kelas": "4B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "dB8IcwUhvWFyko4rWLfx",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "6B",
+      "nomorTp": 9,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "dCmq4U8y73O0BN7oyUkc",
+      "mapel": "Matematika",
+      "kelas": "5B",
+      "nomorTp": 9,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "dHtuxcNN7niTmhYVuFei",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "6B",
+      "nomorTp": 7,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "dKUc456TMOzuXYycU2SD",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "2A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "dOSf6SpboM0H2AEfCIYX",
+      "mapel": "Bahasa Inggris",
+      "kelas": "6B",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "dQH8ZiVC1KSMhizvockC",
+      "mapel": "Seni Budaya",
+      "kelas": "1C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "dbxncL3orwesdm0S38Eh",
+      "mapel": "Bahasa Arab",
+      "kelas": "3C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "dkNXMwJavrnPWWE203fC",
+      "mapel": "Matematika",
+      "kelas": "5A",
+      "nomorTp": 8,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "dvXRDKWzLXtUr1d3CD9C",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "dzNDpFIWWfsBnL2biT6B",
+      "mapel": "Kemuhammadiyahan",
+      "kelas": "3A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "e3NgXrDKgMuX1KW4YJ3Q",
+      "mapel": "Bahasa Sunda",
+      "kelas": "1A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "e9MFh8v4cg3L39qfLBPs",
+      "mapel": "Bahasa Arab",
+      "kelas": "5C",
+      "nomorTp": 11,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "eKJkYiHkwFUgtcqkltxG",
+      "mapel": "PJOK",
+      "kelas": "6B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "eLyz7o0Fe6x6fyCqxUX1",
+      "mapel": "Matematika",
+      "kelas": "6B",
+      "nomorTp": 6,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "eMJS9F8jEfJ90NmX131d",
+      "mapel": "PJOK",
+      "kelas": "3C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "eRBkOXz8G3VfBaKNuARx",
+      "mapel": "Seni Budaya",
+      "kelas": "1A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "eSWSINUVcSD7d5cMT8ia",
+      "mapel": "Bahasa Inggris",
+      "kelas": "6A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "eT1VnO6SesqNfpw5l46W",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "6A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "eg3ir8pGXFZS8uKsO2KV",
+      "mapel": "Bahasa Arab",
+      "kelas": "3B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "emaNjicAS7RNcGa1R51i",
+      "mapel": "Bahasa Arab",
+      "kelas": "3A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "euVf9bkrQQPQ1kbbMt4h",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "3A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "eyCj2RXVtV8ud4dveJ6b",
+      "mapel": "PJOK",
+      "kelas": "5C",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "f38858nwKcqJuU9wSppg",
+      "mapel": "Bahasa Inggris",
+      "kelas": "2A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "fD1EINkV8dG79rajrsJJ",
+      "mapel": "Seni Budaya",
+      "kelas": "6A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "fS1WYcA5UJQAqwaCk5b4",
+      "mapel": "Seni Budaya",
+      "kelas": "6B",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "fbrIbYU6N1A40myps5qb",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "1C",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "fdB2UuPaxnmjPmxh4AvY",
+      "mapel": "Pendidikan Jasmani, Olahraga, dan Kesehatan",
+      "kelas": "2B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "fdqZH4QkcJbjprTSiLib",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "6B",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "fhcJ1mMac7dzdxtTqkMj",
+      "mapel": "Bahasa Sunda",
+      "kelas": "1A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "fm7QfzdExYihoExdYZY0",
+      "mapel": "Al-Islam",
+      "kelas": "5B",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "fyF49ZHImY74XbIFfZ2B",
+      "mapel": "PJOK",
+      "kelas": "5C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "g24l17luvv4tLgITIpDx",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "4A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "g36fmu3o8gekXCypNjo9",
+      "mapel": "Bahasa Sunda",
+      "kelas": "3C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "g7TjzsnVJ96hz7WOymEj",
+      "mapel": "Bahasa Arab",
+      "kelas": "3A",
+      "nomorTp": 7,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "gHx9UbYXqCDLTZt2megR",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "5C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "gWKFIv1C1n7APEveTZcC",
+      "mapel": "Bahasa Inggris",
+      "kelas": "5B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "gdNhBWwYm73I6woNFWrq",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "5A",
+      "nomorTp": 17,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "goltmJlmTC6TbvTzgeHg",
+      "mapel": "Bahasa Inggris",
+      "kelas": "3B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "gxs0wyTzrBGIwkx9jAxx",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "5A",
+      "nomorTp": 7,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "gyDE9kItUqy8gVFWTcnm",
+      "mapel": "Matematika",
+      "kelas": "5B",
+      "nomorTp": 10,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "gzyZNKOtOSvoV7OfHNc3",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "3A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "h5YBRRbNEY216uqd80V7",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "5A",
+      "nomorTp": 6,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "hB5HX2nLfWxjNMrgyzdo",
+      "mapel": "Bahasa Sunda",
+      "kelas": "4A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "hSXuggcKiBiW6ctZKzlF",
+      "mapel": "Matematika",
+      "kelas": "5A",
+      "nomorTp": 16,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "hVcFezPhCPQAoYoENuWK",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "2A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "hWt8VbzU5bK6Z6fb8aiR",
+      "mapel": "Bahasa Arab",
+      "kelas": "3C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "hYBM90Jc2TsgNnzrdpOT",
+      "mapel": "Pendidikan Jasmani, Olahraga, dan Kesehatan",
+      "kelas": "4A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "hdq0iNWYEs4pHPss9I8r",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5A",
+      "nomorTp": 12,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "heoozegL9k3UPT4dTsVa",
+      "mapel": "Al-Islam",
+      "kelas": "5A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "hnLlXaGl7h2TIXyItU2A",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "2A",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "hrnTEG5HbIytyYMuPanX",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "6B",
+      "nomorTp": 11,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "i2H2Uw33yTWpzNZ6lXeA",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "1C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "i6HG6SBQ8CUkdvJPLm8Q",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "iEYK6HZNDcjlYcYEcurr",
+      "mapel": "Seni Budaya",
+      "kelas": "1B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "iIQnGDhHBJ14QvUD93ge",
+      "mapel": "Kemuhammadiyahan",
+      "kelas": "3B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "iOyClZW3H11EF8YpeVUs",
+      "mapel": "Matematika",
+      "kelas": "6B",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "iRQ4RnTWJ9P4leWvrX5u",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "5A",
+      "nomorTp": 6,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "iUMBkcVmtlyeMsA1JOYg",
+      "mapel": "Kemuhammadiyahan",
+      "kelas": "6A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "iUWdkJQmTQ0MsB9hLBLv",
+      "mapel": "Seni Budaya",
+      "kelas": "3C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "iX5Lr7Vl1pNGOsXYGXOq",
+      "mapel": "Bahasa Arab",
+      "kelas": "5B",
+      "nomorTp": 12,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "iXgeYb79nCVPqpglIzoq",
+      "mapel": "Informatika",
+      "kelas": "4B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "iepX2DdZPMkTLgYIMGj0",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5A",
+      "nomorTp": 16,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "ihx8rYkqwSlJGt5OImf7",
+      "mapel": "PJOK",
+      "kelas": "5B",
+      "nomorTp": 10,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "iie8acVmwNsKclsmMC81",
+      "mapel": "Al-Islam",
+      "kelas": "4A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "j2XjGccfsNEGyvLP042q",
+      "mapel": "Bahasa Inggris",
+      "kelas": "1A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "j4QxbG7XoFI5dHrrP2Rb",
+      "mapel": "Al-Islam",
+      "kelas": "4B",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "j7FJp2jg01TKJ4bOL3XO",
+      "mapel": "Bahasa Inggris",
+      "kelas": "2B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "jBDT1iti2EWKtr0BIHLh",
+      "mapel": "Al-Islam",
+      "kelas": "1B",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "jIFoDw50USgIoqrHyXYW",
+      "mapel": "Matematika",
+      "kelas": "5C",
+      "nomorTp": 17,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "jXq58k0VMC5kv3jRhSTD",
+      "mapel": "PJOK",
+      "kelas": "1B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "jcyqxGs7rEwpzXkRvWih",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "6A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "jfZWxcvTnQ90aG5eBmU3",
+      "mapel": "PJOK",
+      "kelas": "5C",
+      "nomorTp": 8,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "jgxBsB1XUGHJN53wQuE7",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "6B",
+      "nomorTp": 10,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "jkxLe48DZ0vEB5k1VaKo",
+      "mapel": "Matematika",
+      "kelas": "5B",
+      "nomorTp": 20,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "jvKS5qLcfoPtMQpPMeLo",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5A",
+      "nomorTp": 18,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "jwidBx3vpbNbWwgGU0gX",
+      "mapel": "Matematika",
+      "kelas": "2A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "k1Y49yRxk1ySV6aOusYJ",
+      "mapel": "Al-Islam",
+      "kelas": "6A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "k3l53Lt73SuYb51Mqy5o",
+      "mapel": "Matematika",
+      "kelas": "5A",
+      "nomorTp": 9,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "kLbtptdPsTt03VYLQzVq",
+      "mapel": "PJOK",
+      "kelas": "5C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "kMcRsgeACZNlrjC698qk",
+      "mapel": "Al-Islam",
+      "kelas": "4A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "kYyLPLnIuzAlu6auJOj4",
+      "mapel": "Informatika",
+      "kelas": "5B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "kfR4b7JN4RKagA7rQPgO",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "1C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "kkUqXy84ugevapng59vs",
+      "mapel": "Bahasa Sunda",
+      "kelas": "1B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "knz2516QZ3xhCPVjnCMt",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "5C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "kpTfuCd9duJsxrzURYCG",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "2A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "kq0E1RbmtdZk7DAT4WVu",
+      "mapel": "PJOK",
+      "kelas": "5C",
+      "nomorTp": 6,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "kroxDeGPSuXBWRz9XqJi",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5A",
+      "nomorTp": 10,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "l5TKIcrCSlShKoBQlooi",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "lJAfT7hOwelv1DH8iNq8",
+      "mapel": "Bahasa Arab",
+      "kelas": "5B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "lM0YJTXTQD5ZHWpowb9T",
+      "mapel": "Seni Budaya",
+      "kelas": "5A",
+      "nomorTp": 8,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "lXdoGQL3Jv1BUaZJCPE0",
+      "mapel": "Bahasa Inggris",
+      "kelas": "1A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "lhWkKUNNchdycLnkLhW5",
+      "mapel": "Kemuhammadiyahan",
+      "kelas": "5B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "liMsD2g6MEdl8PSJMUAw",
+      "mapel": "Al-Islam",
+      "kelas": "2A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "lq7ceikLDgZjflMLY0yo",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5A",
+      "nomorTp": 13,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "m1BKpX9diEei9AQOb2ue",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "6B",
+      "nomorTp": 6,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "m7ZvqhFWDeQuXDYkRt46",
+      "mapel": "Pendidikan Jasmani, Olahraga, dan Kesehatan",
+      "kelas": "6A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "mCg6XF5hDn1XHFpRAf3u",
+      "mapel": "Al-Islam",
+      "kelas": "5A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "mKr6jn3JL566pjQidL00",
+      "mapel": "Bahasa Arab",
+      "kelas": "3B",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "mQP931pgRiUAaSjLMrpF",
+      "mapel": "Al-Islam",
+      "kelas": "4B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "mYy8e0DjYLnoJ4BP4vSX",
+      "mapel": "Bahasa Arab",
+      "kelas": "5A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "md60GLBvaWRPkGXaZusg",
+      "mapel": "Bahasa Arab",
+      "kelas": "5B",
+      "nomorTp": 9,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "mhPVtE3Vqvywk9jTuzU6",
+      "mapel": "Bahasa Sunda",
+      "kelas": "6B",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "mp6gAI0wpHmrWH28lNl9",
+      "mapel": "Bahasa Arab",
+      "kelas": "5A",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "n1M4rxim0WPxetd86hEw",
+      "mapel": "Pendidikan Jasmani, Olahraga, dan Kesehatan",
+      "kelas": "6B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "nBieEzovbPlAhe03B0dq",
+      "mapel": "Al-Islam",
+      "kelas": "6B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "nJmR2e8ccp84s18UdQ3Z",
+      "mapel": "Matematika",
+      "kelas": "5C",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "nKUSptcla1BpzOYK2jdO",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "6B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "nKfWF8Gxgn74jUWTp6Tm",
+      "mapel": "Bahasa Arab",
+      "kelas": "5B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "nNZ5ExL1GKLRDq3R3ZyP",
+      "mapel": "Al-Islam",
+      "kelas": "5A",
+      "nomorTp": 10,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "nPkrQzCevfjcG7BSgvFF",
+      "mapel": "Matematika",
+      "kelas": "5A",
+      "nomorTp": 18,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "nRoaF4QqFIjoOvzfEMPA",
+      "mapel": "Bahasa Inggris",
+      "kelas": "1A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "naOcPBpIgOGdVxj1qTIy",
+      "mapel": "Seni Budaya",
+      "kelas": "5A",
+      "nomorTp": 16,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "njtDz8zW5orAmnrOK4Kv",
+      "mapel": "Seni Budaya",
+      "kelas": "4A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "nlrUO9WmUUCHcDw48cdx",
+      "mapel": "Matematika",
+      "kelas": "1C",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "ntFKfNcaWLq5aGH061k4",
+      "mapel": "Bahasa Sunda",
+      "kelas": "2A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "o3jKwsQwfTYxlDQwlqVf",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "5A",
+      "nomorTp": 9,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "o5Qmm7e3BCol9vHBPSRy",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "6B",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "oIZHa4LkwrBByQeI0DQm",
+      "mapel": "Al-Islam",
+      "kelas": "3B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "oSudYd8g9IdxTgmgc4ID",
+      "mapel": "Seni Budaya",
+      "kelas": "6B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "oZx77ORvozVvoruCCoU8",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "1B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "ol01Idt7aap5ti89IAYA",
+      "mapel": "Bahasa Arab",
+      "kelas": "5C",
+      "nomorTp": 7,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "otHSb4vP49jvxt0a48wy",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "6A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "ou45ysjSCN5jYCnp1nIJ",
+      "mapel": "Pendidikan Jasmani, Olahraga, dan Kesehatan",
+      "kelas": "5A",
+      "nomorTp": 10,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "oxKWkD5cMPYo813Xiid4",
+      "mapel": "Matematika",
+      "kelas": "1A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "p5DYwULmZaRyDslmdZ5c",
+      "mapel": "Al-Islam",
+      "kelas": "5C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "pEAJGwCVDNymrSxAA1wV",
+      "mapel": "Bahasa Arab",
+      "kelas": "3C",
+      "nomorTp": 7,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "pWUrONu5sNguHFFUlkeq",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "5A",
+      "nomorTp": 8,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "pa9LXGzinAfqnD5V8aiW",
+      "mapel": "Matematika",
+      "kelas": "5B",
+      "nomorTp": 12,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "pc6kDlzSa3L8Qbp4etPi",
+      "mapel": "Pendidikan Jasmani, Olahraga, dan Kesehatan",
+      "kelas": "5A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "pePI8C4hDzKJs9NhYLrs",
+      "mapel": "Matematika",
+      "kelas": "1C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "pkFjm7jGJRCnrk7L1gDP",
+      "mapel": "Matematika",
+      "kelas": "5B",
+      "nomorTp": 7,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "pvYz6C9DowNoTc6G6tnL",
+      "mapel": "Matematika",
+      "kelas": "6B",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "q0u83H3x1jGoMchlc75G",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "6A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "q2GcK8O3ILuYs4Xitdj5",
+      "mapel": "Informatika",
+      "kelas": "6B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "qFxk0HmjibYhx5u3ARio",
+      "mapel": "Bahasa Inggris",
+      "kelas": "4A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "qLFpppPqEXBSwaIQaKgB",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "6B",
+      "nomorTp": 13,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "qpocrNksWjpqST4AsCkV",
+      "mapel": "Bahasa Sunda",
+      "kelas": "1C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "r1qqJF1xx05UH9a4D6Mz",
+      "mapel": "Al-Islam",
+      "kelas": "3C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "rNBrg7TS9y2c5ibdMxwR",
+      "mapel": "PJOK",
+      "kelas": "5B",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "rS6Mecs6OfoSpZRpe652",
+      "mapel": "Matematika",
+      "kelas": "6B",
+      "nomorTp": 8,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "rXNlgnLkOfyedtOQ0Q4j",
+      "mapel": "PJOK",
+      "kelas": "5B",
+      "nomorTp": 9,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "rYaJIt1RmuaHkCAh5Ks4",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "1A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "raSchm9LPNgfaUSN16Xz",
+      "mapel": "Seni Budaya",
+      "kelas": "1A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "rhcK7hlOC5KSdlfXAPJU",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "5A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "rjY8Xsn59KGEd8U4MTgN",
+      "mapel": "Seni Budaya",
+      "kelas": "6A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "rnnenw2UeqI1jB6xLRPH",
+      "mapel": "Matematika",
+      "kelas": "2B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "s24bmDQ3CjYfZCQSgvWb",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "5A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "s9Ip1yg6yINwmeDpFkZH",
+      "mapel": "PJOK",
+      "kelas": "5C",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "s9QbSbL16B03H8uA84F6",
+      "mapel": "Pendidikan Jasmani, Olahraga, dan Kesehatan",
+      "kelas": "4B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "sITRr5hupUA2uWCdIvvQ",
+      "mapel": "Matematika",
+      "kelas": "4A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "sMLsxNUCl2XXASW92WMx",
+      "mapel": "Seni Budaya",
+      "kelas": "5A",
+      "nomorTp": 15,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "sS5b3WTmVHYswWmhfr1K",
+      "mapel": "Informatika",
+      "kelas": "6A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "sVNBMskPz3PDxbs8S3V7",
+      "mapel": "Bahasa Sunda",
+      "kelas": "1B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "sVQrLSpFnx69yQmveK9f",
+      "mapel": "Seni Budaya",
+      "kelas": "1C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "sgKxfzgu6X6BwDbj7Nkm",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "5C",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "t0BQQyZXYOFhYjjnmbP3",
+      "mapel": "Bahasa Sunda",
+      "kelas": "4A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "t0uvFbHuqa39azELOJpt",
+      "mapel": "Matematika",
+      "kelas": "5B",
+      "nomorTp": 13,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "tHHT4AYbWJNDzkG5wr2y",
+      "mapel": "Pendidikan Jasmani, Olahraga, dan Kesehatan",
+      "kelas": "5A",
+      "nomorTp": 9,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "tHOxGPUQd8PaNLtTzMxl",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "5A",
+      "nomorTp": 10,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "tc4X1x7eVDG2jsLwBTiD",
+      "mapel": "Matematika",
+      "kelas": "3A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "tlVXaV82vANluZDiZvq8",
+      "mapel": "Bahasa Arab",
+      "kelas": "3A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "tug3nmhN1LzQhoPu0SHG",
+      "mapel": "Bahasa Inggris",
+      "kelas": "4A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "tz5lcuia5y9BTNwMzRvN",
+      "mapel": "Matematika",
+      "kelas": "5C",
+      "nomorTp": 7,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "tzpDc055xMfdyIsyPalC",
+      "mapel": "Pendidikan Jasmani, Olahraga, dan Kesehatan",
+      "kelas": "2A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "u60DdwEAjPEgfoVptckQ",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "4A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "uCYsutU7lg7b5CeGZKUR",
+      "mapel": "Seni Budaya",
+      "kelas": "3A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "uJ2SZezWbw68zuxu8LjN",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "5A",
+      "nomorTp": 11,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "uLK5hBz9XfxdlEHkWCK4",
+      "mapel": "Bahasa Inggris",
+      "kelas": "1A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "uW8Wi2HUb3AS1tHrasvI",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5A",
+      "nomorTp": 7,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "uX9LknaUbrTAQdHrmgVh",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "1C",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "uZKtfKi0bGyekzls2fdS",
+      "mapel": "Al-Islam",
+      "kelas": "4A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "ufgozoTSu1I4W0jHIJnA",
+      "mapel": "Matematika",
+      "kelas": "5A",
+      "nomorTp": 11,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "umlhol1fGTRZmgvsmJ29",
+      "mapel": "Bahasa Sunda",
+      "kelas": "4B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "unilH1R4dpptq1L9GnlH",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "5B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "uqm8Bd8wTJhFONVnCGgH",
+      "mapel": "Bahasa Arab",
+      "kelas": "5C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "ut0EeqE1zNNZh6Z1BuuA",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "5B",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "v0mZCUCDrbmk7lFUSQMw",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "1A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "v7kWizJ0KKgVttZkn7tA",
+      "mapel": "PJOK",
+      "kelas": "5B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "vIJTkXxdgQFVYufr4oWZ",
+      "mapel": "Bahasa Inggris",
+      "kelas": "3B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "vRzXBcIKrXmfnW1dBcuR",
+      "mapel": "Bahasa Sunda",
+      "kelas": "3C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "vYFNBLMpw8JLbjizvgdC",
+      "mapel": "Bahasa Inggris",
+      "kelas": "1B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "vjQFnWsqTcKkfCUkoAqc",
+      "mapel": "Seni Budaya",
+      "kelas": "2B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "vkYH2LGMy26HLMDRGF99",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "5A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "vnG6DxB8FYSCTgkDyXhg",
+      "mapel": "Bahasa Arab",
+      "kelas": "3B",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "vq9ZT8NZkoLpCgO0BndK",
+      "mapel": "Al-Islam",
+      "kelas": "1C",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "vtAR55wKY8dwi7YNBAfG",
+      "mapel": "Bahasa Inggris",
+      "kelas": "1C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "vtAm3h5oA480DyFJtKsp",
+      "mapel": "Bahasa Sunda",
+      "kelas": "3A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "vyEkpliSlwy72aHwoAtG",
+      "mapel": "Seni Budaya",
+      "kelas": "5C",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "wKC7VAwOseRCHuRtimpm",
+      "mapel": "PJOK",
+      "kelas": "5C",
+      "nomorTp": 9,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "wrMvOQIibr6Dw9a8wWHo",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "6B",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "wy7gKSphWt61vhNCOMvS",
+      "mapel": "Seni Budaya",
+      "kelas": "2B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "wzXemQFKTS5zyLaYwS1Q",
+      "mapel": "Seni Budaya",
+      "kelas": "5A",
+      "nomorTp": 11,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "x0SNgBBR0XkCTDlZV6OJ",
+      "mapel": "Bahasa Arab",
+      "kelas": "5C",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "x2OszaaQfgCoPnXLdpsf",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "6B",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "x7eY8KtSn7ExChVn8J6b",
+      "mapel": "Matematika",
+      "kelas": "1A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "xCSpmfEPeTmCHomPbXpu",
+      "mapel": "Bahasa Sunda",
+      "kelas": "3A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "xHQWiBz7tBUPIom0Gmku",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "2B",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "xI2nN0Msa0GVW4txeXHz",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "3C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "xKuHXvb26cfwt27PGqpW",
+      "mapel": "Bahasa Arab",
+      "kelas": "4A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "xPdWy50AJuF9pFdpS4hb",
+      "mapel": "Matematika",
+      "kelas": "5B",
+      "nomorTp": 14,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "xWXaKeundS9kIyVVSTa0",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5A",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "xXBrD0BheE41ueEWGcH8",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "4B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "xbWO0JDTVKoZ3aucKPDl",
+      "mapel": "Informatika",
+      "kelas": "6B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "xhcJ3NQ52i9zPTnLZXjJ",
+      "mapel": "Matematika",
+      "kelas": "4B",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "xiR3r4h67HV76WITmnft",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "4B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "xpCQOBtw1VoaE13TWWjQ",
+      "mapel": "Bahasa Sunda",
+      "kelas": "2B",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "xuV2naMzKoQ8RPiOYEGf",
+      "mapel": "Al-Islam",
+      "kelas": "5A",
+      "nomorTp": 7,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "xvBM84LeX7PMrnyo6Ufw",
+      "mapel": "Bahasa Arab",
+      "kelas": "5C",
+      "nomorTp": 4,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "y5Uv33sGNecDNawk8EAl",
+      "mapel": "Bahasa Inggris",
+      "kelas": "3A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "yDHpsK12ZZoF0dA30c4F",
+      "mapel": "Al-Islam",
+      "kelas": "4A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "yJ8cHElMtavTu741EFaa",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "3A",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "yQKlyB8CoQHs1khf60lT",
+      "mapel": "PJOK",
+      "kelas": "5C",
+      "nomorTp": 7,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "yVm4mulwqVybDav9G9vJ",
+      "mapel": "Matematika",
+      "kelas": "4A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "ycU9zDcXBhAFOJb9zJyG",
+      "mapel": "Matematika",
+      "kelas": "5B",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "ypNEzOUB5XYyJBHrZQTa",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "1C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "yrlafeLQohHFu8cLH5Nj",
+      "mapel": "PJOK",
+      "kelas": "5B",
+      "nomorTp": 6,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "yvyHsEvc1wkdMuGUBnfU",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "1A",
+      "nomorTp": 3,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "z2xT1xbnllQGYt78mhrN",
+      "mapel": "Ilmu Pengetahuan Alam dan Sosial",
+      "kelas": "6B",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "zChZe9p3wlDEdHbh900w",
+      "mapel": "Bahasa Indonesia",
+      "kelas": "6B",
+      "nomorTp": 8,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "zI67ChCP42yxHMyx5Z8U",
+      "mapel": "Seni Budaya",
+      "kelas": "2A",
+      "nomorTp": 2,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "zOs8ZQ6J3ou9e1swAlf9",
+      "mapel": "Bahasa Arab",
+      "kelas": "5B",
+      "nomorTp": 7,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "ze21I6kyesOWyYHNxBpZ",
+      "mapel": "Pendidikan Pancasila",
+      "kelas": "6B",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "zeqI6kIApeSle9VKtRdL",
+      "mapel": "Seni Budaya",
+      "kelas": "5C",
+      "nomorTp": 1,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "zkFwSdtnxyF18QOWL8T2",
+      "mapel": "Matematika",
+      "kelas": "6B",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    },
+    {
+      "id": "zpBS2klSlYayVrwizE8X",
+      "mapel": "Bahasa Sunda",
+      "kelas": "5A",
+      "nomorTp": 5,
+      "sebelum": {
+        "bobotSlm": 60,
+        "bobotSas": 40
+      },
+      "sesudah": {
+        "bobotSlm": 75,
+        "bobotSas": 25
+      }
+    }
+  ]
+}
