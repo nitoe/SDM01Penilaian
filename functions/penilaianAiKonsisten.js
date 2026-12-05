@@ -12,8 +12,9 @@
  *  2. Model HANYA menilai status tiap poin (ada/sebagian/tidak). SKOR DIHITUNG SERVER dari status poin:
  *     skor = poinMaks × (ada=1, sebagian=0,5, tidak=0 rata-rata), dibulatkan ke 0,5 terdekat. Tidak ada label
  *     jenis yang membatasi skor.
- *  3. KONSENSUS: N penilai paralel (default 3); status tiap poin = median; skor dari status akhir. Butir yang
- *     penilainya tidak sepakat ditandai «perlu dicek».
+ *  3. KONSENSUS ADAPTIF («cek ganda», konsensus=3): 2 penilai paralel; PENILAI KE-3 hanya untuk butir yang hasil
+ *     kedua penilai berbeda (± 2,3× biaya, bukan 3×). Status tiap poin = median; skor dari status akhir. Butir
+ *     yang penilainya tidak sepakat ditandai «perlu dicek». konsensus=1 → satu penilai.
  *  4. CACHE per butir (isi soal + pedoman + poin + jawaban): jawaban yang sama SELALU mendapat skor dan umpan
  *     balik yang sama — juga antar siswa. «Nilai ulang» (eksplisit) menggantikan cache.
  *  5. Penilai tidak diganti diam-diam: hanya model kelas atas; bila model cadangan terpakai, ditandai.
@@ -439,6 +440,15 @@ async function simpanDokumen(db, item) {
   }
 }
 
+/**
+ * Hasil layak dikunci/dipakai: konsensus 1 → minimal 1 penilai; konsensus 3 (adaptif) → 2 penilai yang
+ * SEPAKAT penuh, atau 3 penilai (median). Hasil lemah (mis. hanya 1 penilai berhasil) tidak dikunci.
+ */
+export function hasilCukupKuat(jumlah, sepakat, konsensus) {
+  if (konsensus === 1) return jumlah >= 1
+  return jumlah >= 3 || (jumlah === 2 && sepakat === 2)
+}
+
 function cacheButirValid(d, konsensus) {
   return (
     !!d &&
@@ -447,9 +457,11 @@ function cacheButirValid(d, konsensus) {
     d.poin.length > 0 &&
     d.poin.every((x) => STATUS_POIN.includes(x?.status)) &&
     Number.isFinite(d.skor) &&
-    (Number(d.jumlahHakim) || 1) >= konsensus
+    hasilCukupKuat(Number(d.jumlahHakim) || 1, Number(d.sepakat) || 0, konsensus)
   )
 }
+
+const samaStatus = (a, b) => a.length === b.length && a.every((x, i) => x === b[i])
 
 // ---------------------------------------------------------------------------
 // ORKESTRATOR
@@ -466,6 +478,8 @@ function cacheButirValid(d, konsensus) {
  * @param {string} p.kualitas
  * @param {number} p.konsensus 1 atau 3
  * @param {boolean} p.nilaiUlang abaikan cache penilaian (rubrik tetap)
+ * @param {boolean} p.denganRingkasan tulis ringkasan/saran belajar (pencerita AI). Default false: hanya skor + umpan
+ *                  balik per butir; ringkasan dari cache tetap dikembalikan gratis bila ada.
  * @param {Function} [p.panggil] injeksi untuk uji (default panggilGeminiMultimodal)
  * @param {Function} [p.sekarang] injeksi waktu
  */
@@ -473,6 +487,7 @@ export async function nilaiSiswaKonsisten(p) {
   const { db, apiKey, kuis, soalList, butirRef, otomatis, kualitas } = p
   const konsensus = p.konsensus === 1 ? 1 : 3
   const nilaiUlang = p.nilaiUlang === true
+  const denganRingkasan = p.denganRingkasan === true
   const panggil = p.panggil ?? panggilGeminiMultimodal
   const sekarang = p.sekarang ?? Date.now
   const mulai = Date.now()
@@ -573,23 +588,44 @@ export async function nilaiSiswaKonsisten(p) {
     })
   }
 
-  // 4) PENILAI (KONSENSUS) UNTUK YANG BELUM ADA -----------------------------
+  // 4) PENILAI ADAPTIF UNTUK YANG BELUM ADA ---------------------------------
   const baru = daftar.filter((b) => !hasilButir.has(b.soalId))
   const modelDipakai = []
+  let butirBelumTerkunci = 0
   if (baru.length) {
-    const user = susunUserHakim(kuis, baru)
-    const hasil = await Promise.allSettled(
-      Array.from({ length: konsensus }, () => jalankan([{ text: user }], SISTEM_HAKIM)),
-    )
-    const sukses = hasil.filter((h) => h.status === 'fulfilled').map((h) => h.value)
-    if (!sukses.length) {
-      const alasan = hasil.find((h) => h.status === 'rejected')?.reason
-      throw new Error(alasan?.message || 'Semua penilai AI gagal.')
+    const kumpul = new Map(baru.map((b) => [b.soalId, []]))
+    let galatPertama = null
+    let panggilanSukses = 0
+    const hakim = async (butirList) => {
+      const r = await jalankan([{ text: susunUserHakim(kuis, butirList) }], SISTEM_HAKIM)
+      modelDipakai.push(r.model)
+      panggilanSukses += 1
+      const peta = bacaSampel(r.json, butirList)
+      for (const b of butirList) {
+        const sm = peta.get(b.soalId)
+        if (sm) kumpul.get(b.soalId).push(sm)
+      }
     }
-    for (const s of sukses) modelDipakai.push(s.model)
-    const sampelPerPenilai = sukses.map((s) => bacaSampel(s.json, baru))
+    const gelombang = async (n, butirList) => {
+      const hasil = await Promise.allSettled(Array.from({ length: n }, () => hakim(butirList)))
+      for (const h of hasil) if (h.status === 'rejected' && !galatPertama) galatPertama = h.reason
+      return hasil.filter((h) => h.status === 'fulfilled').length
+    }
+    const target = konsensus === 1 ? 1 : 2
+    // Gelombang 1: `target` penilai paralel untuk semua butir baru. Kekurangan (penilai gagal) diganti SEKALI.
+    let ok = await gelombang(target, baru)
+    if (ok < target) ok += await gelombang(target - ok, baru)
+    if (!panggilanSukses) throw new Error(galatPertama?.message || 'Semua penilai AI gagal.')
+    // Gelombang 2 (hanya cek ganda): penilai ke-3 KHUSUS butir yang belum bulat (kurang dari 2 sampel atau berbeda).
+    if (konsensus === 3) {
+      const ragu = baru.filter((b) => {
+        const sm = kumpul.get(b.soalId)
+        return sm.length < 2 || !sm.every((x) => samaStatus(x.status, sm[0].status))
+      })
+      if (ragu.length) await gelombang(1, ragu)
+    }
     for (const b of baru) {
-      const sampel = sampelPerPenilai.map((m) => m.get(b.soalId)).filter(Boolean)
+      const sampel = kumpul.get(b.soalId)
       if (!sampel.length) {
         hasilButir.set(b.soalId, {
           tidakDinilai: true,
@@ -601,6 +637,7 @@ export async function nilaiSiswaKonsisten(p) {
           keyakinan: 'rendah',
           perluDicek: true,
         })
+        butirBelumTerkunci += 1
         continue
       }
       const g = gabungkanSampel(sampel, b.poin.length)
@@ -620,13 +657,14 @@ export async function nilaiSiswaKonsisten(p) {
         keyakinan: g.keyakinan,
         perluDicek: g.perluDicek,
         sumberRubrik: b.sumberRubrik,
-        model: sukses[0].model,
+        model: modelDipakai[0],
         kualitas,
         dibuatMs: sekarang(),
       }
       hasilButir.set(b.soalId, data)
-      // Simpan hanya bila penilai yang berhasil cukup (hasil lemah tidak boleh «terkunci»).
-      if (g.jumlah >= konsensus) tulis.push([b.kunciCache, data])
+      // Kunci hanya hasil yang cukup kuat; hasil lemah tidak boleh «terkunci».
+      if (hasilCukupKuat(g.jumlah, g.sepakat, konsensus)) tulis.push([b.kunciCache, data])
+      else butirBelumTerkunci += 1
     }
   }
 
@@ -661,10 +699,12 @@ export async function nilaiSiswaKonsisten(p) {
   }
   penilaian.sort((a, b) => a.no - b.no)
 
-  // 6) RINGKASAN (cache per himpunan hasil) ----------------------------------
+  // 6) RINGKASAN (opsional; cache per himpunan hasil) -----------------------
   let ringkas = null
   let dariCacheRingkas = false
   let ringkasanOtomatis = false
+  let ringkasanDilewati = false
+  const kosong = { ringkasSiswa: '', catatanOrangTua: '', saranBelajar: [], kekuatan: [], perluDiulang: [] }
   const semuaDariCache = daftar.length > 0 && daftar.every((b) => hasilButir.get(b.soalId)?.dariCache)
   const kunciSet = `s_${hashHex({
     v: VERSI_PENILAI,
@@ -673,6 +713,7 @@ export async function nilaiSiswaKonsisten(p) {
     b: penilaian.filter((x) => !x.otomatis).map((x) => [x.no, x.skor, x.poin.map((y) => y.status)]),
   })}`
   if (daftar.length) {
+    // Ringkasan yang sudah tersimpan dikembalikan GRATIS walau tidak diminta.
     if (!nilaiUlang && semuaDariCache) {
       const [d] = await bacaDokumen(db, [kunciSet])
       if (d && d.v === VERSI_PENILAI && d.ringkas && typeof d.ringkas === 'object') {
@@ -680,7 +721,7 @@ export async function nilaiSiswaKonsisten(p) {
         dariCacheRingkas = true
       }
     }
-    if (!ringkas) {
+    if (!ringkas && denganRingkasan) {
       try {
         const r = await jalankan([{ text: susunUserRingkas(kuis, penilaian) }], SISTEM_RINGKAS)
         ringkas = normalisasiRingkas(r.json)
@@ -695,8 +736,12 @@ export async function nilaiSiswaKonsisten(p) {
         ringkasanOtomatis = true
       }
     }
+    if (!ringkas) {
+      ringkas = kosong
+      ringkasanDilewati = true
+    }
   } else {
-    ringkas = { ringkasSiswa: '', catatanOrangTua: '', saranBelajar: [], kekuatan: [], perluDiulang: [] }
+    ringkas = kosong
   }
 
   // 7) TULIS CACHE ------------------------------------------------------------
@@ -723,8 +768,12 @@ export async function nilaiSiswaKonsisten(p) {
       modelCadangan: modelUnik.some((m) => m !== modelUtama),
       modelCampur: modelUnik.length > 1,
       hakimBerhasil: baru.length ? modelDipakai.length : 0,
+      /** Butir baru yang belum «terkunci» karena penilai yang berhasil kurang kuat (dinilai ulang lain kali). */
+      butirBelumTerkunci,
       butirPerluDicek: penilaian.filter((x) => x.perluDicek).length,
       ringkasanOtomatis,
+      /** true bila ringkasan/saran belajar belum dibuat (opsional; minta lewat `ringkasan:true`). */
+      ringkasanDilewati,
       nilaiUlang,
     },
     model: modelUnik[0] ?? '',

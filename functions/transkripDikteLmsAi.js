@@ -16,6 +16,7 @@ import { bolehPemanggilAi, MODEL_GEMINI } from './generateAi.js'
 /** Batas karakter base64 (≈ 4,9 MB biner). Callable maksimum 10 MB; WAV 16 kHz mono 90 dtk ≈ 2,9 MB. */
 export const BATAS_BASE64 = 6_500_000
 export const BATAS_DURASI_DETIK = 130
+export const VERSI_TRANSKRIP = 'transkrip-1'
 
 const MIME_SAH = new Map([
   ['audio/wav', 'audio/wav'],
@@ -234,6 +235,15 @@ export const transkripDikteLmsAi = onCall(
         'permission-denied',
         'Transkripsi dikte AI hanya tersedia untuk akun yang diizinkan.',
       )
+    }
+    // Pemeriksaan ketersediaan (tanpa audio, tanpa biaya): klien memastikan fungsi sudah di-deploy, akun
+    // diizinkan, dan kunci Gemini terpasang SEBELUM guru merekam. Fungsi lama tanpa ping membalas
+    // `invalid-argument` (rekaman kosong) — klien menganggap itu «tersedia».
+    if (request.data?.ping === true) {
+      if (!process.env.GEMINI_API_KEY) {
+        throw new HttpsError('failed-precondition', 'GEMINI_API_KEY belum dikonfigurasi.')
+      }
+      return { ok: true, versi: VERSI_TRANSKRIP, model: MODEL_GEMINI[0] }
     }
     const audio = validasiAudio(request.data)
     if (!audio.ok) throw new HttpsError('invalid-argument', audio.pesan)

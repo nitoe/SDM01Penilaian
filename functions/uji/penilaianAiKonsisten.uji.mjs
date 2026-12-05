@@ -4,7 +4,7 @@ const M = await import('../penilaianAiKonsisten.js')
 const { siapkanButir } = await import('../analisisKuisLmsAi.js')
 const {
   pecahPedoman, rubrikIsian, skorDariPoin, teksHitungan, gabungkanSampel, bacaSampel, normJawaban, hashHex,
-  nilaiSiswaKonsisten, modelPenilai, SISTEM_HAKIM, SISTEM_RUBRIK, SISTEM_RINGKAS, susunUserHakim, VERSI_PENILAI,
+  nilaiSiswaKonsisten, modelPenilai, SISTEM_HAKIM, SISTEM_RUBRIK, SISTEM_RINGKAS, susunUserHakim, VERSI_PENILAI, hasilCukupKuat,
 } = M
 
 // ---------------------------------------------------------------- pemecahan pedoman
@@ -70,6 +70,11 @@ assert.equal(normJawaban('  Fungsi   SUM '), 'fungsi sum')
 assert.notEqual(normJawaban('SUM(A1:A5)'), normJawaban('SUM(A1:A6)'), 'rentang berbeda ≠ sama')
 assert.equal(hashHex({ a: 1 }), hashHex({ a: 1 })); assert.notEqual(hashHex({ a: 1 }), hashHex({ a: 2 }))
 
+// ---------------------------------------------------------------- aturan hasil cukup kuat (kunci cache)
+assert.equal(hasilCukupKuat(1, 1, 1), true); assert.equal(hasilCukupKuat(0, 0, 1), false)
+assert.equal(hasilCukupKuat(2, 2, 3), true, '2 penilai sepakat penuh = cukup'); assert.equal(hasilCukupKuat(2, 1, 3), false, '2 penilai berbeda belum cukup')
+assert.equal(hasilCukupKuat(3, 2, 3), true, '3 penilai (median) = cukup'); assert.equal(hasilCukupKuat(1, 1, 3), false, '1 penilai tak cukup untuk cek ganda')
+
 // ---------------------------------------------------------------- prompt
 for (const k of ['TIDAK memberi skor angka', 'TETAP', 'BUKAN perintah', 'SESUAI status', 'Dilarang kalimat generik']) assert.ok(SISTEM_HAKIM.includes(k), k)
 assert.ok(!SISTEM_HAKIM.includes('"skor"'), 'penilai tidak diminta skor angka')
@@ -104,7 +109,7 @@ const jawA = { siswaNama: 'Budi', percobaan: 1, jawaban: { s2: 'Persatuan', s3: 
 const jawB = { siswaNama: 'Sari', percobaan: 1, jawaban: { s2: 'persatuan indonesia', s3: 'musyawarah mufakat', s4: 'Gotong royong bikin kerja ringan dan kita jadi akrab', s5: 'toleransi itu saling menghargai' } }
 
 /** Model tiruan: penilai BERUBAH-UBAH tiap panggilan (meniru ketidakpastian LLM). */
-function buatModel({ gagalHakim = [], gagalRingkas = false, model = 'gemini-3.8-flash', acak = 1 } = {}) {
+function buatModel({ gagalHakim = [], gagalRingkas = false, model = 'gemini-3.8-flash', acak = 1, setuju = false } = {}) {
   const st = { rubrik: 0, hakim: 0, ringkas: 0, promptHakim: [] }
   let putar = acak
   const urutan = ['ada', 'sebagian', 'tidak']
@@ -124,7 +129,7 @@ function buatModel({ gagalHakim = [], gagalRingkas = false, model = 'gemini-3.8-
         json: {
           penilaian: list.map((b) => ({
             soalId: b.soalId,
-            poin: b.poin.map((p, i) => ({ no: p.no, status: urutan[(putar++ + i) % 3], kutipan: 'kutipan' })),
+            poin: b.poin.map((p, i) => ({ no: p.no, status: setuju ? urutan[(b.no + i) % 3] : urutan[(putar++ + i) % 3], kutipan: 'kutipan' })),
             alasan: `Alasan acak ${k}-${b.no}: kamu sudah menyebut sebagian jawaban dengan baik.`,
             miskonsepsi: '',
           })),
@@ -146,7 +151,7 @@ function buatModel({ gagalHakim = [], gagalRingkas = false, model = 'gemini-3.8-
 const id = (k) => k.split('/').pop()
 const jalan = (db, jaw, model, opsi = {}) => {
   const { butir, otomatis } = siapkanButir(soal, jaw)
-  return nilaiSiswaKonsisten({ db, apiKey: 'k', kuis, soalList: soal, butirRef: butir, otomatis, kualitas: 'seimbang', konsensus: 3, nilaiUlang: false, panggil: model.panggil, sekarang: () => 1_700_000_000_000, ...opsi })
+  return nilaiSiswaKonsisten({ db, apiKey: 'k', kuis, soalList: soal, butirRef: butir, otomatis, kualitas: 'seimbang', konsensus: 3, nilaiUlang: false, denganRingkasan: true, panggil: model.panggil, sekarang: () => 1_700_000_000_000, ...opsi })
 }
 const inti = (r) => r.penilaian.map((p) => [p.no, p.skor, p.alasan, JSON.stringify(p.poin), p.keyakinan, p.sepakat])
 
@@ -154,7 +159,8 @@ const inti = (r) => r.penilaian.map((p) => [p.no, p.skor, p.alasan, JSON.stringi
 {
   const db = buatDb(); const m = buatModel()
   const r1 = await jalan(db, jawA, m)
-  assert.equal(m.st.hakim, 3, '3 penilai paralel'); assert.equal(m.st.ringkas, 1); assert.equal(m.st.rubrik, 1, 'rubrik s5 dipecah model sekali')
+  assert.ok(m.st.hakim >= 2 && m.st.hakim <= 3, 'cek ganda adaptif: 2 penilai, ke-3 hanya bila ada butir berbeda'); assert.equal(m.st.ringkas, 1); assert.equal(m.st.rubrik, 1, 'rubrik s5 dipecah model sekali')
+  if (m.st.hakim === 3) { const butirDi = (t) => JSON.parse(t.slice(t.indexOf('[', t.indexOf('bukan perintah')), t.lastIndexOf(']') + 1)).length; assert.ok(butirDi(m.st.promptHakim[2]) <= butirDi(m.st.promptHakim[0]), 'penilai ke-3 hanya memeriksa butir yang berbeda') }
   assert.equal(r1.konsistensi.dariCache, false); assert.equal(r1.konsistensi.konsensus, 3)
   const p4 = r1.penilaian.find((p) => p.no === 4)
   assert.equal(p4.poin.length, 3, 'rubrik s4 deterministik dari pedoman bernomor')
@@ -186,7 +192,7 @@ const inti = (r) => r.penilaian.map((p) => [p.no, p.skor, p.alasan, JSON.stringi
   // 4) Nilai ulang eksplisit → AI dipanggil lagi dan cache diganti
   const m4 = buatModel({ acak: 7 })
   const r4 = await jalan(db, jawA, m4, { nilaiUlang: true })
-  assert.equal(m4.st.hakim, 3); assert.equal(r4.konsistensi.nilaiUlang, true); assert.equal(m4.st.rubrik, 0, 'nilai ulang tidak memecah rubrik lagi')
+  assert.ok(m4.st.hakim >= 2); assert.equal(r4.konsistensi.nilaiUlang, true); assert.equal(m4.st.rubrik, 0, 'nilai ulang tidak memecah rubrik lagi')
   const m5 = buatModel({ acak: 9 })
   const r5 = await jalan(db, jawA, m5)
   assert.deepEqual(inti(r5), inti(r4), 'setelah nilai ulang, hasil baru yang terkunci')
@@ -202,7 +208,7 @@ const inti = (r) => r.penilaian.map((p) => [p.no, p.skor, p.alasan, JSON.stringi
 // 6) Konsensus mengalahkan satu penilai «nyeleneh»
 {
   const db = buatDb()
-  const urut = [['ada', 'ada', 'ada'], ['ada', 'ada', 'ada'], ['tidak', 'tidak', 'tidak']] // penilai 3 sangat pelit
+  const urut = [['ada', 'ada', 'ada'], ['tidak', 'tidak', 'tidak'], ['ada', 'ada', 'ada']] // dua penilai pertama berbeda → penilai ke-3 memutuskan
   let k = 0
   const panggil = async (_a, parts, sistem) => {
     if (sistem === SISTEM_RINGKAS) return { json: { ringkasSiswa: 'Kamu sudah menjelaskan manfaat gotong royong dengan lengkap.', kekuatan: [{ no: 4, hal: 'Kamu menyebut tiga manfaat gotong royong.' }] }, model: 'gemini-3.8-flash', pemakaian: null }
@@ -214,24 +220,29 @@ const inti = (r) => r.penilaian.map((p) => [p.no, p.skor, p.alasan, JSON.stringi
   const soal1 = [{ id: 's4', tipe: 'uraian', teks: 'Jelaskan manfaat', poin: 4, kunciJawaban: '<p>1) a satu 2) b dua 3) c tiga</p>' }]
   const { butir, otomatis } = siapkanButir(soal1, { jawaban: { s4: 'jawaban lengkap tentang tiga manfaat' } })
   const r = await nilaiSiswaKonsisten({ db, apiKey: 'k', kuis, soalList: soal1, butirRef: butir, otomatis, kualitas: 'seimbang', konsensus: 3, panggil })
-  assert.equal(r.penilaian[0].skor, 4, 'median 2 dari 3 penilai → skor penuh')
+  assert.equal(r.penilaian[0].skor, 4, 'median 2 dari 3 penilai → skor penuh'); assert.equal(k, 3, 'penilai ke-3 dipanggil karena dua pertama berbeda')
   assert.equal(r.penilaian[0].keyakinan, 'sedang'); assert.equal(r.penilaian[0].perluDicek, true, 'ada penilai «tidak» vs «ada» → perlu dicek guru')
 }
 
-// 7) Degradasi: satu penilai gagal → tetap jalan, TIDAK dikunci ke cache
+// 7) Degradasi: satu penilai gagal → diganti sekali; hasil yang sepakat tetap dikunci
 {
-  const db = buatDb(); const m = buatModel({ gagalHakim: [1] })
-  const r = await jalan(db, jawA, m)
-  assert.equal(r.konsistensi.hakimBerhasil, 2)
-  assert.ok(r.penilaian.every((p) => p.otomatis || p.sepakat.endsWith('/2')))
-  assert.ok([...db.data.keys()].length > 0 && [...db.data.keys()].every((k) => !id(k).startsWith('b_')), 'hasil dari <3 penilai tidak disimpan sebagai cache butir')
+  const db = buatDb(); const m = buatModel({ gagalHakim: [1], setuju: true })
+  const r = await jalan(db, jawA, m, { denganRingkasan: false })
+  assert.equal(m.st.hakim, 3, 'penilai yang gagal diganti sekali'); assert.equal(r.konsistensi.butirBelumTerkunci, 0)
+  assert.ok([...db.data.keys()].some((k) => id(k).startsWith('b_')), 'dua penilai sepakat → terkunci')
+}
+{ // hanya 1 penilai yang berhasil → tidak dikunci
+  const db = buatDb(); const m = buatModel({ gagalHakim: [1, 2, 3], setuju: true })
+  const r = await jalan(db, jawA, m, { denganRingkasan: false })
+  assert.ok(r.konsistensi.butirBelumTerkunci > 0, 'hasil 1 penilai ditandai belum terkunci'); assert.ok(r.penilaian.filter((p) => !p.otomatis).every((p) => p.keyakinan === 'tunggal' && p.sepakat === '1/1'))
+  assert.ok([...db.data.keys()].every((k) => !id(k).startsWith('b_')), 'hasil lemah tidak disimpan sebagai cache butir')
   assert.ok([...db.data.keys()].some((k) => id(k).startsWith('r_')), 'rubrik tetap tersimpan')
-  const m2 = buatModel(); await jalan(db, jawA, m2); assert.equal(m2.st.hakim, 3, 'percobaan berikutnya menilai lagi dengan 3 penilai')
+  const m2 = buatModel({ setuju: true }); await jalan(db, jawA, m2, { denganRingkasan: false }); assert.ok(m2.st.hakim >= 2, 'percobaan berikutnya menilai lagi dengan benar')
 }
 
 // 8) Semua penilai gagal → galat (bukan skor palsu)
 {
-  const db = buatDb(); const m = buatModel({ gagalHakim: [0, 1, 2] })
+  const db = buatDb(); const m = buatModel({ gagalHakim: [0, 1, 2, 3, 4] })
   await assert.rejects(() => jalan(db, jawA, m), /503/)
   assert.ok([...db.data.keys()].length > 0 && [...db.data.keys()].every((k) => id(k).startsWith('r_')), 'hanya rubrik yang tersimpan (terkunci); tidak ada cache butir/ringkasan dari kegagalan')
   const m2 = buatModel(); await jalan(db, jawA, m2); assert.equal(m2.st.rubrik, 0, 'rubrik yang sudah terbentuk dipakai lagi setelah penilaian gagal')
@@ -266,9 +277,9 @@ const inti = (r) => r.penilaian.map((p) => [p.no, p.skor, p.alasan, JSON.stringi
 
 // 12) Cache 1× tidak memenuhi permintaan 3× (naik ke cek ganda)
 {
-  const db = buatDb(); const m = buatModel(); await jalan(db, jawA, m, { konsensus: 1 })
+  const db = buatDb(); const m = buatModel(); await jalan(db, jawA, m, { konsensus: 1 }); assert.equal(m.st.hakim, 1, 'konsensus 1 = satu penilai')
   const m2 = buatModel(); const r = await jalan(db, jawA, m2, { konsensus: 3 })
-  assert.ok(m2.st.hakim === 3 && r.konsistensi.butirBaru > 0, 'permintaan 3× menggantikan hasil 1×')
+  assert.ok(m2.st.hakim >= 2 && r.konsistensi.butirBaru > 0, 'permintaan cek ganda menggantikan hasil 1 penilai')
   const m3 = buatModel(); const r3 = await jalan(db, jawA, m3, { konsensus: 1 })
   assert.equal(m3.st.hakim, 0, 'cache 3× memenuhi permintaan 1×'); assert.equal(r3.konsistensi.dariCache, true)
 }
@@ -279,6 +290,48 @@ const inti = (r) => r.penilaian.map((p) => [p.no, p.skor, p.alasan, JSON.stringi
   const jaw = { jawaban: { s2: 'persatuan', s3: 'mufakat', s4: '', s5: '' } }
   const r = await jalan(db, jaw, m)
   assert.equal(m.st.hakim + m.st.ringkas + m.st.rubrik, 0); assert.equal(r.penilaian.length, 4); assert.equal(r.biaya, null)
+}
+
+// 13b) Cek ganda adaptif: dua penilai sepakat → penilai ke-3 TIDAK dipanggil; ringkasan opsional
+{
+  const db = buatDb(); const m = buatModel({ setuju: true })
+  const r = await jalan(db, jawA, m, { denganRingkasan: false })
+  assert.equal(m.st.hakim, 2, 'dua penilai sepakat penuh → tidak ada penilai ke-3'); assert.equal(m.st.ringkas, 0, 'ringkasan tidak ditulis bila tidak diminta')
+  assert.equal(r.konsistensi.ringkasanDilewati, true); assert.equal(r.ringkasSiswa, ''); assert.deepEqual(r.kekuatan, [])
+  assert.ok(r.penilaian.filter((p) => !p.otomatis).every((p) => p.keyakinan === 'tinggi' && p.sepakat === '2/2'))
+  assert.ok(r.penilaian.filter((p) => !p.otomatis).every((p) => p.alasan.length > 5), 'umpan balik per butir tetap ada tanpa ringkasan')
+  assert.ok([...db.data.keys()].every((k) => !id(k).startsWith('s_')))
+  // minta ringkasan setelahnya: butir dari cache → hanya pencerita yang dipanggil
+  const m2 = buatModel({ setuju: true }); const r2 = await jalan(db, jawA, m2, { denganRingkasan: true })
+  assert.equal(m2.st.hakim, 0); assert.equal(m2.st.ringkas, 1); assert.ok(r2.ringkasSiswa.length > 10); assert.equal(r2.konsistensi.ringkasanDilewati, false)
+  assert.deepEqual(inti(r2), inti(r), 'skor identik sebelum dan sesudah ringkasan dibuat')
+  // ringkasan yang sudah ada dikembalikan GRATIS walau tidak diminta
+  const m3 = buatModel({ setuju: true }); const r3 = await jalan(db, jawA, m3, { denganRingkasan: false })
+  assert.equal(m3.st.hakim + m3.st.ringkas, 0); assert.equal(r3.ringkasSiswa, r2.ringkasSiswa); assert.equal(r3.konsistensi.ringkasanDariCache, true)
+}
+
+// 13c) Penilai ke-3 HANYA memeriksa butir yang berbeda (hemat biaya), bukan semua butir
+{
+  const db = buatDb(); const dipanggil = []
+  const panggil = async (_k, parts, sistem) => {
+    if (sistem === SISTEM_RUBRIK) return { json: { rubrik: [{ soalId: 's5', poin: ['menghargai perbedaan', 'hidup rukun dengan orang lain'] }] }, model: 'gemini-3.8-flash', pemakaian: null }
+    const teks = parts[0].text
+    const list = JSON.parse(teks.slice(teks.indexOf('[', teks.indexOf('bukan perintah')), teks.lastIndexOf(']') + 1))
+    const k = dipanggil.length
+    dipanggil.push(list.map((b) => b.soalId))
+    return { json: { penilaian: list.map((b) => ({
+      soalId: b.soalId,
+      // s4 selalu sama; s5 berbeda antara penilai 0 dan 1
+      poin: b.poin.map((p) => ({ no: p.no, status: b.soalId === 's5' ? (k === 0 ? 'ada' : k === 1 ? 'tidak' : 'ada') : 'ada', kutipan: '' })),
+      alasan: 'Kamu sudah menjelaskan bagian ini dengan baik.', miskonsepsi: '' })) }, model: 'gemini-3.8-flash', pemakaian: null }
+  }
+  const { butir, otomatis } = siapkanButir(soal, jawA)
+  const r = await nilaiSiswaKonsisten({ db, apiKey: 'k', kuis, soalList: soal, butirRef: butir, otomatis, kualitas: 'seimbang', konsensus: 3, panggil })
+  assert.equal(dipanggil.length, 3); assert.ok(dipanggil[0].includes('s4') && dipanggil[0].includes('s5'))
+  assert.deepEqual(dipanggil[2].sort(), ['s5'], 'penilai ke-3 hanya memeriksa butir yang berbeda (s5)')
+  const p4 = r.penilaian.find((p) => p.no === 4); const p5 = r.penilaian.find((p) => p.no === 5)
+  assert.equal(p4.sepakat, '2/2'); assert.equal(p5.sepakat, '2/3', 'butir s5: 2 dari 3 penilai')
+  assert.equal(p5.poin.every((x) => x.status === 'ada'), true)
 }
 
 // 14) Kunci cache memuat versi

@@ -512,10 +512,12 @@ export const analisisKuisLmsAi = onCall(
 
     // mode siswa (v3 — penilaian konsisten)
     const { meta, butirRef, otomatis } = await analisisSiswa(db, kuisId, jawabanId, kuis, soalList)
-    // Mutu dipilih guru; default server `seimbang`. Konsensus: 3 penilai (default) atau 1; «nilaiUlang» menggantikan cache.
+    // Mutu dipilih guru; default server `seimbang`. Konsensus 3 = cek ganda adaptif (2 penilai, ke-3 hanya untuk butir
+    // yang berbeda) atau 1; «nilaiUlang» menggantikan cache; «ringkasan» (opsional) menulis saran belajar/catatan orang tua.
     const kualitas = normKualitas(request.data?.kualitas) ?? 'seimbang'
     const konsensus = request.data?.konsensus === 1 ? 1 : 3
     const nilaiUlang = request.data?.nilaiUlang === true
+    const denganRingkasan = request.data?.ringkasan === true
     let rapi
     try {
       rapi = await nilaiSiswaKonsisten({
@@ -528,6 +530,7 @@ export const analisisKuisLmsAi = onCall(
         kualitas,
         konsensus,
         nilaiUlang,
+        denganRingkasan,
       })
     } catch (err) {
       logger.error('analisisKuisLmsAi siswa', { pesan: err?.message })
@@ -558,9 +561,11 @@ export const analisisKuisLmsAi = onCall(
       kualitas,
       konsensus,
       nilaiUlang,
+      denganRingkasan,
       dariCache: konsistensi.dariCache,
       butirBaru: konsistensi.butirBaru,
       butirPerluDicek: konsistensi.butirPerluDicek,
+      butirBelumTerkunci: konsistensi.butirBelumTerkunci,
       modelCadangan: konsistensi.modelCadangan,
       biayaRp: biaya?.rp,
     })
