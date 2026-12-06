@@ -19,6 +19,13 @@
  *     boleh MENURUNKAN; setiap penurunan dicatat di `penyesuaian`. Umpan balik siswa harus spesifik
  *     (kalimat generik dibuang oleh `adalahGenerik`). Lihat ANTIREGRESI §Tugas.NilaiAi.v2.
  *
+ * 8. v3 (2026-12-06) — KONSISTEN seperti kuis v3: rubrik beku, status butir dinilai AI (tanpa angka skor),
+ *    skor/predikat DIHITUNG server, cek ganda adaptif, hasil tersimpan per bukti, penulis umpan balik terpisah.
+ *    Seluruh logika ada di `penilaianTugasKonsisten.js` (ANTIREGRESI §Tugas.NilaiAi.v3). Fungsi v2 di berkas ini
+ *    (`nilaiTugasDenganAi`, `predikatTugasDenganAi`, `normalisasiHasil`, `normalisasiPredikat`) dipertahankan
+ *    untuk uji/rujukan dan TIDAK dipanggil produksi; `susunKonteks`, `panggilGeminiMultimodal`, `denganVideoBesar`,
+ *    `KUALITAS`, `adalahGenerik` dkk. tetap dipakai bersama.
+ *
  * Dua fungsi di berkas ini: `nilaiTugasLmsAi` (skor per kategori) dan `predikatTugasLmsAi`
  * (satu predikat keseluruhan; skor diturunkan di klien). Keduanya berbagi pembacaan bahan & pengamanan.
  *
@@ -343,7 +350,7 @@ export function susunKonteks(tugas, bahan) {
   }
 }
 
-const PRINSIP_BERSAMA = `PRINSIP PENILAIAN
+export const PRINSIP_BERSAMA = `PRINSIP PENILAIAN
 1. BUKTI DULU, NILAI BELAKANGAN. Untuk tiap bukti, tuliskan lebih dulu apa yang benar-benar terlihat/terdengar secara konkret (hitung jumlah, sebut isi, baca tulisan penting). Baru setelah itu menilai. Jangan menilai dari kesan umum atau anggapan bahwa "siswa pasti sudah mengerjakan".
 2. KELENGKAPAN DIPERIKSA BUTIR DEMI BUTIR. Pecah instruksi guru, petunjuk bukti, dan indikator menjadi butir yang dapat diperiksa (mis. "3 gambar", "ada judul", "ada kesimpulan", "video menyebut hasil pengukuran"). Periksa SETIAP butir pada bukti dan beri status: terpenuhi / sebagian / tidak_terlihat (butir diminta tetapi tidak tampak jelas pada bukti) / tidak_ada. Bandingkan jumlah yang diminta dengan yang benar-benar tampak. Jangan menganggap butir terpenuhi hanya karena kemungkinan besar dikerjakan.
 3. TIDAK ADA SKOR TINGGI SECARA OTOMATIS. Skor/predikat puncak HANYA untuk pekerjaan yang lengkap DAN bermutu: tidak ada butir wajib yang kurang, isinya benar dan rinci, serta menunjukkan usaha/pemahaman sendiri, bukan sekadar memenuhi syarat minimum. Pekerjaan lengkap tetapi biasa saja berada di tengah-atas, bukan di puncak. Bila Anda tidak dapat menyebut bukti konkret yang membedakan karya ini dari karya yang sekadar cukup, jangan beri skor puncak.
@@ -619,12 +626,12 @@ const KUALITAS_BUKTI = ['jelas', 'cukup', 'buram', 'tidak_relevan']
 const SESUAI_PERMINTAAN = ['ya', 'sebagian', 'tidak']
 
 /** Status tak dikenal dianggap `tidak_terlihat` (sikap hati-hati: tidak dihitung terpenuhi). */
-function tegakStatus(s) {
+export function tegakStatus(s) {
   const t = String(s ?? '').toLowerCase().trim().replace(/[\s-]+/g, '_')
   return STATUS_BUTIR.includes(t) ? t : 'tidak_terlihat'
 }
 
-function nomorValid(arr, nomorSah) {
+export function nomorValid(arr, nomorSah) {
   return [...new Set((Array.isArray(arr) ? arr : []).map((n) => Number(n)).filter((n) => nomorSah.has(n)))]
 }
 
@@ -698,7 +705,7 @@ export function adalahGenerik(teks) {
   return FRASA_GENERIK.test(t) && t.length < 70 && !/contoh/i.test(t)
 }
 
-function rapikanKalimat(s) {
+export function rapikanKalimat(s) {
   const t = String(s ?? '').trim().replace(/\s+/g, ' ')
   if (!t) return ''
   return /[.!?…]$/.test(t) ? t : `${t}.`
@@ -756,7 +763,7 @@ export function susunPoinPerbaikan(json, butirKurang = [], wajibBelum = []) {
   return poin.slice(0, 8)
 }
 
-function gabungButirKurang(...daftar) {
+export function gabungButirKurang(...daftar) {
   const hasil = []
   for (const arr of daftar) {
     for (const b of arr) {
@@ -768,7 +775,7 @@ function gabungButirKurang(...daftar) {
   return hasil
 }
 
-function normTemuanBukti(arr, ctx, nomorSah) {
+export function normTemuanBukti(arr, ctx, nomorSah) {
   return (Array.isArray(arr) ? arr : [])
     .filter((x) => x && typeof x === 'object' && nomorSah.has(Number(x.nomor)))
     .slice(0, 12)
@@ -784,7 +791,7 @@ function normTemuanBukti(arr, ctx, nomorSah) {
     })
 }
 
-function normKekuatan(arr, nomorSah) {
+export function normKekuatan(arr, nomorSah) {
   return (Array.isArray(arr) ? arr : [])
     .map((x) => (typeof x === 'string' ? { hal: x, bukti: [] } : x))
     .filter((x) => x && typeof x === 'object' && String(x.hal ?? '').trim())
@@ -1379,8 +1386,17 @@ async function jalankanAi(nama, request, kerja) {
     const b = await ambilBahan(tugasId, siswaId)
     // Default server `seimbang` (hemat biaya) bila klien tidak mengirim pilihan; klien lama otomatis ikut.
     const kualitas = normKualitas(request.data?.kualitas) ?? 'seimbang'
-    const { pemakaian, ...hasil } = await kerja(process.env.GEMINI_API_KEY || '', b.tugas, b.bahan, { kualitas })
-    const biaya = taksirBiaya(hasil.model, pemakaian)
+    // v3 (2026-12-06): cek ganda adaptif + «nilai ulang» (abaikan hasil tersimpan) — ANTIREGRESI §Tugas.NilaiAi.v3.
+    const konsensus = request.data?.konsensus === 1 ? 1 : 3
+    const nilaiUlang = request.data?.nilaiUlang === true
+    const { pemakaian, ...hasil } = await kerja(process.env.GEMINI_API_KEY || '', b.tugas, b.bahan, {
+      kualitas,
+      konsensus,
+      nilaiUlang,
+      db: getFirestore(),
+    })
+    // Mesin v3 menjumlahkan biaya semua panggilannya sendiri (`hasil.biaya`, null bila semuanya dari hasil tersimpan).
+    const biaya = hasil.biaya !== undefined ? hasil.biaya : taksirBiaya(hasil.model, pemakaian)
     logger.info(nama, {
       uid: request.auth.uid,
       tugasId,
@@ -1409,11 +1425,21 @@ async function jalankanAi(nama, request, kerja) {
   }
 }
 
+/**
+ * Mesin penilaian KONSISTEN v3 (penilaianTugasKonsisten.js) dimuat saat dipakai: berkas itu mengimpor berkas ini,
+ * jadi impor statis akan membuat siklus. `nilaiTugasDenganAi`/`predikatTugasDenganAi` di atas tetap ada sebagai
+ * jalur v2 (rujukan + uji) tetapi TIDAK dipakai produksi. ANTIREGRESI §Tugas.NilaiAi.v3.
+ */
+const kerjaKonsisten = (nama) => async (apiKey, tugas, bahan, opsi) => {
+  const mesin = await import('./penilaianTugasKonsisten.js')
+  return mesin[nama](apiKey, tugas, bahan, opsi)
+}
+
 export const nilaiTugasLmsAi = onCall(OPSI_AI, (request) =>
-  jalankanAi('nilaiTugasLmsAi', request, nilaiTugasDenganAi),
+  jalankanAi('nilaiTugasLmsAi', request, kerjaKonsisten('nilaiTugasKonsisten')),
 )
 
 /** Usulan SATU predikat dari bukti (mode ringan; skor per kategori diturunkan di klien). */
 export const predikatTugasLmsAi = onCall(OPSI_AI, (request) =>
-  jalankanAi('predikatTugasLmsAi', request, predikatTugasDenganAi),
+  jalankanAi('predikatTugasLmsAi', request, kerjaKonsisten('predikatTugasKonsisten')),
 )
