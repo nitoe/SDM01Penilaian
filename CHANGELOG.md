@@ -1,3 +1,27 @@
+## 2026-12-07 — Leger: tab Rapor (nilai akhir) di kanan SAS
+
+### Latar
+- Di leger nilai, wali kelas hanya melihat SLM / STS / SAS. Tab **SAS** menampilkan nilai asesmen SAS murni, **bukan** nilai yang dicetak di Rapor SAS.
+- Nilai rapor (akhir) = gabungan SLM + STS efektif + SAS per TP (`hitungNilaiAkhirTP` / `nilaiSasMapel`), lalu rata tertimbang bobot TP semester — sama dengan `hitungSasMapel` di `raporSas.ts`.
+
+### Keputusan (ANTIREGRESI §Nilai.Rumus.SlmSts75 butir 6)
+- Tab **SAS** tetap murni (tidak disamakan).
+- Tab baru **Rapor** di kanan SAS menampilkan nilai akhir rapor per mapel + total + rata-rata + peringkat.
+
+### Perubahan
+- `src/pages/akademik/Leger.tsx` (lengkap):
+  - `JenisLeger` = `slm | sts | sas | rapor`; query `?jenis=rapor`.
+  - Tab items: SLM | STS | SAS | **Rapor**.
+  - Muat data rapor: `getNilaiTPKelas` + `getNilaiAsesmenKelas(sts)` + `getNilaiAsesmenKelas(sas)` + `getCakupanTP(jenis=sas)` — selaras `muatSumberSas`.
+  - Hitung per mapel via `nilaiSasMapel` dari `asesmenRumus.ts` (satu sumber dengan cetak rapor).
+  - Subjudul dan keterangan header tabel menjelaskan perbedaan SAS vs Rapor.
+- Tidak mengubah rumus, rules, atau halaman Rapor/NilaiStsSas.
+
+### Deploy
+- Hanya hosting (`npm run build` + deploy hosting). Tidak perlu rules/functions.
+
+---
+
 ## 2026-12-04 — Rumus nilai TP: STS jadi tambahan penugasan SLM, bobot bawaan SLM 75% / SAS 25%, SAS maksimal 40% (basis: package.json 0.1.0)
 
 ### Latar

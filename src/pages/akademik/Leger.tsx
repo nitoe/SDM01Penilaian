@@ -1,8 +1,13 @@
 /**
- * Leger nilai kelas: satu tabel seluruh siswa × seluruh mapel untuk SLM / STS / SAS.
+ * Leger nilai kelas: satu tabel seluruh siswa × seluruh mapel untuk SLM / STS / SAS / Rapor.
  * Kolom tambahan: Total, Rata-rata, Peringkat kelas.
  * Akses: wali kelas (kelas yang diwalikan) dan admin (semua kelas).
- * Route: /akademik/leger?jenis=slm|sts|sas&kelas=…
+ * Route: /akademik/leger?jenis=slm|sts|sas|rapor&kelas=…
+ *
+ * - SLM / STS / SAS: nilai murni jenis itu (STS/SAS memakai hitungStsMapel + tpBobot cakupan).
+ * - Rapor: nilai akhir mapel yang sama dengan cetak Rapor SAS (hitungSasMapel /
+ *   nilaiSasMapel = gabungan SLM + STS efektif + SAS per TP, rata tertimbang bobot TP semester).
+ *   Tab terpisah agar Leger SAS tetap murni (ANTIREGRESI §6).
  */
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -27,7 +32,7 @@ import {
   tingkatanDariKelas,
   tpMasukSemester,
 } from '../../lib/akademik'
-import { hitungStsMapel } from '../../lib/asesmenRumus'
+import { hitungStsMapel, nilaiSasMapel } from '../../lib/asesmenRumus'
 import { getSeniKelas, labelSeniBudaya } from '../../lib/seniKelas'
 import { usePeriodeAkademik } from '../../lib/usePeriodeAkademik'
 import { getSiswaList } from '../../lib/tahsinData'
@@ -38,7 +43,7 @@ import { PageHeader } from '../../components/ui'
 import Tabs from '../../components/Tabs'
 import { BackLink, Notice, Spinner, btnPrimary, inputCls } from './shared'
 
-type JenisLeger = 'slm' | 'sts' | 'sas'
+type JenisLeger = 'slm' | 'sts' | 'sas' | 'rapor'
 
 type NilaiSlmKelas = Record<string, Record<string, NilaiTpDoc>>
 type NilaiAsesmenKelas = Record<string, Record<string, NilaiAsesmenDoc>>
@@ -47,28 +52,35 @@ interface SumberMapel {
   mapel: Mapel
   label: string
   tpList: TujuanPembelajaran[]
-  /** SLM: nilai per TP; STS/SAS: nilai asesmen per TP */
+  /** SLM: nilai per TP; STS/SAS murni: nilai asesmen per TP */
   nilaiSlm?: NilaiSlmKelas
   nilaiAsesmen?: NilaiAsesmenKelas
   tpBobot?: Record<string, number> | null
   /** Semua TP semester ini — pool cadangan sama seperti rapor STS (raporSts.ts). */
   tpSemester?: TujuanPembelajaran[]
+  /** Rapor (nilai akhir): bahan gabungan SLM + STS + SAS + cakupan SAS — sama raporSas. */
+  nilaiSts?: NilaiAsesmenKelas
+  nilaiSas?: NilaiAsesmenKelas
+  cakupanSas?: Set<string>
 }
 
 function parseJenis(v: string | null): JenisLeger {
-  if (v === 'sts' || v === 'sas') return v
+  if (v === 'sts' || v === 'sas' || v === 'rapor') return v
   return 'slm'
 }
 
 function labelJenis(j: JenisLeger): string {
   if (j === 'sts') return 'STS'
   if (j === 'sas') return 'SAS'
+  if (j === 'rapor') return 'Rapor'
   return 'SLM'
 }
 
 function subJenis(j: JenisLeger): string {
   if (j === 'sts') return 'Ujian tengah semester — nilai per mapel dari TP cakupan'
-  if (j === 'sas') return 'Ujian akhir semester — nilai per mapel dari TP cakupan'
+  if (j === 'sas') return 'Ujian akhir semester — nilai per mapel dari TP cakupan (murni SAS)'
+  if (j === 'rapor')
+    return 'Nilai akhir rapor — gabungan SLM + STS + SAS per TP (sama dengan cetak Rapor SAS)'
   return 'Sumatif lingkup materi — rata-rata tertimbang TP per mapel'
 }
 
@@ -120,6 +132,30 @@ function nilaiAsesmenMapel(
   return hitungStsMapel(tpList, nilai, siswaId, semester, tpSemester ?? tpList, tpBobot).nilaiAkhir
 }
 
+/**
+ * Nilai satu mapel untuk satu siswa (Rapor = nilai akhir cetak Rapor SAS).
+ * Memakai `nilaiSasMapel` agar identik dengan `hitungSasMapel` di raporSas.ts.
+ */
+function nilaiRaporMapel(
+  siswaId: string,
+  src: SumberMapel,
+  semester: string,
+): number | null {
+  const tpSemester = src.tpSemester ?? src.tpList
+  if (!tpSemester.length) return null
+  return nilaiSasMapel(
+    tpSemester,
+    {
+      slm: src.nilaiSlm ?? {},
+      sts: src.nilaiSts ?? {},
+      sas: src.nilaiSas ?? {},
+      cakupanSas: src.cakupanSas ?? new Set(),
+    },
+    siswaId,
+    semester,
+  )
+}
+
 /** Peringkat dari skor (total). Nilai lebih tinggi = peringkat lebih baik. Seri = peringkat sama. */
 function hitungPeringkat(skorList: (number | null)[]): (number | null)[] {
   const indexed = skorList
@@ -162,42 +198,29 @@ export default function Leger({ profile }: { profile: AppUser }) {
   const [galat, setGalat] = useState('')
   const [loading, setLoading] = useState(false)
 
-  // Sinkronkan kelas dari query / daftar boleh — jangan depend pada `kelas` agar tidak loop.
+  // Sinkron query kelas
   useEffect(() => {
-    if (kelasParam && kelasBoleh.includes(kelasParam)) {
-      setKelas((prev) => (prev === kelasParam ? prev : kelasParam))
-      return
+    if (kelasParam && kelasParam !== kelas && kelasBoleh.includes(kelasParam)) {
+      setKelas(kelasParam)
     }
-    if (kelasBoleh.length && !kelasBoleh.includes(kelas)) {
-      setKelas(kelasBoleh[0])
-    } else if (!kelas && kelasBoleh.length) {
-      setKelas(kelasBoleh[0])
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- sengaja tidak memasukkan `kelas` agar setKelas tidak memicu ulang
-  }, [kelasParam, kelasBoleh])
+  }, [kelasParam, kelas, kelasBoleh])
 
   function setJenis(next: JenisLeger) {
     const q = new URLSearchParams(params)
     q.set('jenis', next)
-    if (kelas) q.set('kelas', kelas)
     setParams(q, { replace: true })
   }
 
-  function gantiKelas(k: string) {
-    setKelas(k)
+  function gantiKelas(next: string) {
+    setKelas(next)
     const q = new URLSearchParams(params)
     q.set('jenis', jenis)
-    q.set('kelas', k)
+    q.set('kelas', next)
     setParams(q, { replace: true })
   }
 
   useEffect(() => {
-    if (!kelas || !kelasBoleh.includes(kelas)) {
-      setSumber(null)
-      setSiswa(null)
-      return
-    }
-    if (!periodeAk.ready) return
+    if (!kelas || !periodeAk.ready) return
     let batal = false
     setLoading(true)
     setSumber(null)
@@ -224,6 +247,7 @@ export default function Leger({ profile }: { profile: AppUser }) {
           mapelBerlaku.map(async (m) => {
             const label =
               m.nama === 'Seni Budaya' ? labelSeniBudaya(disiplinAktif) : m.nama
+
             if (jenis === 'slm') {
               const [tpList, nilai] = await Promise.all([
                 getTPList(m.nama, kelas),
@@ -236,6 +260,30 @@ export default function Leger({ profile }: { profile: AppUser }) {
                 nilaiSlm: nilai,
               }
             }
+
+            // Nilai Rapor = bahan yang sama dengan muatSumberSas di raporSas.ts
+            if (jenis === 'rapor') {
+              const [tpList, cakupan, slm, sts, sas] = await Promise.all([
+                getTPList(m.nama, kelas),
+                getCakupanTP({ mapel: m.nama, kelas, semester, tahunAjaran, jenis: 'sas' }),
+                getNilaiTPKelas({ mapel: m.nama, kelas, semester, tahunAjaran }),
+                getNilaiAsesmenKelas({ jenis: 'sts', mapel: m.nama, kelas, semester, tahunAjaran }),
+                getNilaiAsesmenKelas({ jenis: 'sas', mapel: m.nama, kelas, semester, tahunAjaran }),
+              ])
+              const semesterTp = tpList.filter((tp) => tpMasukSemester(tp, semester))
+              return {
+                mapel: m,
+                label,
+                tpList: semesterTp,
+                tpSemester: semesterTp,
+                nilaiSlm: slm,
+                nilaiSts: sts,
+                nilaiSas: sas,
+                cakupanSas: new Set(cakupan?.tpIds ?? []),
+              }
+            }
+
+            // STS / SAS murni
             const j = jenis as JenisAsesmen
             const [tpList, cakupan, angka] = await Promise.all([
               getTPList(m.nama, kelas),
@@ -260,33 +308,31 @@ export default function Leger({ profile }: { profile: AppUser }) {
         setSumber(sumberMapel)
       } catch (e) {
         console.error(e)
-        if (!batal) setGalat('Gagal memuat leger. Periksa koneksi dan hak akses.')
+        if (!batal) setGalat('Gagal memuat leger. Periksa koneksi dan izin akses.')
       } finally {
         if (!batal) setLoading(false)
       }
     })()
+
     return () => {
       batal = true
     }
   }, [
     kelas,
     jenis,
-    // kelasBoleh stabil lewat waliKey; string join agar referensi array tidak memicu ulang
-    waliKey,
-    admin,
-    profile.role,
     periodeAk.ready,
     periodeAk.semester,
     periodeAk.tahunAjaran,
+    profile.role,
   ])
 
-  if (!admin && !kelasBoleh.length) {
+  if (!admin && kelasBoleh.length === 0) {
     return (
       <div className="space-y-4">
         <BackLink to="/akademik">Akademik & Rapor</BackLink>
         <Notice tone="warn">
-          Leger hanya dapat dibuka oleh wali kelas atau administrator. Hubungi admin agar kelas
-          wali ditetapkan di Kelola Akun.
+          Akun Anda belum ditetapkan sebagai wali kelas. Minta admin mengisi field wali kelas di
+          Kelola Akun.
         </Notice>
       </div>
     )
@@ -308,6 +354,7 @@ export default function Leger({ profile }: { profile: AppUser }) {
     { id: 'slm', label: 'SLM' },
     { id: 'sts', label: 'STS' },
     { id: 'sas', label: 'SAS' },
+    { id: 'rapor', label: 'Rapor' },
   ]
 
   const semester = periodeAk.semester
@@ -317,6 +364,9 @@ export default function Leger({ profile }: { profile: AppUser }) {
           const nilaiPerMapel = sumber.map((src) => {
             if (jenis === 'slm') {
               return nilaiSlmMapel(s.id, src.tpList, src.nilaiSlm, semester)
+            }
+            if (jenis === 'rapor') {
+              return nilaiRaporMapel(s.id, src, semester)
             }
             return nilaiAsesmenMapel(
               s.id,
@@ -420,11 +470,24 @@ export default function Leger({ profile }: { profile: AppUser }) {
               Kelas {kelas} · Semester {periodeAk.semester} · Tahun ajaran {periodeAk.tahunAjaran}
             </p>
             <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
-              Total = jumlah nilai mapel yang terisi. Rata-rata = rata-rata mapel yang terisi (2
-              digit desimal). Peringkat dihitung dari total hanya untuk siswa yang nilai seluruh
-              mapelnya lengkap ({nMapelLengkap} mapel); total sama = peringkat sama. Siswa dengan mapel
-              yang belum terisi ditandai “–” pada peringkat. Mapel tanpa nilai ditandai “–” dan tidak
-              masuk total/rata-rata.
+              {jenis === 'rapor' ? (
+                <>
+                  Nilai per mapel = nilai akhir rapor (gabungan SLM + STS efektif + SAS per TP,
+                  sama dengan yang dicetak di Rapor SAS). Total = jumlah nilai mapel yang terisi.
+                  Rata-rata = rata-rata mapel yang terisi (2 digit desimal). Peringkat dihitung dari
+                  total hanya untuk siswa yang nilai seluruh mapelnya lengkap ({nMapelLengkap}{' '}
+                  mapel); total sama = peringkat sama. Siswa dengan mapel yang belum terisi ditandai
+                  “–” pada peringkat. Mapel tanpa nilai ditandai “–” dan tidak masuk total/rata-rata.
+                </>
+              ) : (
+                <>
+                  Total = jumlah nilai mapel yang terisi. Rata-rata = rata-rata mapel yang terisi (2
+                  digit desimal). Peringkat dihitung dari total hanya untuk siswa yang nilai seluruh
+                  mapelnya lengkap ({nMapelLengkap} mapel); total sama = peringkat sama. Siswa dengan
+                  mapel yang belum terisi ditandai “–” pada peringkat. Mapel tanpa nilai ditandai “–”
+                  dan tidak masuk total/rata-rata.
+                </>
+              )}
             </p>
           </header>
           <div className="overflow-x-auto">
@@ -443,29 +506,37 @@ export default function Leger({ profile }: { profile: AppUser }) {
                     </th>
                   ))}
                   <th className="px-2 py-2 text-center font-semibold">Total</th>
-                  <th className="px-2 py-2 text-center font-semibold">Rata-rata</th>
+                  <th className="px-2 py-2 text-center font-semibold">Rata</th>
                   <th className="px-2 py-2 text-center font-semibold">Peringkat</th>
                 </tr>
               </thead>
               <tbody>
                 {barisUrut.map((b, idx) => (
-                  <tr key={b.siswa.id} className="border-b border-border">
-                    <td className="sticky left-0 z-10 bg-white px-2 py-1.5 text-muted">{idx + 1}</td>
-                    <td className="sticky left-8 z-10 whitespace-nowrap bg-white px-2 py-1.5 font-medium text-slate-900">
+                  <tr
+                    key={b.siswa.id}
+                    className="border-b border-border/70 odd:bg-white even:bg-slate-50/40"
+                  >
+                    <td className="sticky left-0 z-10 bg-inherit px-2 py-1.5 text-slate-500">
+                      {idx + 1}
+                    </td>
+                    <td className="sticky left-8 z-10 bg-inherit px-2 py-1.5 font-medium text-slate-800">
                       {b.siswa.nama}
                     </td>
                     {b.nilaiPerMapel.map((n, mi) => (
-                      <td key={sumber[mi].mapel.nama} className="px-1.5 py-1.5 text-center font-semibold text-slate-800">
-                        {n == null ? '–' : n}
+                      <td
+                        key={sumber[mi].mapel.nama}
+                        className="px-1.5 py-1.5 text-center tabular-nums text-slate-800"
+                      >
+                        {n == null || !Number.isFinite(n) ? '–' : Math.round(n)}
                       </td>
                     ))}
-                    <td className="px-2 py-1.5 text-center font-semibold text-slate-800">
-                      {b.total == null ? '–' : b.total}
+                    <td className="px-2 py-1.5 text-center font-semibold tabular-nums text-slate-800">
+                      {b.total == null ? '–' : Math.round(b.total)}
                     </td>
-                    <td className="px-2 py-1.5 text-center text-[13px] font-bold text-muh-800">
+                    <td className="px-2 py-1.5 text-center tabular-nums text-slate-700">
                       {fmtRata(b.rata)}
                     </td>
-                    <td className="px-2 py-1.5 text-center text-[13px] font-bold text-muh-800">
+                    <td className="px-2 py-1.5 text-center font-semibold tabular-nums text-muh-800">
                       {b.peringkat == null ? (
                         <span title={`Belum lengkap: ${b.nTerisi} dari ${nMapelLengkap} mapel terisi`}>
                           –
