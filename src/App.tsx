@@ -3,7 +3,7 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes, useSearchParams } from 
 import type { User } from 'firebase/auth'
 import { subscribeAuth, logout } from './lib/auth'
 import { simpanNoticeLogin } from './lib/akunGuru'
-import { canAkademik, canTahsin, isAdminRole, isGuruTahsinRole, isStaff } from './lib/roles'
+import { canAkademik, canEkskul, canTahsin, isAdminRole, isGuruTahsinRole, isStaff } from './lib/roles'
 import type { AppUser } from './types/user'
 import { PeriodeProvider } from './context/PeriodeContext'
 import Layout from './components/Layout'
@@ -135,6 +135,13 @@ export default function App() {
           <Route element={<RoleGate allow={profile ? isStaff(profile.role) : false} />}>
             <Route path="/notifikasi" element={profile ? <Notifikasi profile={profile} /> : null} />
             <Route path="/data-siswa" element={profile ? <DataSiswaGuru profile={profile} /> : null} />
+            {/* Ekstrakurikuler: semua staf (guru kelas, bidang, tahsin-tahfizh, kombinasi, admin).
+                Tidak di dalam canAkademik agar guru_tahsin_tahfizh bisa mengajukan pengampu. */}
+            <Route
+              element={<RoleGate allow={profile ? canEkskul(profile.role) : false} />}
+            >
+              <Route path="/akademik/ekskul" element={profile ? <InputEkskul profile={profile} /> : null} />
+            </Route>
           </Route>
 
           <Route element={<RoleGate allow={profile ? canTahsin(profile.role) : false} />}>
@@ -186,8 +193,6 @@ export default function App() {
             <Route path="/akademik/rapor-sas" element={profile ? <Rapor profile={profile} jenis="sas" /> : null} />
             <Route path="/akademik/kelengkapan-rapor" element={profile ? <KelengkapanRapor profile={profile} /> : null} />
             <Route path="/akademik/publikasi-sts" element={profile ? <PublikasiSts profile={profile} /> : null} />
-            {/* Ekstrakurikuler: pengampu ekskul atau wali kelas */}
-            <Route path="/akademik/ekskul" element={profile ? <InputEkskul profile={profile} /> : null} />
             <Route path="/akademik/kokurikuler" element={profile ? <Kokurikuler profile={profile} /> : null} />
             <Route
               path="/akademik/kokurikuler/proyek/:proyekId"

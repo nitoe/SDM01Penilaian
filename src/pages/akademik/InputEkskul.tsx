@@ -14,6 +14,7 @@ import {
   ekskulSayaAmpu,
   getEkskulMasterLengkap,
   getPengajuanSaya,
+  hapusPengajuan,
 } from '../../lib/ekskul'
 import { isAdminRole } from '../../lib/roles'
 import { SEMUA_KELAS, type SiswaTahsin } from '../../types/tahsin'
@@ -45,6 +46,8 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
   const [master, setMaster] = useState<Ekstrakurikuler[] | null>(null)
   const [pengajuanSaya, setPengajuanSaya] = useState<string[]>([])
   const [pengajuanStatus, setPengajuanStatus] = useState<Record<string, string>>({})
+  /** id dokumen pengajuan pending per ekskulId — untuk batalkan. */
+  const [pengajuanIdByEkskul, setPengajuanIdByEkskul] = useState<Record<string, string>>({})
   const [ekskulId, setEkskulId] = useState('')
   const [kelas, setKelas] = useState('')
   const [siswa, setSiswa] = useState<SiswaTahsin[] | null>(null)
@@ -93,10 +96,16 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
         getPengajuanSaya(profile.uid).catch(() => []),
       ])
       setMaster(m)
-      setPengajuanSaya(aj.filter((a) => a.status === 'pending').map((a) => a.ekskulId))
+      const pending = aj.filter((a) => a.status === 'pending')
+      setPengajuanSaya(pending.map((a) => a.ekskulId))
       const status: Record<string, string> = {}
-      for (const a of aj) status[a.ekskulId] = a.status
+      const idMap: Record<string, string> = {}
+      for (const a of aj) {
+        status[a.ekskulId] = a.status
+        if (a.status === 'pending' && a.id) idMap[a.ekskulId] = a.id
+      }
       setPengajuanStatus(status)
+      setPengajuanIdByEkskul(idMap)
     } catch (e) {
       console.error(e)
       setGalat('Gagal memuat daftar ekstrakurikuler. Periksa koneksi dan rules.')
@@ -216,6 +225,10 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
   }
 
   async function ajukan(e: Ekstrakurikuler) {
+    const ok = window.confirm(
+      `Ajukan diri sebagai pengampu «${e.nama}»?\n\nPengajuan akan menunggu persetujuan admin. Anda bisa membatalkan selama status masih menunggu.`,
+    )
+    if (!ok) return
     setSibuk(true)
     try {
       await ajukanPengampu({
@@ -229,6 +242,29 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
     } catch (err) {
       console.error(err)
       toast.show(err instanceof Error ? err.message : 'Gagal mengajukan. Periksa rules (deploy rules terbaru).', true)
+    } finally {
+      setSibuk(false)
+    }
+  }
+
+  async function batalkanPengajuan(ekskulId: string, namaKegiatan: string) {
+    const id = pengajuanIdByEkskul[ekskulId]
+    if (!id) {
+      toast.show('Pengajuan tidak ditemukan. Muat ulang halaman.', true)
+      return
+    }
+    const ok = window.confirm(
+      `Batalkan pengajuan pengampu «${namaKegiatan}»?\n\nAnda dapat mengajukan lagi nanti bila masih diperlukan.`,
+    )
+    if (!ok) return
+    setSibuk(true)
+    try {
+      await hapusPengajuan(id)
+      toast.show('Pengajuan dibatalkan.')
+      await muatMaster()
+    } catch (err) {
+      console.error(err)
+      toast.show(err instanceof Error ? err.message : 'Gagal membatalkan pengajuan.', true)
     } finally {
       setSibuk(false)
     }
@@ -264,14 +300,17 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
   return (
     <div className="space-y-5">
       <PageHeader
-        back={{ to: '/akademik', label: admin ? 'Pantauan Akademik' : 'Akademik & Rapor' }}
+        back={{
+          to: admin ? '/admin' : isWali || isPengampu ? '/akademik' : '/',
+          label: admin ? 'Administrasi' : isWali || isPengampu ? 'Akademik & Rapor' : 'Beranda',
+        }}
         title="Ekstrakurikuler"
         subtitle={
           admin
             ? 'Mode pantauan. Pengampu dan wali kelas mengisi nilai; rekap kelas untuk cek kelengkapan.'
             : isPengampu || isWali
               ? 'Input predikat (deskripsi otomatis) atau buka Rekap kelas untuk melihat kelengkapan seluruh siswa.'
-              : 'Ajukan diri sebagai pengampu. Setelah disetujui admin, Anda dapat menginput nilai.'
+              : 'Semua guru (kelas, bidang studi, Tahsin-Tahfizh) dapat mengajukan sebagai pengampu. Setelah admin menyetujui, Anda dapat menginput nilai.'
         }
       />
 
@@ -283,7 +322,8 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
           <div>
             <h3 className="text-[14px] font-semibold text-slate-900">Ajukan sebagai pengampu</h3>
             <p className="mt-0.5 text-[12px] text-muted">
-              Pilih kegiatan yang Anda ampu. Admin menyetujui sebelum Anda dapat menginput nilai.
+              Untuk guru kelas, guru bidang studi, dan guru Tahsin-Tahfizh. Pilih kegiatan yang Anda ampu —
+              admin menyetujui sebelum Anda dapat menginput nilai. Pengajuan menunggu bisa dibatalkan.
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -303,9 +343,19 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
                     )}
                   </div>
                   {pending ? (
-                    <span className="shrink-0 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800">
-                      Menunggu
-                    </span>
+                    <div className="flex shrink-0 flex-col items-end gap-1.5">
+                      <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800">
+                        Menunggu
+                      </span>
+                      <button
+                        type="button"
+                        className="text-[12px] font-semibold text-red-700 hover:underline"
+                        disabled={sibuk}
+                        onClick={() => void batalkanPengajuan(m.id, m.nama)}
+                      >
+                        Batalkan
+                      </button>
+                    </div>
                   ) : (
                     <button
                       type="button"

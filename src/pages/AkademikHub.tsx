@@ -50,7 +50,7 @@ const inputNilai: Item[] = [
   {
     to: '/akademik/ekskul',
     title: 'Ekstrakurikuler',
-    desc: 'Predikat dan deskripsi capaian — pengampu atau wali kelas',
+    desc: 'Ajukan pengampu, input predikat, rekap kelas — semua guru',
     icon: 'bars',
     tone: 'green',
     ready: true,
@@ -197,7 +197,7 @@ const adminNilai: Item[] = [
   {
     to: '/akademik/ekskul',
     title: 'Ekstrakurikuler',
-    desc: 'Lihat predikat dan deskripsi capaian yang diisi pengampu / wali',
+    desc: 'Pantau predikat dan deskripsi capaian ekstrakurikuler',
     icon: 'bars',
     tone: 'green',
     ready: true,

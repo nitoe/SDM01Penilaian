@@ -15,7 +15,7 @@ const harian: Item[] = [
   {
     to: '/tahsin/input-setoran',
     title: 'Input Setoran',
-    desc: 'Catat setoran hafalan dan bacaan siswa',
+    desc: 'Catat bacaan Iqro / Al-Qur\'an per pertemuan',
     icon: 'pencil',
     tone: 'green',
     ready: true,
@@ -23,7 +23,7 @@ const harian: Item[] = [
   {
     to: '/tahsin/menulis',
     title: 'Catat Menulis',
-    desc: 'Nilai tulisan siswa: huruf, harakat, dan kelengkapan',
+    desc: 'Penilaian menulis huruf dan ayat',
     icon: 'clipboard',
     tone: 'green',
     ready: true,
@@ -32,14 +32,14 @@ const harian: Item[] = [
     to: '/tahsin/riwayat',
     title: 'Riwayat Siswa',
     desc: 'Progres membaca, hafalan, menulis, dan ringkasan',
-    icon: 'history',
+    icon: 'bars',
     tone: 'green',
     ready: true,
   },
   {
     to: '/data-siswa',
-    title: 'Data Siswa Kelas',
-    desc: 'Lihat daftar dan informasi siswa di kelas yang Anda ampu',
+    title: 'Data Siswa',
+    desc: 'Daftar siswa kelas yang diampu',
     icon: 'users',
     tone: 'green',
     ready: true,
@@ -50,17 +50,17 @@ const targetLaporan: Item[] = [
   {
     to: '/tahsin/target',
     title: 'Target Hafalan',
-    desc: 'Target per kelas dan capaian siswa',
+    desc: 'Tetapkan dan pantau target hafalan siswa',
     icon: 'target',
     tone: 'green',
     ready: true,
   },
   {
     to: '/tahsin/laporan',
-    title: 'Cetak Laporan',
-    desc: 'Laporan kemajuan tahsin-tahfizh',
+    title: 'Laporan Tahsin',
+    desc: 'Cetak laporan perkembangan bacaan',
     icon: 'printer',
-    tone: 'ink',
+    tone: 'green',
     ready: true,
   },
   {
@@ -68,26 +68,34 @@ const targetLaporan: Item[] = [
     title: 'Ekspor Nilai',
     desc: 'Unduh semua setoran & menulis (Excel) per kelas',
     icon: 'download',
-    tone: 'ink',
+    tone: 'green',
+    ready: true,
+  },
+  {
+    to: '/akademik/ekskul',
+    title: 'Ekstrakurikuler',
+    desc: 'Ajukan sebagai pengampu, input predikat, atau lihat rekap kelas',
+    icon: 'bars',
+    tone: 'green',
     ready: true,
   },
 ]
 
 function PanelItems({ items }: { items: Item[] }) {
   return (
-    <>
-      {items.map((i) => (
+    <div className="space-y-2">
+      {items.map((item) => (
         <HubRow
-          key={i.to}
-          to={i.to}
-          title={i.title}
-          desc={i.desc}
-          icon={i.icon}
-          tone={i.tone}
-          ready={i.ready}
+          key={item.to}
+          to={item.to}
+          title={item.title}
+          desc={item.desc}
+          icon={item.icon}
+          tone={item.tone}
+          ready={item.ready}
         />
       ))}
-    </>
+    </div>
   )
 }
 
@@ -96,6 +104,7 @@ export default function TahsinHub({ admin = false }: { admin?: boolean }) {
   // Data siswa guru juga tidak ditampilkan di mode admin (admin punya /admin/siswa).
   const menuGuruSaja = ['/tahsin/input-setoran', '/tahsin/menulis', '/data-siswa']
   const harianTampil = admin ? harian.filter((i) => !menuGuruSaja.includes(i.to)) : harian
+  // Ekskul tetap tampil untuk admin (mode pantauan) dan guru Tahsin.
   const targetTampil = admin ? targetLaporan.filter((i) => i.ready) : targetLaporan
   return (
     <div className="space-y-5">
@@ -104,7 +113,7 @@ export default function TahsinHub({ admin = false }: { admin?: boolean }) {
         subtitle={
           admin
             ? 'Mode lihat. Setoran dan target hafalan dicatat oleh guru Tahsin-Tahfizh; administrator tidak mengubahnya.'
-            : 'Catat setoran pertemuan dan pantau perkembangan bacaan siswa.'
+            : 'Catat setoran pertemuan dan pantau perkembangan bacaan siswa. Ekstrakurikuler (ajukan pengampu) juga lewat menu ini.'
         }
       />
 

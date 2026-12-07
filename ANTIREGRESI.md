@@ -1991,3 +1991,10 @@ Jangan memaksa satu kolom sempit di desktop.
 3. **Rekap kelas** ada di tab Rekap pada halaman yang sama (`InputEkskul`); jangan membuat halaman rekap terpisah tanpa alasan.
 4. Filter UI (Kegiatan / Kelas / Periode) memakai grid dengan `gap` cukup agar tidak berdempetan di desktop maupun mobile.
 
+## §Ekskul.Pengampu.SemuaGuru — ajukan pengampu untuk semua jenis guru (2026-12-07)
+
+1. **Akses UI** lewat `canEkskul` (= `isStaff`), bukan `canAkademik` saja. Guru Tahsin-Tahfizh harus bisa membuka `/akademik/ekskul` dan mengajukan pengampu.
+2. **Menu**: AkademikHub (guru akademik/kombinasi) dan TahsinHub (guru Tahsin) sama-sama menautkan `/akademik/ekskul`.
+3. **Ajukan**: wajib konfirmasi (`confirm`) sebelum `ajukanPengampu`. **Batalkan** pengajuan pending lewat `hapusPengajuan` (rules: pemilik + status pending).
+4. Jangan mengembalikan rute ekskul ke dalam `RoleGate canAkademik` tanpa menyertakan `guru_tahsin_tahfizh`.
+

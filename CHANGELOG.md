@@ -1,3 +1,21 @@
+## 2026-12-07 — Pengajuan pengampu ekskul: semua guru + konfirmasi + batalkan
+
+### Masalah
+- Rute `/akademik/ekskul` berada di dalam `RoleGate canAkademik`, sehingga **guru Tahsin-Tahfizh** tidak bisa membuka halaman pengajuan.
+- Tidak ada konfirmasi saat menekan **Ajukan**; tidak ada tombol **Batalkan** untuk pengajuan yang masih menunggu.
+
+### Perbaikan
+- `src/lib/roles.ts`: `canEkskul` = semua staf (`isStaff`: guru, guru_akademik, guru_tahsin_tahfizh, admin).
+- `src/App.tsx`: rute `/akademik/ekskul` dipindah ke gate staf/`canEkskul` (bukan hanya `canAkademik`).
+- `src/pages/TahsinHub.tsx`: menu **Ekstrakurikuler** di panel Target & laporan agar guru Tahsin menemukan pintu masuk.
+- `src/pages/akademik/InputEkskul.tsx`: `window.confirm` sebelum ajukan; tombol **Batalkan** (hapus dokumen pending via `hapusPengajuan`); salinan teks menyebut semua jenis guru.
+- Rules sudah mengizinkan `isGuru()` untuk create/delete pending — tidak diubah.
+
+### Deploy
+- Hanya hosting.
+
+---
+
 ## 2026-12-07 — Ekstrakurikuler: hapus input dari Kelengkapan Rapor + tab Rekap kelas + rapikan filter
 
 ### Keputusan

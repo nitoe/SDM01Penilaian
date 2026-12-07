@@ -7,6 +7,12 @@ export const canTahsin = (r: UserRole) =>
 export const canAkademik = (r: UserRole) =>
   r === 'admin' || r === 'guru' || r === 'guru_akademik'
 export const isStaff = (r: UserRole) => canTahsin(r) || canAkademik(r)
+/**
+ * Ekstrakurikuler (ajukan pengampu / input / rekap): semua jenis guru + admin.
+ * Guru Tahsin-Tahfizh ikut — mereka sering mengampu ekskul keagamaan/seni.
+ * Jangan mengikat canAkademik saja (itu mengecualikan guru_tahsin_tahfizh).
+ */
+export const canEkskul = (r: UserRole) => isStaff(r)
 /** Guru yang boleh menulis TP/nilai: guru kelas, guru bidang studi, atau kombinasi dengan Tahsin. Admin tidak. */
 export const isGuruAkademikRole = (r: UserRole) => r === 'guru_akademik' || r === 'guru'
 /** Guru yang boleh menulis setoran/target Tahsin-Tahfizh. Admin hanya memantau (ANTIREGRESI §17). */
