@@ -86,7 +86,7 @@ const laporan: Item[] = [
   {
     to: '/akademik/rapor',
     title: 'Rapor',
-    desc: 'Pratinjau dan cetak rapor STS atau SAS',
+    desc: 'Pratinjau dan cetak rapor STS dan rapor semester (ganjil/genap)',
     icon: 'printer',
     tone: 'green',
     ready: true,
@@ -101,8 +101,8 @@ const laporan: Item[] = [
   },
   {
     to: '/akademik/kelengkapan-rapor',
-    title: 'Kelengkapan Rapor SAS',
-    desc: 'Ketidakhadiran, catatan wali, keputusan, kokurikuler, ekstrakurikuler',
+    title: 'Kelengkapan Rapor',
+    desc: 'Ketidakhadiran, catatan wali, keputusan kenaikan, serta pelengkap rapor: cover, identitas siswa, petunjuk, mutasi',
     icon: 'pencil',
     tone: 'green',
     ready: true,
@@ -128,14 +128,6 @@ const segera: Item[] = [
     icon: 'users',
     tone: 'green',
     ready: true,
-  },
-  {
-    to: '/akademik/absensi',
-    title: 'Absensi & Keputusan',
-    desc: 'Rekap kehadiran dan keputusan kenaikan kelas',
-    icon: 'calendar',
-    tone: 'ink',
-    ready: false,
   },
 ]
 
@@ -232,15 +224,15 @@ const adminLaporan: Item[] = [
   {
     to: '/akademik/rapor',
     title: 'Cetak Rapor',
-    desc: 'Pratinjau dan cetak rapor STS atau SAS, per siswa atau satu kelas',
+    desc: 'Pratinjau dan cetak rapor STS dan rapor semester (ganjil/genap), per siswa atau satu kelas',
     icon: 'printer',
     tone: 'green',
     ready: true,
   },
   {
     to: '/akademik/kelengkapan-rapor',
-    title: 'Kelengkapan Rapor SAS',
-    desc: 'Lihat ketidakhadiran, kokurikuler, dan ekstrakurikuler yang diisi wali kelas',
+    title: 'Kelengkapan Rapor',
+    desc: 'Lihat ketidakhadiran dan pelengkap rapor (cover, identitas, petunjuk, mutasi) yang diisi wali kelas',
     icon: 'clipboard',
     tone: 'green',
     ready: true,

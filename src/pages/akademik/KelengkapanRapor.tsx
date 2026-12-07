@@ -4,36 +4,31 @@ import { PageHeader } from '../../components/ui'
 import { kelasSaya } from '../../lib/kelasSaya'
 import { getSiswaList } from '../../lib/tahsinData'
 import { usePeriodeAkademik } from '../../lib/usePeriodeAkademik'
-import {
-  getAbsensiKelas,
-  getKokurikulerKelas,
-  simpanAbsensiBanyak,
-  simpanKokurikulerBanyak,
-} from '../../lib/raporData'
+import { getAbsensiKelas, simpanAbsensiBanyak } from '../../lib/raporData'
 import { bersihkanAbsensi } from '../../lib/raporDataRumus'
 import { isAdminRole } from '../../lib/roles'
 import { SEMUA_KELAS, type SiswaTahsin } from '../../types/tahsin'
 import type { AppUser } from '../../types/user'
 import {
   BATAS_CATATAN,
-  BATAS_KOKURIKULER,
   KEPUTUSAN_OPSI,
   type AbsensiRapor,
   type KeputusanKenaikan,
 } from '../../types/raporData'
-import { BackLink, Notice, Spinner, btnGhost, btnPrimary, inputCls, selectCls, useToast } from './shared'
+import { BackLink, Notice, Spinner, btnPrimary, inputCls, selectCls, useToast } from './shared'
+import PelengkapRaporPanel from './PelengkapRaporPanel'
 
-type TabId = 'absensi' | 'kokurikuler'
+type TabId = 'absensi' | 'pelengkap'
 
 /**
- * Kelengkapan Rapor SAS: data pelengkap yang diisi wali kelas untuk rapor akhir —
- * ketidakhadiran, catatan wali, keputusan kenaikan (semester 2), dan deskripsi kokurikuler.
+ * Kelengkapan Rapor (rapor semester ganjil / genap): data pelengkap yang diisi wali kelas —
+ * ketidakhadiran, catatan wali, keputusan kenaikan (semester 2), dan Pelengkap Rapor
+ * (biodata siswa; cetak Cover Rapor, Identitas Peserta Didik + Petunjuk Penggunaan, Keterangan Pindah Sekolah).
  *
- * Ekstrakurikuler TIDAK diisi di sini (2026-12-07): input & rekap hanya lewat menu
- * Akademik → Ekstrakurikuler (pengampu / wali). Rapor SAS tetap membaca koleksi
- * ekstrakurikuler_siswa yang sama.
+ * Tidak ada di sini (disengaja): ekstrakurikuler (menu Ekstrakurikuler, 2026-12-07) dan kokurikuler
+ * (menu Kokurikuler, 2026-12-07). Rapor tetap membaca koleksi ekstrakurikuler_siswa dan kokurikuler_rapor.
  *
- * Wali kelas mengisi kelasnya; admin hanya melihat (isian dinonaktifkan).
+ * Ketidakhadiran & keputusan: wali kelas mengisi, admin hanya melihat. Pelengkap Rapor: wali kelas dan admin.
  */
 export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
   const admin = isAdminRole(profile.role)
@@ -44,11 +39,9 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
   const [tab, setTab] = useState<TabId>('absensi')
   const [siswa, setSiswa] = useState<SiswaTahsin[] | null>(null)
   const [absensi, setAbsensi] = useState<Record<string, AbsensiRapor>>({})
-  const [kokur, setKokur] = useState<Record<string, string>>({})
   const [memuat, setMemuat] = useState(false)
   const [galat, setGalat] = useState('')
   const [menyimpan, setMenyimpan] = useState(false)
-  const [umum, setUmum] = useState('')
   const toast = useToast()
 
   const periode = useMemo(
@@ -61,14 +54,12 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
     setMemuat(true)
     setGalat('')
     try {
-      const [s, a, k] = await Promise.all([
+      const [s, a] = await Promise.all([
         getSiswaList(kelas, { role: profile.role, kelasAmpu: [] }),
         getAbsensiKelas(kelas, periode),
-        getKokurikulerKelas(kelas, periode),
       ])
       setSiswa(s)
       setAbsensi(a)
-      setKokur(k)
     } catch (err) {
       console.error(err)
       setGalat('Gagal memuat data. Periksa koneksi, hak akses, dan apakah rules terbaru sudah di-deploy.')
@@ -114,24 +105,6 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
     }
   }
 
-  async function simpanKokurikuler() {
-    if (!periode || !siswa) return
-    setMenyimpan(true)
-    try {
-      await simpanKokurikulerBanyak(
-        kelas,
-        periode,
-        Object.fromEntries(siswa.map((s) => [s.id, kokur[s.id] ?? ''])),
-      )
-      toast.show('Deskripsi kokurikuler tersimpan.')
-    } catch (e) {
-      console.error(e)
-      toast.show('Gagal menyimpan. Coba lagi.', true)
-    } finally {
-      setMenyimpan(false)
-    }
-  }
-
   if (kelasBoleh.length === 0) {
     return (
       <div className="space-y-4">
@@ -145,7 +118,7 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
 
   const tabs: TabItem[] = [
     { id: 'absensi', label: 'Ketidakhadiran & Keputusan' },
-    { id: 'kokurikuler', label: 'Kokurikuler' },
+    { id: 'pelengkap', label: 'Pelengkap Rapor' },
   ]
   const semester2 = periode?.semester === '2'
 
@@ -153,11 +126,11 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
     <div className="space-y-5">
       <PageHeader
         back={{ to: '/akademik', label: admin ? 'Pantauan Akademik' : 'Akademik & Rapor' }}
-        title="Kelengkapan Rapor SAS"
+        title="Kelengkapan Rapor"
         subtitle={
           admin
-            ? 'Mode lihat. Wali kelas mengisi ketidakhadiran dan kokurikuler; ekstrakurikuler di menu Ekstrakurikuler.'
-            : 'Isi ketidakhadiran, catatan wali, dan kokurikuler. Nilai ekstrakurikuler diisi di menu Ekstrakurikuler.'
+            ? 'Ketidakhadiran dan keputusan: mode lihat (diisi wali kelas). Pelengkap Rapor: admin boleh mengisi dan mencetak.'
+            : 'Isi ketidakhadiran, catatan wali, dan keputusan kenaikan; lengkapi biodata dan cetak cover, identitas, dan keterangan pindah.'
         }
       />
 
@@ -296,59 +269,8 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
             </fieldset>
           )}
 
-          {tab === 'kokurikuler' && (
-            <fieldset disabled={admin} className="min-w-0 space-y-4">
-              {!admin && (
-                <div className="card-soft space-y-3 p-4">
-                  <label className="block text-[12px] font-medium text-slate-600">
-                    Deskripsi umum kelas (opsional)
-                    <textarea
-                      rows={3}
-                      maxLength={BATAS_KOKURIKULER}
-                      className={`${inputCls} mt-1.5`}
-                      value={umum}
-                      onChange={(e) => setUmum(e.target.value)}
-                      placeholder="Tulis deskripsi yang sama untuk banyak siswa, lalu terapkan ke yang masih kosong."
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    className={btnGhost}
-                    disabled={!umum.trim()}
-                    onClick={() =>
-                      setKokur((m) => {
-                        const baru = { ...m }
-                        for (const s of siswa) if (!(baru[s.id] ?? '').trim()) baru[s.id] = umum.trim()
-                        return baru
-                      })
-                    }
-                  >
-                    Terapkan ke siswa yang masih kosong
-                  </button>
-                </div>
-              )}
-              <ul className="space-y-3">
-                {siswa.map((s) => (
-                  <li key={s.id} className="card-soft space-y-1.5 p-4">
-                    <label className="block text-[13px] font-semibold text-slate-800">
-                      {s.nama}
-                      <textarea
-                        rows={3}
-                        maxLength={BATAS_KOKURIKULER}
-                        className={`${inputCls} mt-1.5 font-normal`}
-                        value={kokur[s.id] ?? ''}
-                        onChange={(e) => setKokur((m) => ({ ...m, [s.id]: e.target.value }))}
-                      />
-                    </label>
-                  </li>
-                ))}
-              </ul>
-              {!admin && (
-                <button type="button" className={btnPrimary} disabled={menyimpan} onClick={simpanKokurikuler}>
-                  {menyimpan ? 'Menyimpan…' : 'Simpan semua'}
-                </button>
-              )}
-            </fieldset>
+          {tab === 'pelengkap' && (
+            <PelengkapRaporPanel kelas={kelas} siswa={siswa} boleh onToast={(pesan, galatToast) => toast.show(pesan, galatToast)} />
           )}
         </Tabs>
       )}

@@ -68,6 +68,18 @@ export interface ConfigAkademik {
   /** URL unduhan gambar stempel sekolah (Firebase Storage). Ditumpuk di belakang TTD kepsek pada rapor STS. */
   stempelUrl?: string
   kotaRapor?: string
+  /** Data sekolah untuk Identitas Peserta Didik / Cover Rapor (Administrasi → Data Sekolah). */
+  nss?: string
+  kelurahan?: string
+  kecamatan?: string
+  /** Kota/kabupaten sekolah (halaman Data Sekolah di Identitas Peserta Didik); beda dari kotaRapor (kota di tanda tangan). */
+  kotaSekolah?: string
+  provinsi?: string
+  kodePos?: string
+  website?: string
+  email?: string
+  /** YYYY-MM-DD — tanggal tanda tangan kepala sekolah di halaman biodata Identitas Peserta Didik. */
+  tanggalTtdIdentitas?: string
   /** @deprecated Pilihan seni sekarang per-kelas di koleksi seni_kelas. */
   seniSemesterGanjil?: string
   seniSemesterGenap?: string

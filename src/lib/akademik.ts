@@ -162,6 +162,19 @@ export async function simpanProfilSekolah(p: {
   tglRapor1sampai5: string
   kotaRapor: string
   dplSemesterIni: string[]
+  /**
+   * Data sekolah tambahan untuk Identitas Peserta Didik (opsional). Hanya kunci yang DIKIRIM yang ditulis;
+   * yang tidak dikirim tidak disentuh (merge).
+   */
+  nss?: string
+  kelurahan?: string
+  kecamatan?: string
+  kotaSekolah?: string
+  provinsi?: string
+  kodePos?: string
+  website?: string
+  email?: string
+  tanggalTtdIdentitas?: string
 }): Promise<void> {
   const data: Record<string, unknown> = {
     namaSekolah: p.namaSekolah.trim(),
@@ -176,6 +189,21 @@ export async function simpanProfilSekolah(p: {
     tglRapor1sampai5: p.tglRapor1sampai5.trim(),
     kotaRapor: p.kotaRapor.trim(),
     dplSemesterIni: p.dplSemesterIni,
+  }
+  const TAMBAHAN = [
+    'nss',
+    'kelurahan',
+    'kecamatan',
+    'kotaSekolah',
+    'provinsi',
+    'kodePos',
+    'website',
+    'email',
+    'tanggalTtdIdentitas',
+  ] as const
+  for (const k of TAMBAHAN) {
+    const v = p[k]
+    if (typeof v === 'string') data[k] = v.trim()
   }
   // Legacy field global tidak lagi ditulis dari admin.
   await setDoc(doc(db, 'config', 'akademik'), data, { merge: true })

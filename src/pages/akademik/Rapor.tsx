@@ -341,11 +341,11 @@ export default function Rapor({ profile, jenis: jenisProp }: { profile: AppUser;
 
       {kelas && sas && (
         <p className="text-[11.5px] text-muted print:hidden">
-          Data pelengkap (absensi, kokurikuler, ekskul) diisi di{' '}
+          Ketidakhadiran, catatan wali, dan keputusan diisi di{' '}
           <Link to="/akademik/kelengkapan-rapor" className="font-medium text-muh-700 underline">
-            Kelengkapan Rapor SAS
+            Kelengkapan Rapor
           </Link>
-          .
+          ; kokurikuler di menu Kokurikuler; ekstrakurikuler di menu Ekstrakurikuler.
         </p>
       )}
 

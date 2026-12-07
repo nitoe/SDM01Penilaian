@@ -1,3 +1,15 @@
+## §Rapor.Pelengkap — Kelengkapan Rapor: Pelengkap Rapor (2026-12-08)
+
+1. **Nama menu «Kelengkapan Rapor»**, bukan «… SAS»: SAS tidak punya rapor; yang dicetak adalah rapor semester ganjil/genap. Jangan mengembalikan frasa «Rapor SAS» pada teks yang tampil ke pengguna.
+2. **Kelengkapan Rapor hanya memuat**: ketidakhadiran, catatan wali, keputusan kenaikan, dan Pelengkap Rapor. Kokurikuler (menu Kokurikuler) dan ekstrakurikuler (menu Ekstrakurikuler) jangan dikembalikan ke halaman ini. Jangan menambah entri hub yang menduplikasi fungsi yang sudah ada.
+3. **Biodata (`identitas_siswa`)**: form hanya menulis kunci di `KUNCI_IDENTITAS_FORM` (merge). Alamat siswa: bila teks alamat diubah, `alamatSiswa` diganti teks lengkap dan rt/rw/kelurahan/kecamatan/kodePos dihapus (`deleteField`) agar tidak tercetak ganda; bila tidak diubah, alamat tidak ditulis. Jangan menimpa field impor Dapodik lain (hp, email, dst.).
+4. **Petunjuk Penggunaan** (`PETUNJUK_PARAGRAF`/`PETUNJUK_BUTIR`) disalin persis dari sumber v2, termasuk nomor 11 yang tidak ada dan kalimat nomor 9 yang terpotong. Jangan «diperbaiki» tanpa izin pemilik; indeks 10 sengaja `null`.
+5. **Keterangan Pindah Sekolah** dari `pengajuan_mutasi` berstatus `disetujui` (wali kelas hanya bisa membaca pengajuan kelasnya; arsip `siswa_mutasi` hanya admin). Semester/tahun ajaran diturunkan dari tanggal (Jul–Des = Ganjil Y/Y+1; Jan–Jun = Genap Y-1/Y). Tiga slot per halaman seperti form asli; bila riwayat > 3 dicetak 3 terbaru. Slot kosong tetap dicetak.
+6. **Identitas Peserta Didik tepat 3 halaman** (biodata, data sekolah, petunjuk); ukuran font/margin sudah dirapatkan agar muat. Setelah mengubah CSS atau teks, cetak contoh dan pastikan tetap 3 halaman. Cover memakai `@page` margin 0.
+7. Data sekolah tambahan (NSS, kelurahan, kecamatan, kotaSekolah, provinsi, kodePos, website, email, tanggalTtdIdentitas) opsional; kosong = tercetak kosong (tanggal tanda tangan kosong = titik-titik). `kotaSekolah` ≠ `kotaRapor` (kota di tanda tangan).
+
+---
+
 ## §Kuesioner.Rumah — kuesioner «Kegiatan Anak di Rumah» → usulan 7KAIH (2026-12-07)
 
 1. **Hanya usulan.** Hasil kuesioner tidak pernah menulis `g7kaih` otomatis. Tombol usulan di `KuesionerRumahPanel` hanya mengisi sel yang belum tersimpan; wali kelas wajib menekan «Simpan 7KAIH». Bentuk dokumen `g7kaih` tidak berubah (§17 tetap berlaku). Jangan menambah angka gabungan/skor total yang memengaruhi nilai.

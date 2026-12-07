@@ -19,6 +19,16 @@ export default function TahunAjaran({ profile }: { profile: AppUser }) {
   const [telp, setTelp] = useState('')
   const [kepsek, setKepsek] = useState('')
   const [nbm, setNbm] = useState('')
+  /** Data sekolah tambahan untuk Identitas Peserta Didik / Cover Rapor. */
+  const [nss, setNss] = useState('')
+  const [kelurahan, setKelurahan] = useState('')
+  const [kecamatan, setKecamatan] = useState('')
+  const [kotaSekolah, setKotaSekolah] = useState('')
+  const [provinsi, setProvinsi] = useState('')
+  const [kodePos, setKodePos] = useState('')
+  const [website, setWebsite] = useState('')
+  const [email, setEmail] = useState('')
+  const [tglTtdIdentitas, setTglTtdIdentitas] = useState('')
   /** Disimpan apa adanya agar simpanProfilSekolah tidak mengosongkan field konteks periode. */
   const [legacyTahun, setLegacyTahun] = useState('2026/2027')
   const [legacySemester, setLegacySemester] = useState<Semester>('1')
@@ -49,6 +59,15 @@ export default function TahunAjaran({ profile }: { profile: AppUser }) {
         if (c.telpSekolah) setTelp(c.telpSekolah)
         if (c.namaKepsek) setKepsek(c.namaKepsek)
         if (c.nbmKepsek) setNbm(c.nbmKepsek)
+        if (c.nss) setNss(c.nss)
+        if (c.kelurahan) setKelurahan(c.kelurahan)
+        if (c.kecamatan) setKecamatan(c.kecamatan)
+        if (c.kotaSekolah) setKotaSekolah(c.kotaSekolah)
+        if (c.provinsi) setProvinsi(c.provinsi)
+        if (c.kodePos) setKodePos(c.kodePos)
+        if (c.website) setWebsite(c.website)
+        if (c.email) setEmail(c.email)
+        if (c.tanggalTtdIdentitas) setTglTtdIdentitas(c.tanggalTtdIdentitas)
         if (typeof c.ttdKepsekUrl === 'string' && c.ttdKepsekUrl) setTtdKepsekUrl(c.ttdKepsekUrl)
         if (typeof c.stempelUrl === 'string' && c.stempelUrl) setStempelUrl(c.stempelUrl)
         if (c.tahunAjaran) setLegacyTahun(c.tahunAjaran)
@@ -93,6 +112,15 @@ export default function TahunAjaran({ profile }: { profile: AppUser }) {
         tglRapor1sampai5: legacyTglRapor15,
         kotaRapor: legacyKota,
         dplSemesterIni: legacyDpl,
+        nss,
+        kelurahan,
+        kecamatan,
+        kotaSekolah,
+        provinsi,
+        kodePos,
+        website,
+        email,
+        tanggalTtdIdentitas: tglTtdIdentitas,
       })
       setPesan('Identitas sekolah tersimpan. Tahun ajaran & semester diatur di Periode Akademik.')
     } catch (err) {
@@ -167,6 +195,48 @@ export default function TahunAjaran({ profile }: { profile: AppUser }) {
                 value={alamat}
                 onChange={(e) => setAlamat(e.target.value)}
               />
+            </Field>
+          </section>
+
+          <section className="space-y-4 p-5">
+            <div>
+              <h2 className="text-[14px] font-semibold text-slate-900">Data sekolah untuk identitas rapor</h2>
+              <p className="mt-0.5 text-[12px] text-muted">
+                Tercetak di Cover Rapor dan halaman data sekolah pada Identitas Peserta Didik. Boleh dikosongkan; bagian
+                kosong tercetak kosong.
+              </p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="NSS">
+                <input className={inputCls} value={nss} onChange={(e) => setNss(e.target.value)} inputMode="numeric" />
+              </Field>
+              <Field label="Kode pos">
+                <input className={inputCls} value={kodePos} onChange={(e) => setKodePos(e.target.value)} inputMode="numeric" />
+              </Field>
+              <Field label="Kelurahan / desa">
+                <input className={inputCls} value={kelurahan} onChange={(e) => setKelurahan(e.target.value)} />
+              </Field>
+              <Field label="Kecamatan">
+                <input className={inputCls} value={kecamatan} onChange={(e) => setKecamatan(e.target.value)} />
+              </Field>
+              <Field label="Kota / kabupaten">
+                <input className={inputCls} value={kotaSekolah} onChange={(e) => setKotaSekolah(e.target.value)} />
+              </Field>
+              <Field label="Provinsi">
+                <input className={inputCls} value={provinsi} onChange={(e) => setProvinsi(e.target.value)} />
+              </Field>
+              <Field label="Website">
+                <input className={inputCls} value={website} onChange={(e) => setWebsite(e.target.value)} />
+              </Field>
+              <Field label="E-mail sekolah">
+                <input className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} />
+              </Field>
+            </div>
+            <Field
+              label="Tanggal tanda tangan identitas"
+              hint="Tanggal di bawah biodata (kota rapor + tanggal ini). Kosong = titik-titik untuk diisi tangan."
+            >
+              <input type="date" className={inputCls} value={tglTtdIdentitas} onChange={(e) => setTglTtdIdentitas(e.target.value)} />
             </Field>
           </section>
 

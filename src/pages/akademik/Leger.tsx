@@ -5,7 +5,7 @@
  * Route: /akademik/leger?jenis=slm|sts|sas|rapor&kelas=…
  *
  * - SLM / STS / SAS: nilai murni jenis itu (STS/SAS memakai hitungStsMapel + tpBobot cakupan).
- * - Rapor: nilai akhir mapel yang sama dengan cetak Rapor SAS (hitungSasMapel /
+ * - Rapor: nilai akhir mapel yang sama dengan cetak rapor semester (hitungSasMapel /
  *   nilaiSasMapel = gabungan SLM + STS efektif + SAS per TP, rata tertimbang bobot TP semester).
  *   Tab terpisah agar Leger SAS tetap murni (ANTIREGRESI §6).
  */
@@ -80,7 +80,7 @@ function subJenis(j: JenisLeger): string {
   if (j === 'sts') return 'Ujian tengah semester — nilai per mapel dari TP cakupan'
   if (j === 'sas') return 'Ujian akhir semester — nilai per mapel dari TP cakupan (murni SAS)'
   if (j === 'rapor')
-    return 'Nilai akhir rapor — gabungan SLM + STS + SAS per TP (sama dengan cetak Rapor SAS)'
+    return 'Nilai akhir rapor — gabungan SLM + STS + SAS per TP (sama dengan cetak rapor semester)'
   return 'Sumatif lingkup materi — rata-rata tertimbang TP per mapel'
 }
 
@@ -142,7 +142,7 @@ function dataRapor(src: SumberMapel) {
 }
 
 /**
- * Nilai satu mapel untuk satu siswa (Rapor = nilai akhir cetak Rapor SAS).
+ * Nilai satu mapel untuk satu siswa (Rapor = nilai akhir cetak rapor semester ganjil/genap).
  * Memakai `nilaiSasMapel` agar identik dengan `hitungSasMapel` di raporSas.ts.
  */
 function nilaiRaporMapel(
@@ -475,7 +475,7 @@ export default function Leger({ profile }: { profile: AppUser }) {
               {jenis === 'rapor' ? (
                 <>
                   Nilai per mapel = nilai akhir rapor (gabungan SLM + STS efektif + SAS per TP,
-                  sama dengan yang dicetak di Rapor SAS). Total = jumlah nilai mapel yang terisi.
+                  sama dengan yang dicetak di rapor semester). Total = jumlah nilai mapel yang terisi.
                   Rata-rata = rata-rata mapel yang terisi (2 digit desimal). Peringkat dihitung dari
                   total hanya untuk siswa yang nilai seluruh mapelnya lengkap ({nMapelLengkap}{' '}
                   mapel); total sama = peringkat sama. Siswa dengan mapel yang belum terisi ditandai

@@ -1,3 +1,26 @@
+## 2026-12-08 — Kelengkapan Rapor: tab Pelengkap Rapor (cover, identitas siswa, petunjuk, keterangan pindah), kokurikuler dikeluarkan, narasi «Rapor SAS» diperbaiki (basis: package.json 0.1.0)
+
+### Latar
+- Laporan: tidak ada «rapor SAS» (SAS tidak punya rapor; yang ada rapor semester ganjil/genap), jadi nama menu «Kelengkapan Rapor SAS» salah. Isi menu tumpang tindih: kokurikuler sudah punya menu sendiri, ekstrakurikuler sudah dikeluarkan sehari sebelumnya tetapi deskripsi menu masih menyebutnya. Pelengkap rapor dari penilaian-v2 (cover rapor, identitas peserta didik, petunjuk penggunaan, keterangan pindah sekolah) belum ada di aplikasi baru.
+
+### Perubahan
+- `KelengkapanRapor.tsx`: judul «Kelengkapan Rapor»; tab Kokurikuler dihapus (beserta pemuatan/penyimpanan `kokurikuler_rapor` dari halaman ini); tab baru **Pelengkap Rapor**. Tab Ketidakhadiran & Keputusan tidak berubah.
+- Baru `PelengkapRaporPanel.tsx`: pilih siswa (siswa pindah keluar ikut, diambil dari cuplikan pengajuan mutasi yang disetujui), form biodata 17 butir (koleksi `identitas_siswa`), tiga tombol cetak. Wali kelas dan admin boleh mengisi dan mencetak.
+- Baru `pelengkapRaporRumus.ts` (rumus murni + teruji), `pelengkapRapor.ts` (Firestore), `pelengkapRaporHtml.ts` (Cover Rapor 1 hlm; Identitas Peserta Didik 3 hlm: biodata, data sekolah, Petunjuk Penggunaan; Keterangan Pindah Sekolah 2 hlm: keluar, masuk), dicetak lewat `cetakDokumenHtml`.
+- `ConfigAkademik` + `simpanProfilSekolah` + `admin/TahunAjaran.tsx`: kolom baru NSS, kelurahan, kecamatan, kota/kabupaten, provinsi, kode pos, website, e-mail, tanggal tanda tangan identitas (opsional; hanya kunci yang dikirim yang ditulis).
+- `AkademikHub.tsx`: nama dan deskripsi menu diperbaiki (dua entri Kelengkapan, dua entri Rapor); entri «Absensi & Keputusan» (halaman «segera» yang tidak pernah ada) dihapus karena fungsinya sudah di Kelengkapan Rapor. `Rapor.tsx` dan `Leger.tsx`: teks «Rapor SAS» yang tampil ke pengguna diganti «rapor semester».
+- Uji baru `scripts/cek-pelengkap-rapor.mjs` (12 uji).
+
+### Belum dikerjakan (sengaja)
+- Rapor tetap membaca `kokurikuler_rapor`, tetapi halaman yang mengisinya sudah tidak ada. Jalur pengganti (tab «Deskripsi Rapor» di menu Kokurikuler, port «Deskripsi Gabungan» v2) dikerjakan pada pekerjaan berikutnya; sampai itu selesai kolom kokurikuler di rapor kosong untuk siswa yang belum pernah terisi (isian lama tetap tersimpan).
+- Judul «Rapor SAS» di dokumen cetak (raporHtml/raporSas/Rapor.tsx NAMA), `monitoringAdmin*`, dan `AdminDashboard` belum diganti.
+- `firestore.rules`, functions: tidak diubah.
+
+### Deploy
+- Hanya hosting.
+
+---
+
 ## 2026-12-07b — Sinkron nilai LMS: tugas/kuis pindah jenis (SLM ↔ STS/SAS) dibersihkan, TP otomatis masuk cakupan STS/SAS (basis: package.json 0.1.0)
 
 ### Latar
