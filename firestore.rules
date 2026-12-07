@@ -435,7 +435,12 @@ service cloud.firestore {
     // Field lanjutan: pengampuUids[], aktivitas[], deskripsiCapaian[] (template C/B/A).
     match /ekstrakurikuler/{id} {
       allow read: if isGuru();
-      allow write: if isAdmin();
+      allow create, delete: if isAdmin();
+      // Admin penuh; pengampu hanya boleh mengubah template deskripsi capaian (C/B/A).
+      allow update: if isAdmin()
+                    || (isPengampuEkskul(id)
+                        && request.resource.data.diff(resource.data).affectedKeys()
+                             .hasOnly(['deskripsiCapaian', 'updatedAt']));
     }
 
     // Pengajuan guru menjadi pengampu (satu dokumen per ekskul × uid).

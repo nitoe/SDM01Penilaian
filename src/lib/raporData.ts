@@ -198,3 +198,61 @@ export async function simpanEkskulSiswa(
 export async function hapusEkskulSiswa(id: string): Promise<void> {
   await deleteDoc(doc(db, 'ekstrakurikuler_siswa', id))
 }
+
+/**
+ * Semua nilai/peserta satu kegiatan di seluruh kelas (periode aktif).
+ * Query wajib filter ekskulId agar pengampu lolos rules list (isPengampuEkskul).
+ */
+export async function getEkskulSiswaByEkskul(
+  ekskulId: string,
+  p: PeriodeScope,
+): Promise<EkskulSiswa[]> {
+  const s = await getDocs(
+    query(
+      collection(db, 'ekstrakurikuler_siswa'),
+      where('ekskulId', '==', ekskulId),
+      where('tahunAjaran', '==', p.tahunAjaran),
+      where('semester', '==', p.semester),
+    ),
+  )
+  return s.docs
+    .map((d) => ({ id: d.id, ...(d.data() as Omit<EkskulSiswa, 'id'>) }))
+    .sort((a, b) => a.kelas.localeCompare(b.kelas, 'id') || a.nama.localeCompare(b.nama, 'id'))
+}
+
+/** Batch upsert nilai/peserta ekskul (maks 400 per batch Firestore). */
+export async function simpanEkskulSiswaBanyak(
+  p: PeriodeScope,
+  items: {
+    siswaId: string
+    kelas: string
+    ekskulId: string
+    nama: string
+    level: LevelEkskul
+    deskripsi: string
+    diisiOleh?: string
+  }[],
+): Promise<void> {
+  const CHUNK = 400
+  for (let i = 0; i < items.length; i += CHUNK) {
+    const batch = writeBatch(db)
+    for (const e of items.slice(i, i + CHUNK)) {
+      const id = idEkskulSiswa(e.siswaId, e.ekskulId, p.tahunAjaran, p.semester)
+      const payload: Record<string, unknown> = {
+        siswaId: e.siswaId,
+        kelas: e.kelas,
+        semester: p.semester,
+        tahunAjaran: p.tahunAjaran,
+        ekskulId: e.ekskulId,
+        nama: e.nama,
+        level: e.level,
+        deskripsi: e.deskripsi.trim().slice(0, BATAS_EKSKUL_DESKRIPSI),
+        updatedAt: serverTimestamp(),
+      }
+      if (e.diisiOleh) payload.diisiOleh = e.diisiOleh
+      batch.set(doc(db, 'ekstrakurikuler_siswa', id), payload, { merge: true })
+    }
+    await batch.commit()
+  }
+}
+

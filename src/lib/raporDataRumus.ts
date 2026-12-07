@@ -49,7 +49,9 @@ export function keputusanRapor(k: KeputusanKenaikan | undefined): 'Naik' | 'Ting
 
 /** Ekskul yang tampil di rapor: level 1–3 saja, urut nama. Level 4 (tidak ikut) disaring. */
 export function ekskulUntukRapor(daftar: Pick<EkskulSiswa, 'nama' | 'level' | 'deskripsi'>[]) {
+  // Level 4 = peserta belum dinilai / tidak ikut — tidak dicetak.
+  // Deskripsi kosong = belum diisi predikat — tidak dicetak.
   return daftar
-    .filter((e) => e.level >= 1 && e.level <= 3)
+    .filter((e) => e.level >= 1 && e.level <= 3 && String(e.deskripsi ?? '').trim().length > 0)
     .sort((a, b) => a.nama.localeCompare(b.nama, 'id'))
 }

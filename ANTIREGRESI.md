@@ -1998,3 +1998,10 @@ Jangan memaksa satu kolom sempit di desktop.
 3. **Ajukan**: wajib konfirmasi (`confirm`) sebelum `ajukanPengampu`. **Batalkan** pengajuan pending lewat `hapusPengajuan` (rules: pemilik + status pending).
 4. Jangan mengembalikan rute ekskul ke dalam `RoleGate canAkademik` tanpa menyertakan `guru_tahsin_tahfizh`.
 
+## §Ekskul.PesertaNilai — peserta lintas kelas + tabel nilai + template pengampu (2026-12-07)
+
+1. **Peserta dulu, nilai kemudian.** Dokumen `ekstrakurikuler_siswa` dengan `level: 4` = terdaftar belum dinilai. Jangan mencetak level 4 di rapor.
+2. **Nilai** hanya untuk peserta kegiatan itu. Pengampu query lintas kelas lewat `getEkskulSiswaByEkskul` (wajib filter `ekskulId` agar rules list lolos).
+3. **Template capaian** boleh diubah pengampu kegiatan (`isPengampuEkskul` + affectedKeys hanya `deskripsiCapaian`/`updatedAt`). Jangan membuka write penuh master ke non-admin.
+4. Rapor: `ekskulUntukRapor` mensyaratkan level 1–3 **dan** deskripsi non-kosong.
+

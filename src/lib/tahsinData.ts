@@ -49,6 +49,18 @@ export async function getSiswaList(
   return list.sort((a, b) => a.nama.localeCompare(b.nama, 'id'))
 }
 
+/**
+ * Semua siswa aktif (semua kelas). Untuk pengampu ekskul mendaftarkan peserta lintas kelas.
+ * isGuru() boleh list koleksi siswa — filter aktif di klien bila rules longgar.
+ */
+export async function getSiswaAktifSemua(): Promise<SiswaTahsin[]> {
+  const snap = await getDocs(query(collection(db, 'siswa'), where('aktif', '==', true)))
+  const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as SiswaTahsin)
+  return list.sort(
+    (a, b) => a.kelas.localeCompare(b.kelas, 'id') || a.nama.localeCompare(b.nama, 'id'),
+  )
+}
+
 export async function getSiswaById(id: string): Promise<SiswaTahsin | null> {
   const snap = await getDoc(doc(db, 'siswa', id))
   if (!snap.exists()) return null

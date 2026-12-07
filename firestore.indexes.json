@@ -317,6 +317,24 @@
           "arrayConfig": "CONTAINS"
         }
       ]
+    },
+    {
+      "collectionGroup": "ekstrakurikuler_siswa",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ekskulId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "tahunAjaran",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "semester",
+          "order": "ASCENDING"
+        }
+      ]
     }
   ],
   "fieldOverrides": []

@@ -2,12 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import Tabs, { type TabItem } from '../../components/Tabs'
 import { PageHeader } from '../../components/ui'
 import { kelasSaya } from '../../lib/kelasSaya'
-import { getSiswaList } from '../../lib/tahsinData'
+import { getSiswaAktifSemua, getSiswaList } from '../../lib/tahsinData'
 import { usePeriodeAkademik } from '../../lib/usePeriodeAkademik'
 import {
+  getEkskulSiswaByEkskul,
   getEkskulSiswaKelas,
   hapusEkskulSiswa,
-  simpanEkskulSiswa,
+  simpanEkskulSiswaBanyak,
 } from '../../lib/raporData'
 import {
   ajukanPengampu,
@@ -15,26 +16,50 @@ import {
   getEkskulMasterLengkap,
   getPengajuanSaya,
   hapusPengajuan,
+  simpanDeskripsiCapaian,
 } from '../../lib/ekskul'
 import { isAdminRole } from '../../lib/roles'
 import { SEMUA_KELAS, type SiswaTahsin } from '../../types/tahsin'
 import type { AppUser } from '../../types/user'
-import type { EkskulSiswa, Ekstrakurikuler, LevelEkskul, PredikatEkskul } from '../../types/raporData'
+import type {
+  DeskripsiCapaianTemplate,
+  EkskulSiswa,
+  Ekstrakurikuler,
+  LevelEkskul,
+  PredikatEkskul,
+} from '../../types/raporData'
 import {
   BATAS_EKSKUL_DESKRIPSI,
   EKS_LEVEL_LABEL,
   PREDIKAT_EKSKUL,
+  levelKePredikat,
   predikatKeLevel,
 } from '../../types/raporData'
-import { Notice, Spinner, btnPrimary, inputCls, selectCls, useToast } from './shared'
+import { Notice, Spinner, btnGhost, btnPrimary, inputCls, selectCls, useToast } from './shared'
 
-type ModeHalaman = 'input' | 'rekap'
+type ModeHalaman = 'peserta' | 'nilai' | 'template' | 'rekap'
+
+type BarisNilai = {
+  siswaId: string
+  nama: string
+  kelas: string
+  /** Dokumen ada di Firestore (sudah peserta). */
+  docId?: string
+  predikat: PredikatEkskul | ''
+  deskripsi: string
+  dirty: boolean
+}
 
 /**
- * Input & rekap nilai ekstrakurikuler oleh pengampu atau wali kelas.
- * - Tab Input: predikat → deskripsi otomatis dari template admin; mode manual untuk capaian unik.
- * - Tab Rekap kelas: tabel seluruh siswa × isian kegiatan (satu sumber kebenaran untuk cek kelengkapan rapor).
- * Ekstrakurikuler tidak lagi diisi di Kelengkapan Rapor SAS (2026-12-07).
+ * Ekstrakurikuler — pengampu & wali kelas.
+ *
+ * Alur ideal (2026-12-07):
+ * 1. **Peserta** — daftarkan anak yang mengikuti kegiatan (pengampu: lintas kelas).
+ * 2. **Nilai** — tabel hanya nama peserta kegiatan itu; predikat → deskripsi dari template.
+ * 3. **Template capaian** — pengampu (atau admin) menyetel teks C/B/A per kegiatan.
+ * 4. **Rekap** — pantauan kelengkapan.
+ *
+ * Peserta baru disimpan level=4 (belum dinilai); rapor hanya mencetak level 1–3 + deskripsi terisi.
  */
 export default function InputEkskul({ profile }: { profile: AppUser }) {
   const admin = isAdminRole(profile.role)
@@ -42,24 +67,26 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
   const { wali } = kelasSaya(profile)
   const toast = useToast()
 
-  const [mode, setMode] = useState<ModeHalaman>('input')
+  const [mode, setMode] = useState<ModeHalaman>('peserta')
   const [master, setMaster] = useState<Ekstrakurikuler[] | null>(null)
   const [pengajuanSaya, setPengajuanSaya] = useState<string[]>([])
   const [pengajuanStatus, setPengajuanStatus] = useState<Record<string, string>>({})
-  /** id dokumen pengajuan pending per ekskulId — untuk batalkan. */
   const [pengajuanIdByEkskul, setPengajuanIdByEkskul] = useState<Record<string, string>>({})
   const [ekskulId, setEkskulId] = useState('')
-  const [kelas, setKelas] = useState('')
-  const [siswa, setSiswa] = useState<SiswaTahsin[] | null>(null)
-  const [ekskulSiswa, setEkskulSiswa] = useState<EkskulSiswa[]>([])
+  const [kelasFilter, setKelasFilter] = useState('')
+  const [semuaSiswa, setSemuaSiswa] = useState<SiswaTahsin[] | null>(null)
+  const [siswaKelas, setSiswaKelas] = useState<SiswaTahsin[] | null>(null)
+  const [pesertaDocs, setPesertaDocs] = useState<EkskulSiswa[]>([])
+  const [baris, setBaris] = useState<BarisNilai[]>([])
+  const [centangPeserta, setCentangPeserta] = useState<Record<string, boolean>>({})
+  const [templateDraft, setTemplateDraft] = useState<Record<PredikatEkskul, string>>({
+    C: '',
+    B: '',
+    A: '',
+  })
   const [memuat, setMemuat] = useState(false)
   const [galat, setGalat] = useState('')
   const [galatNilai, setGalatNilai] = useState('')
-
-  const [siswaId, setSiswaId] = useState('')
-  const [predikat, setPredikat] = useState<PredikatEkskul>('B')
-  const [deskripsi, setDeskripsi] = useState('')
-  const [manual, setManual] = useState(false)
   const [sibuk, setSibuk] = useState(false)
 
   const periode = useMemo(
@@ -70,7 +97,9 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
   const ampu = useMemo(() => (master ? ekskulSayaAmpu(master, profile.uid) : []), [master, profile.uid])
   const isPengampu = ampu.length > 0
   const isWali = wali.length > 0
+  const bisaKelola = admin || isPengampu || isWali
 
+  /** Kegiatan yang boleh dipilih: admin/wali semua aktif; pengampu murni hanya yang diampu. */
   const daftarPilih = useMemo(() => {
     if (!master) return []
     if (admin || isWali) return master.filter((m) => m.aktif)
@@ -78,16 +107,19 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
   }, [master, admin, isWali, ampu])
 
   const ekskulAktif = daftarPilih.find((e) => e.id === ekskulId) ?? null
+  const isPengampuKegiatan = Boolean(ekskulAktif && (ekskulAktif.pengampuUids ?? []).includes(profile.uid))
 
-  const kelasBoleh = useMemo(() => {
+  const kelasBolehFilter = useMemo(() => {
     if (admin || isPengampu) return [...SEMUA_KELAS]
     return wali
   }, [admin, isPengampu, wali])
 
   useEffect(() => {
-    if (!kelas && kelasBoleh[0]) setKelas(kelasBoleh[0])
-    else if (kelas && !kelasBoleh.includes(kelas)) setKelas(kelasBoleh[0] || '')
-  }, [kelasBoleh, kelas])
+    if (!kelasFilter && kelasBolehFilter[0]) setKelasFilter(kelasBolehFilter[0])
+    else if (kelasFilter && !kelasBolehFilter.includes(kelasFilter as (typeof SEMUA_KELAS)[number])) {
+      setKelasFilter(kelasBolehFilter[0] || '')
+    }
+  }, [kelasBolehFilter, kelasFilter])
 
   const muatMaster = useCallback(async () => {
     try {
@@ -116,117 +148,143 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
     void muatMaster()
   }, [muatMaster])
 
-  const muatSiswa = useCallback(async () => {
-    if (!kelas) return
-    try {
-      const s = await getSiswaList(kelas, { role: profile.role, kelasAmpu: [...SEMUA_KELAS] })
-      setSiswa(s)
-    } catch (err) {
-      console.error(err)
-      setSiswa([])
-      setGalat('Gagal memuat daftar siswa. Pastikan akun guru aktif.')
+  /** Roster siswa untuk tab Peserta (satu kelas). */
+  useEffect(() => {
+    if (!kelasFilter) {
+      setSiswaKelas(null)
+      return
     }
-  }, [kelas, profile.role])
+    let batal = false
+    void (async () => {
+      try {
+        const s = await getSiswaList(kelasFilter, {
+          role: profile.role,
+          kelasAmpu: [...SEMUA_KELAS],
+        })
+        if (!batal) setSiswaKelas(s)
+      } catch (err) {
+        console.error(err)
+        if (!batal) setSiswaKelas([])
+      }
+    })()
+    return () => {
+      batal = true
+    }
+  }, [kelasFilter, profile.role])
 
-  /**
-   * Muat nilai:
-   * - Tab input + kegiatan dipilih: filter ekskulId
-   * - Tab rekap: semua isian kelas (tanpa filter) agar rekap lengkap
-   * - Pengampu murni (bukan wali/admin) di input wajib pilih kegiatan dulu
-   */
-  const muatNilai = useCallback(async () => {
-    if (!kelas || !periode) return
-    const mustFilter = isPengampu && !admin && !isWali
-    if (mode === 'input' && mustFilter && !ekskulId) {
-      setEkskulSiswa([])
-      setGalatNilai('')
+  /** Semua siswa (untuk nama di tabel nilai lintas kelas). */
+  useEffect(() => {
+    if (!isPengampu && !admin) return
+    let batal = false
+    void (async () => {
+      try {
+        const s = await getSiswaAktifSemua()
+        if (!batal) setSemuaSiswa(s)
+      } catch (err) {
+        console.error(err)
+        if (!batal) setSemuaSiswa([])
+      }
+    })()
+    return () => {
+      batal = true
+    }
+  }, [isPengampu, admin])
+
+  const muatPeserta = useCallback(async () => {
+    if (!periode || !ekskulId) {
+      setPesertaDocs([])
+      setBaris([])
+      setCentangPeserta({})
       return
     }
     setMemuat(true)
     setGalatNilai('')
     try {
-      const filterId = mode === 'input' && ekskulId ? ekskulId : undefined
-      // Di rekap: pengampu murni hanya melihat kegiatan yang diampu
-      let e = await getEkskulSiswaKelas(kelas, periode, filterId)
-      if (mode === 'rekap' && mustFilter) {
-        const ampuIds = new Set(ampu.map((a) => a.id))
-        e = e.filter((x) => ampuIds.has(x.ekskulId))
+      let docs: EkskulSiswa[]
+      if (isPengampuKegiatan || admin) {
+        docs = await getEkskulSiswaByEkskul(ekskulId, periode)
+      } else {
+        // Wali non-pengampu: hanya kelas yang diwalikan
+        const perKelas = await Promise.all(
+          wali.map((k) => getEkskulSiswaKelas(k, periode, ekskulId)),
+        )
+        docs = perKelas.flat()
       }
-      setEkskulSiswa(e)
+      setPesertaDocs(docs)
+
+      const namaMap = new Map<string, string>()
+      for (const s of semuaSiswa ?? []) namaMap.set(s.id, s.nama)
+      for (const s of siswaKelas ?? []) namaMap.set(s.id, s.nama)
+
+      setBaris(
+        docs
+          .map((d) => {
+            const pred = levelKePredikat(d.level as LevelEkskul)
+            const belum = d.level === 4 || !String(d.deskripsi ?? '').trim()
+            return {
+              siswaId: d.siswaId,
+              nama: namaMap.get(d.siswaId) || d.nama || d.siswaId,
+              kelas: d.kelas,
+              docId: d.id,
+              predikat: (belum ? '' : pred || '') as PredikatEkskul | '',
+              deskripsi: d.deskripsi || '',
+              dirty: false,
+            }
+          })
+          .sort((a, b) => a.kelas.localeCompare(b.kelas, 'id') || a.nama.localeCompare(b.nama, 'id')),
+      )
+
+      // Centang peserta untuk kelas filter aktif
+      const setIds = new Set(docs.map((d) => d.siswaId))
+      const c: Record<string, boolean> = {}
+      for (const s of siswaKelas ?? []) c[s.id] = setIds.has(s.id)
+      setCentangPeserta(c)
     } catch (err) {
       console.error(err)
-      setEkskulSiswa([])
+      setPesertaDocs([])
+      setBaris([])
       setGalatNilai(
-        'Gagal memuat nilai ekstrakurikuler. Pastikan Anda pengampu kegiatan ini atau wali kelas, dan rules sudah di-deploy.',
+        'Gagal memuat peserta. Pastikan Anda pengampu kegiatan ini atau wali kelas, dan rules/index sudah di-deploy.',
       )
     } finally {
       setMemuat(false)
     }
-  }, [kelas, periode, ekskulId, admin, isWali, isPengampu, mode, ampu])
+  }, [
+    periode,
+    ekskulId,
+    isPengampuKegiatan,
+    admin,
+    wali,
+    semuaSiswa,
+    siswaKelas,
+  ])
 
   useEffect(() => {
-    void muatSiswa()
-  }, [muatSiswa])
-  useEffect(() => {
-    void muatNilai()
-  }, [muatNilai])
+    void muatPeserta()
+  }, [muatPeserta])
 
-  /** Predikat → deskripsi otomatis (kecuali mode manual). */
+  /** Sinkron template draft saat kegiatan berubah. */
   useEffect(() => {
-    if (manual || !ekskulAktif) return
+    if (!ekskulAktif) {
+      setTemplateDraft({ C: '', B: '', A: '' })
+      return
+    }
+    const d: Record<PredikatEkskul, string> = { C: '', B: '', A: '' }
+    for (const t of ekskulAktif.deskripsiCapaian ?? []) {
+      if (PREDIKAT_EKSKUL.includes(t.predikat)) d[t.predikat] = t.teks
+    }
+    setTemplateDraft(d)
+  }, [ekskulAktif])
+
+  function teksTemplate(predikat: PredikatEkskul): string {
+    if (!ekskulAktif) return ''
     const t = (ekskulAktif.deskripsiCapaian ?? []).find((x) => x.predikat === predikat)
-    setDeskripsi(t?.teks ?? '')
-  }, [predikat, ekskulAktif, manual])
-
-  useEffect(() => {
-    setManual(false)
-  }, [ekskulId])
-
-  async function simpan() {
-    if (!periode || !ekskulAktif || !siswaId) {
-      toast.show('Pilih kegiatan, kelas, dan siswa.', true)
-      return
-    }
-    if (!deskripsi.trim()) {
-      toast.show('Deskripsi capaian masih kosong. Pilih predikat atau tulis manual.', true)
-      return
-    }
-    const level: LevelEkskul = predikatKeLevel(predikat)
-    setSibuk(true)
-    try {
-      await simpanEkskulSiswa(kelas, periode, {
-        siswaId,
-        ekskulId: ekskulAktif.id,
-        nama: ekskulAktif.nama,
-        level,
-        deskripsi: deskripsi.trim(),
-        diisiOleh: profile.uid,
-      })
-      toast.show('Nilai ekstrakurikuler tersimpan.')
-      await muatNilai()
-    } catch (e) {
-      console.error(e)
-      toast.show('Gagal menyimpan. Pastikan Anda pengampu kegiatan ini atau wali kelas.', true)
-    } finally {
-      setSibuk(false)
-    }
-  }
-
-  async function hapus(id: string) {
-    setSibuk(true)
-    try {
-      await hapusEkskulSiswa(id)
-      await muatNilai()
-    } catch {
-      toast.show('Gagal menghapus.', true)
-    } finally {
-      setSibuk(false)
-    }
+    return t?.teks ?? ''
   }
 
   async function ajukan(e: Ekstrakurikuler) {
     const ok = window.confirm(
-      `Ajukan diri sebagai pengampu «${e.nama}»?\n\nPengajuan akan menunggu persetujuan admin. Anda bisa membatalkan selama status masih menunggu.`,
+      `Ajukan diri sebagai pengampu «${e.nama}»?\n\nPengajuan menunggu persetujuan admin. Anda bisa membatalkan selama status masih menunggu.`,
     )
     if (!ok) return
     setSibuk(true)
@@ -241,22 +299,19 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
       await muatMaster()
     } catch (err) {
       console.error(err)
-      toast.show(err instanceof Error ? err.message : 'Gagal mengajukan. Periksa rules (deploy rules terbaru).', true)
+      toast.show(err instanceof Error ? err.message : 'Gagal mengajukan.', true)
     } finally {
       setSibuk(false)
     }
   }
 
-  async function batalkanPengajuan(ekskulId: string, namaKegiatan: string) {
-    const id = pengajuanIdByEkskul[ekskulId]
+  async function batalkanPengajuan(idEkskul: string, namaKegiatan: string) {
+    const id = pengajuanIdByEkskul[idEkskul]
     if (!id) {
       toast.show('Pengajuan tidak ditemukan. Muat ulang halaman.', true)
       return
     }
-    const ok = window.confirm(
-      `Batalkan pengajuan pengampu «${namaKegiatan}»?\n\nAnda dapat mengajukan lagi nanti bila masih diperlukan.`,
-    )
-    if (!ok) return
+    if (!window.confirm(`Batalkan pengajuan pengampu «${namaKegiatan}»?`)) return
     setSibuk(true)
     try {
       await hapusPengajuan(id)
@@ -264,38 +319,147 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
       await muatMaster()
     } catch (err) {
       console.error(err)
-      toast.show(err instanceof Error ? err.message : 'Gagal membatalkan pengajuan.', true)
+      toast.show(err instanceof Error ? err.message : 'Gagal membatalkan.', true)
     } finally {
       setSibuk(false)
     }
   }
 
-  const bisaInput = admin || isPengampu || isWali
-  const perSiswaFilter = useMemo(() => {
-    if (!ekskulId) return ekskulSiswa
-    return ekskulSiswa.filter((e) => e.ekskulId === ekskulId)
-  }, [ekskulSiswa, ekskulId])
+  /** Simpan daftar peserta kelas filter: yang dicentang = peserta (level 4 bila baru). */
+  async function simpanPesertaKelas() {
+    if (!periode || !ekskulAktif || !siswaKelas) return
+    setSibuk(true)
+    try {
+      const existing = new Map(
+        pesertaDocs.filter((d) => d.kelas === kelasFilter).map((d) => [d.siswaId, d]),
+      )
+      const toSave: Parameters<typeof simpanEkskulSiswaBanyak>[1] = []
+      const toDelete: string[] = []
+
+      for (const s of siswaKelas) {
+        const on = Boolean(centangPeserta[s.id])
+        const prev = existing.get(s.id)
+        if (on && !prev) {
+          toSave.push({
+            siswaId: s.id,
+            kelas: s.kelas,
+            ekskulId: ekskulAktif.id,
+            nama: ekskulAktif.nama,
+            level: 4,
+            deskripsi: '',
+            diisiOleh: profile.uid,
+          })
+        } else if (!on && prev) {
+          toDelete.push(prev.id)
+        }
+      }
+
+      if (toSave.length) await simpanEkskulSiswaBanyak(periode, toSave)
+      for (const id of toDelete) await hapusEkskulSiswa(id)
+
+      toast.show(
+        toSave.length || toDelete.length
+          ? `Peserta disimpan (+${toSave.length} / −${toDelete.length}).`
+          : 'Tidak ada perubahan peserta.',
+      )
+      await muatPeserta()
+    } catch (err) {
+      console.error(err)
+      toast.show('Gagal menyimpan peserta. Periksa hak akses (pengampu/wali).', true)
+    } finally {
+      setSibuk(false)
+    }
+  }
+
+  function ubahBaris(siswaId: string, patch: Partial<BarisNilai>) {
+    setBaris((rows) =>
+      rows.map((r) => {
+        if (r.siswaId !== siswaId) return r
+        const next = { ...r, ...patch, dirty: true }
+        if (patch.predikat !== undefined && patch.predikat !== '') {
+          const auto = teksTemplate(patch.predikat)
+          if (auto && (patch.deskripsi === undefined || !r.dirty || r.deskripsi === teksTemplate(r.predikat as PredikatEkskul))) {
+            next.deskripsi = auto
+          } else if (patch.predikat && !next.deskripsi) {
+            next.deskripsi = teksTemplate(patch.predikat)
+          }
+        }
+        return next
+      }),
+    )
+  }
+
+  async function simpanNilai() {
+    if (!periode || !ekskulAktif) return
+    const dirty = baris.filter((b) => b.dirty && b.predikat)
+    if (!dirty.length) {
+      toast.show('Tidak ada perubahan nilai untuk disimpan.', true)
+      return
+    }
+    setSibuk(true)
+    try {
+      await simpanEkskulSiswaBanyak(
+        periode,
+        dirty.map((b) => ({
+          siswaId: b.siswaId,
+          kelas: b.kelas,
+          ekskulId: ekskulAktif.id,
+          nama: ekskulAktif.nama,
+          level: predikatKeLevel(b.predikat as PredikatEkskul),
+          deskripsi: b.deskripsi.trim(),
+          diisiOleh: profile.uid,
+        })),
+      )
+      toast.show(`${dirty.length} nilai tersimpan.`)
+      await muatPeserta()
+    } catch (err) {
+      console.error(err)
+      toast.show('Gagal menyimpan nilai.', true)
+    } finally {
+      setSibuk(false)
+    }
+  }
+
+  async function simpanTemplate() {
+    if (!ekskulAktif) return
+    if (!admin && !isPengampuKegiatan) {
+      toast.show('Hanya pengampu kegiatan ini atau admin yang dapat mengubah template.', true)
+      return
+    }
+    setSibuk(true)
+    try {
+      const templates: DeskripsiCapaianTemplate[] = PREDIKAT_EKSKUL.map((p) => ({
+        predikat: p,
+        teks: templateDraft[p].trim().slice(0, BATAS_EKSKUL_DESKRIPSI),
+      })).filter((t) => t.teks)
+      await simpanDeskripsiCapaian(ekskulAktif.id, templates)
+      toast.show('Template capaian tersimpan.')
+      await muatMaster()
+    } catch (err) {
+      console.error(err)
+      toast.show('Gagal menyimpan template. Pastikan rules terbaru sudah di-deploy.', true)
+    } finally {
+      setSibuk(false)
+    }
+  }
 
   const bisaDiajukan = useMemo(() => {
     if (!master) return []
     return master.filter((m) => m.aktif && !(m.pengampuUids ?? []).includes(profile.uid))
   }, [master, profile.uid])
 
-  /** Statistik rekap: berapa siswa punya minimal 1 isian. */
-  const rekapStats = useMemo(() => {
-    if (!siswa) return { siswaTerisi: 0, totalSiswa: 0, totalIsian: 0 }
-    const ids = new Set(ekskulSiswa.map((e) => e.siswaId))
-    return {
-      siswaTerisi: siswa.filter((s) => ids.has(s.id)).length,
-      totalSiswa: siswa.length,
-      totalIsian: ekskulSiswa.length,
-    }
-  }, [siswa, ekskulSiswa])
+  const tabItems: TabItem[] = useMemo(() => {
+    const base: TabItem[] = [
+      { id: 'peserta', label: 'Peserta' },
+      { id: 'nilai', label: 'Nilai' },
+      { id: 'template', label: 'Template capaian' },
+      { id: 'rekap', label: 'Rekap' },
+    ]
+    return base
+  }, [])
 
-  const tabItems: TabItem[] = [
-    { id: 'input', label: 'Input nilai' },
-    { id: 'rekap', label: 'Rekap kelas' },
-  ]
+  const nDirty = baris.filter((b) => b.dirty).length
+  const nSudahNilai = baris.filter((b) => b.predikat && b.deskripsi.trim()).length
 
   return (
     <div className="space-y-5">
@@ -307,10 +471,10 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
         title="Ekstrakurikuler"
         subtitle={
           admin
-            ? 'Mode pantauan. Pengampu dan wali kelas mengisi nilai; rekap kelas untuk cek kelengkapan.'
+            ? 'Pantauan peserta dan nilai. Template capaian dapat diubah admin atau pengampu.'
             : isPengampu || isWali
-              ? 'Input predikat (deskripsi otomatis) atau buka Rekap kelas untuk melihat kelengkapan seluruh siswa.'
-              : 'Semua guru (kelas, bidang studi, Tahsin-Tahfizh) dapat mengajukan sebagai pengampu. Setelah admin menyetujui, Anda dapat menginput nilai.'
+              ? 'Daftarkan peserta kegiatan → isi nilai di tabel (lintas kelas untuk pengampu) → atur template capaian C/B/A.'
+              : 'Ajukan diri sebagai pengampu. Setelah admin menyetujui, daftarkan peserta dan isi nilai.'
         }
       />
 
@@ -322,8 +486,7 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
           <div>
             <h3 className="text-[14px] font-semibold text-slate-900">Ajukan sebagai pengampu</h3>
             <p className="mt-0.5 text-[12px] text-muted">
-              Untuk guru kelas, guru bidang studi, dan guru Tahsin-Tahfizh. Pilih kegiatan yang Anda ampu —
-              admin menyetujui sebelum Anda dapat menginput nilai. Pengajuan menunggu bisa dibatalkan.
+              Guru kelas, bidang studi, dan Tahsin-Tahfizh dapat mengajukan. Batalkan jika salah klik.
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -373,49 +536,36 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
         </section>
       )}
 
-      {bisaInput && master && (
+      {bisaKelola && master && (
         <>
-          {/* Filter bar — grid dengan jarak jelas, tidak berdempetan */}
           <div className="card-soft grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3">
             <label className="block min-w-0">
               <span className="mb-1.5 block text-[11px] font-medium text-slate-600">Kegiatan</span>
               <select
                 className={`${selectCls} w-full`}
                 value={ekskulId}
-                onChange={(e) => {
-                  setEkskulId(e.target.value)
-                  setSiswaId('')
-                }}
+                onChange={(e) => setEkskulId(e.target.value)}
               >
-                <option value="">
-                  {mode === 'rekap' ? '— Semua kegiatan —' : '— Pilih kegiatan —'}
-                </option>
+                <option value="">— Pilih kegiatan —</option>
                 {daftarPilih.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.nama}
+                    {(m.pengampuUids ?? []).includes(profile.uid) ? ' · Anda pengampu' : ''}
                   </option>
                 ))}
               </select>
             </label>
-            <label className="block min-w-0">
-              <span className="mb-1.5 block text-[11px] font-medium text-slate-600">Kelas</span>
-              <select
-                className={`${selectCls} w-full`}
-                value={kelas}
-                onChange={(e) => setKelas(e.target.value)}
-              >
-                {kelasBoleh.map((k) => (
-                  <option key={k} value={k}>
-                    Kelas {k}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <div className="flex min-w-0 flex-col justify-end sm:col-span-2 lg:col-span-1">
+            <div className="flex min-w-0 flex-col justify-end sm:col-span-2 lg:col-span-2">
               <p className="text-[12.5px] text-muted">
                 {periode ? (
                   <>
                     Periode <span className="font-medium text-slate-700">{periodeAk.label}</span>
+                    {ekskulAktif && (
+                      <>
+                        {' · '}
+                        <span className="font-medium text-slate-700">{pesertaDocs.length} peserta</span>
+                      </>
+                    )}
                   </>
                 ) : (
                   'Pilih periode di header terlebih dahulu.'
@@ -424,255 +574,324 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
             </div>
           </div>
 
-          <Tabs
-            items={tabItems}
-            aktif={mode}
-            onUbah={(id) => setMode(id as ModeHalaman)}
-            ariaLabel="Mode ekstrakurikuler"
-          >
-            {mode === 'input' && (
-              <div className="space-y-4">
-                {!ekskulId && (
-                  <Notice tone="warn">Pilih kegiatan terlebih dahulu untuk memuat dan mengisi nilai.</Notice>
-                )}
-                {galatNilai && <Notice tone="error">{galatNilai}</Notice>}
-                {memuat && <Spinner />}
+          {!ekskulId && (
+            <Notice tone="warn">Pilih kegiatan untuk mengelola peserta, nilai, dan template capaian.</Notice>
+          )}
+          {galatNilai && <Notice tone="error">{galatNilai}</Notice>}
 
-                {ekskulAktif && (ekskulAktif.aktivitas ?? []).length > 0 && (
+          {ekskulId && periode && (
+            <Tabs
+              items={tabItems}
+              aktif={mode}
+              onUbah={(id) => setMode(id as ModeHalaman)}
+              ariaLabel="Mode ekstrakurikuler"
+            >
+              {/* ── PESERTA ── */}
+              {mode === 'peserta' && (
+                <div className="space-y-4">
                   <p className="text-[12.5px] text-muted">
-                    <span className="font-medium text-slate-600">Konteks aktivitas:</span>{' '}
-                    {(ekskulAktif.aktivitas ?? []).join(' · ')}
+                    Centang siswa yang mengikuti <strong>{ekskulAktif?.nama}</strong>. Pengampu dapat
+                    berpindah kelas untuk mendaftarkan peserta dari seluruh sekolah. Peserta baru belum
+                    bernilai sampai diisi di tab Nilai.
                   </p>
-                )}
-
-                {!admin && ekskulAktif && periode && siswa && (
                   <div className="card-soft grid gap-4 p-4 sm:grid-cols-2">
                     <label className="block min-w-0">
-                      <span className="mb-1.5 block text-[11px] font-medium text-slate-600">Siswa</span>
-                      <select
-                        className={`${selectCls} w-full`}
-                        value={siswaId}
-                        onChange={(e) => setSiswaId(e.target.value)}
-                      >
-                        <option value="">— Pilih —</option>
-                        {siswa.map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {s.nama}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-
-                    <label className="block min-w-0">
-                      <span className="mb-1.5 block text-[11px] font-medium text-slate-600">Predikat</span>
-                      <select
-                        className={`${selectCls} w-full`}
-                        value={predikat}
-                        onChange={(e) => {
-                          setPredikat(e.target.value as PredikatEkskul)
-                          if (manual) setManual(false)
-                        }}
-                        disabled={manual}
-                      >
-                        {PREDIKAT_EKSKUL.map((p) => (
-                          <option key={p} value={p}>
-                            {p} — {EKS_LEVEL_LABEL[predikatKeLevel(p) - 1]}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-
-                    <label className="block min-w-0 sm:col-span-2">
-                      <span className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium text-slate-600">
-                        <span>Deskripsi capaian (dicetak di rapor)</span>
-                        <button
-                          type="button"
-                          className="text-[11px] font-semibold text-muh-700 hover:underline"
-                          onClick={() => setManual((v) => !v)}
-                        >
-                          {manual ? 'Pakai template predikat' : 'Tulis manual'}
-                        </button>
+                      <span className="mb-1.5 block text-[11px] font-medium text-slate-600">
+                        Kelas (pendaftaran)
                       </span>
-                      <textarea
-                        rows={3}
-                        maxLength={BATAS_EKSKUL_DESKRIPSI}
-                        className={`${inputCls} w-full font-normal`}
-                        value={deskripsi}
-                        onChange={(e) => {
-                          setDeskripsi(e.target.value)
-                          if (!manual) setManual(true)
-                        }}
-                        placeholder={
-                          (ekskulAktif.deskripsiCapaian ?? []).length
-                            ? 'Terisi otomatis dari predikat, atau tulis manual.'
-                            : 'Template predikat belum diisi admin — tulis deskripsi manual.'
-                        }
-                      />
-                      {!(ekskulAktif.deskripsiCapaian ?? []).length && (
-                        <span className="mt-1 block text-[11px] text-amber-700">
-                          Template predikat belum diisi admin untuk kegiatan ini.
-                        </span>
-                      )}
+                      <select
+                        className={`${selectCls} w-full`}
+                        value={kelasFilter}
+                        onChange={(e) => setKelasFilter(e.target.value)}
+                      >
+                        {kelasBolehFilter.map((k) => (
+                          <option key={k} value={k}>
+                            Kelas {k}
+                          </option>
+                        ))}
+                      </select>
                     </label>
-
-                    <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+                    <div className="flex flex-wrap items-end gap-2">
                       <button
                         type="button"
-                        className={btnPrimary}
-                        disabled={sibuk || !siswaId || !deskripsi.trim()}
-                        onClick={() => void simpan()}
+                        className={btnGhost}
+                        disabled={!siswaKelas?.length}
+                        onClick={() => {
+                          const c: Record<string, boolean> = {}
+                          for (const s of siswaKelas ?? []) c[s.id] = true
+                          setCentangPeserta(c)
+                        }}
                       >
-                        {sibuk ? 'Menyimpan…' : 'Simpan'}
+                        Pilih semua
                       </button>
-                      <span className="text-[11px] text-muted">Hanya deskripsi yang dicetak di rapor.</span>
+                      <button
+                        type="button"
+                        className={btnGhost}
+                        onClick={() => setCentangPeserta({})}
+                      >
+                        Kosongkan
+                      </button>
                     </div>
                   </div>
-                )}
 
-                {!memuat && siswa && periode && ekskulId && (
-                  <ul className="space-y-3">
-                    {siswa.map((s) => {
-                      const list = perSiswaFilter.filter((e) => e.siswaId === s.id)
-                      if (list.length === 0) return null
-                      return (
-                        <li key={s.id} className="card-soft p-4">
-                          <p className="text-[13px] font-semibold text-slate-900">{s.nama}</p>
-                          <ul className="mt-2 divide-y divide-border">
-                            {list.map((e) => (
-                              <li
-                                key={e.id}
-                                className="flex items-start justify-between gap-4 py-2 text-[12.5px]"
-                              >
-                                <span className="min-w-0">
-                                  <span className="font-medium">{e.nama}</span>
-                                  {' · '}
-                                  {EKS_LEVEL_LABEL[e.level - 1] ?? e.level}
-                                  {e.deskripsi ? (
-                                    <span className="mt-0.5 block text-muted">{e.deskripsi}</span>
-                                  ) : null}
-                                </span>
-                                {!admin && (
-                                  <button
-                                    type="button"
-                                    className="shrink-0 text-[12px] font-medium text-red-700 hover:underline"
-                                    onClick={() => void hapus(e.id)}
-                                  >
-                                    Hapus
-                                  </button>
-                                )}
-                              </li>
-                            ))}
-                          </ul>
-                        </li>
-                      )
-                    })}
-                    {siswa.every((s) => perSiswaFilter.filter((e) => e.siswaId === s.id).length === 0) && (
-                      <li className="text-[12.5px] text-muted">
-                        Belum ada nilai untuk kegiatan ini di kelas {kelas}.
-                      </li>
-                    )}
-                  </ul>
-                )}
-              </div>
-            )}
-
-            {mode === 'rekap' && (
-              <div className="space-y-4">
-                {galatNilai && <Notice tone="error">{galatNilai}</Notice>}
-                {!periode && (
-                  <Notice tone="warn">Pilih periode akademik di header terlebih dahulu.</Notice>
-                )}
-                {memuat && <Spinner />}
-
-                {!memuat && siswa && periode && (
-                  <>
-                    <div className="flex flex-wrap items-center gap-3">
-                      <span className="rounded-full bg-muh-50 px-3 py-1 text-[12px] font-medium text-muh-800">
-                        {rekapStats.siswaTerisi}/{rekapStats.totalSiswa} siswa punya isian
-                      </span>
-                      <span className="rounded-full bg-slate-100 px-3 py-1 text-[12px] font-medium text-slate-700">
-                        {rekapStats.totalIsian} isian kegiatan
-                      </span>
-                      {ekskulId && ekskulAktif && (
-                        <span className="text-[12px] text-muted">Filter: {ekskulAktif.nama}</span>
-                      )}
-                    </div>
-
+                  {memuat && <Spinner />}
+                  {!memuat && siswaKelas && (
                     <div className="overflow-x-auto rounded-xl border border-border">
-                      <table className="w-full min-w-[640px] text-left text-[12.5px]">
+                      <table className="w-full min-w-[420px] text-left text-[12.5px]">
+                        <thead>
+                          <tr className="border-b border-border bg-slate-50 text-[10.5px] uppercase tracking-wide text-slate-500">
+                            <th className="w-12 px-3 py-2.5 font-semibold">Ikut</th>
+                            <th className="px-3 py-2.5 font-semibold">Nama</th>
+                            <th className="px-3 py-2.5 font-semibold">Kelas</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {siswaKelas.map((s) => (
+                            <tr
+                              key={s.id}
+                              className="border-b border-border/70 odd:bg-white even:bg-slate-50/40"
+                            >
+                              <td className="px-3 py-2 text-center">
+                                <input
+                                  type="checkbox"
+                                  className="h-4 w-4 accent-muh-600"
+                                  checked={Boolean(centangPeserta[s.id])}
+                                  disabled={admin}
+                                  onChange={(e) =>
+                                    setCentangPeserta((m) => ({ ...m, [s.id]: e.target.checked }))
+                                  }
+                                />
+                              </td>
+                              <td className="px-3 py-2 font-medium text-slate-800">{s.nama}</td>
+                              <td className="px-3 py-2 text-slate-600">{s.kelas}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                  {!admin && (
+                    <button
+                      type="button"
+                      className={btnPrimary}
+                      disabled={sibuk || !siswaKelas?.length}
+                      onClick={() => void simpanPesertaKelas()}
+                    >
+                      {sibuk ? 'Menyimpan…' : 'Simpan peserta kelas ini'}
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {/* ── NILAI ── */}
+              {mode === 'nilai' && (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="rounded-full bg-muh-50 px-3 py-1 text-[12px] font-medium text-muh-800">
+                      {baris.length} peserta
+                    </span>
+                    <span className="rounded-full bg-slate-100 px-3 py-1 text-[12px] font-medium text-slate-700">
+                      {nSudahNilai} sudah dinilai
+                    </span>
+                    {nDirty > 0 && (
+                      <span className="rounded-full bg-amber-50 px-3 py-1 text-[12px] font-medium text-amber-800">
+                        {nDirty} belum disimpan
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[12.5px] text-muted">
+                    Tabel hanya memuat siswa yang terdaftar sebagai peserta{' '}
+                    <strong>{ekskulAktif?.nama}</strong>
+                    {isPengampuKegiatan || admin ? ' (semua kelas).' : ' (kelas Anda).'} Pilih predikat —
+                    deskripsi terisi dari template bila ada.
+                  </p>
+                  {memuat && <Spinner />}
+                  {!memuat && baris.length === 0 && (
+                    <Notice tone="warn">
+                      Belum ada peserta. Buka tab Peserta untuk mendaftarkan siswa terlebih dahulu.
+                    </Notice>
+                  )}
+                  {!memuat && baris.length > 0 && (
+                    <div className="overflow-x-auto rounded-xl border border-border">
+                      <table className="w-full min-w-[720px] text-left text-[12.5px]">
                         <thead>
                           <tr className="border-b border-border bg-slate-50 text-[10.5px] uppercase tracking-wide text-slate-500">
                             <th className="px-3 py-2.5 font-semibold">No</th>
                             <th className="px-3 py-2.5 font-semibold">Nama</th>
-                            <th className="px-3 py-2.5 font-semibold">Kegiatan</th>
+                            <th className="px-3 py-2.5 font-semibold">Kelas</th>
                             <th className="px-3 py-2.5 font-semibold">Predikat</th>
-                            <th className="px-3 py-2.5 font-semibold">Deskripsi</th>
-                            {!admin && <th className="px-3 py-2.5 font-semibold">Aksi</th>}
+                            <th className="px-3 py-2.5 font-semibold">Deskripsi capaian</th>
                           </tr>
                         </thead>
                         <tbody>
-                          {siswa.flatMap((s, idx) => {
-                            const list = ekskulId
-                              ? ekskulSiswa.filter((e) => e.siswaId === s.id && e.ekskulId === ekskulId)
-                              : ekskulSiswa.filter((e) => e.siswaId === s.id)
-                            if (list.length === 0) {
-                              return [
-                                <tr
-                                  key={s.id}
-                                  className="border-b border-border/70 odd:bg-white even:bg-slate-50/40"
+                          {baris.map((b, i) => (
+                            <tr
+                              key={b.siswaId}
+                              className="border-b border-border/70 odd:bg-white even:bg-slate-50/40"
+                            >
+                              <td className="px-3 py-2 text-slate-500">{i + 1}</td>
+                              <td className="px-3 py-2 font-medium text-slate-800">{b.nama}</td>
+                              <td className="px-3 py-2 text-slate-600">{b.kelas}</td>
+                              <td className="px-3 py-2">
+                                <select
+                                  className={`${selectCls} min-w-[7rem]`}
+                                  value={b.predikat}
+                                  disabled={admin}
+                                  onChange={(e) =>
+                                    ubahBaris(b.siswaId, {
+                                      predikat: e.target.value as PredikatEkskul | '',
+                                    })
+                                  }
                                 >
-                                  <td className="px-3 py-2 text-slate-500">{idx + 1}</td>
-                                  <td className="px-3 py-2 font-medium text-slate-800">{s.nama}</td>
-                                  <td className="px-3 py-2 text-muted" colSpan={admin ? 3 : 4}>
-                                    Belum ada isian
-                                  </td>
-                                </tr>,
-                              ]
-                            }
-                            return list.map((e, i) => (
-                              <tr
-                                key={e.id}
-                                className="border-b border-border/70 odd:bg-white even:bg-slate-50/40"
-                              >
-                                <td className="px-3 py-2 text-slate-500">
-                                  {i === 0 ? idx + 1 : ''}
-                                </td>
-                                <td className="px-3 py-2 font-medium text-slate-800">
-                                  {i === 0 ? s.nama : ''}
-                                </td>
-                                <td className="px-3 py-2 text-slate-800">{e.nama}</td>
-                                <td className="px-3 py-2 text-slate-700">
-                                  {EKS_LEVEL_LABEL[e.level - 1] ?? e.level}
-                                </td>
-                                <td className="max-w-xs px-3 py-2 text-muted">
-                                  <span className="line-clamp-2">{e.deskripsi || '—'}</span>
-                                </td>
-                                {!admin && (
-                                  <td className="px-3 py-2">
-                                    <button
-                                      type="button"
-                                      className="text-[12px] font-medium text-red-700 hover:underline"
-                                      onClick={() => void hapus(e.id)}
-                                    >
-                                      Hapus
-                                    </button>
-                                  </td>
-                                )}
-                              </tr>
-                            ))
-                          })}
+                                  <option value="">—</option>
+                                  {PREDIKAT_EKSKUL.map((p) => (
+                                    <option key={p} value={p}>
+                                      {p} · {EKS_LEVEL_LABEL[predikatKeLevel(p) - 1]}
+                                    </option>
+                                  ))}
+                                </select>
+                              </td>
+                              <td className="px-3 py-2">
+                                <input
+                                  type="text"
+                                  maxLength={BATAS_EKSKUL_DESKRIPSI}
+                                  className={`${inputCls} w-full min-w-[14rem]`}
+                                  value={b.deskripsi}
+                                  disabled={admin}
+                                  onChange={(e) =>
+                                    ubahBaris(b.siswaId, { deskripsi: e.target.value })
+                                  }
+                                  placeholder="Deskripsi di rapor"
+                                />
+                              </td>
+                            </tr>
+                          ))}
                         </tbody>
                       </table>
                     </div>
-                    <p className="text-[11.5px] text-muted">
-                      Rekap ini memakai data yang sama dengan yang dicetak di Rapor SAS. Isian
-                      ekstrakurikuler hanya melalui halaman ini (bukan Kelengkapan Rapor).
-                    </p>
-                  </>
-                )}
-              </div>
-            )}
-          </Tabs>
+                  )}
+                  {!admin && baris.length > 0 && (
+                    <button
+                      type="button"
+                      className={btnPrimary}
+                      disabled={sibuk || nDirty === 0}
+                      onClick={() => void simpanNilai()}
+                    >
+                      {sibuk ? 'Menyimpan…' : `Simpan nilai${nDirty ? ` (${nDirty})` : ''}`}
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {/* ── TEMPLATE ── */}
+              {mode === 'template' && (
+                <div className="space-y-4">
+                  <p className="text-[12.5px] text-muted">
+                    Template deskripsi capaian per predikat (C / B / A). Dipakai otomatis saat mengisi
+                    nilai. Pengampu kegiatan ini dan admin dapat mengubahnya.
+                  </p>
+                  {!isPengampuKegiatan && !admin && (
+                    <Notice tone="warn">
+                      Anda bukan pengampu «{ekskulAktif?.nama}». Template hanya bisa dilihat; minta
+                      pengampu atau admin untuk mengubahnya.
+                    </Notice>
+                  )}
+                  <div className="card-soft space-y-4 p-4">
+                    {PREDIKAT_EKSKUL.map((p) => (
+                      <label key={p} className="block">
+                        <span className="mb-1.5 block text-[12px] font-semibold text-slate-700">
+                          Predikat {p} · {EKS_LEVEL_LABEL[predikatKeLevel(p) - 1]}
+                        </span>
+                        <textarea
+                          rows={2}
+                          maxLength={BATAS_EKSKUL_DESKRIPSI}
+                          className={`${inputCls} w-full`}
+                          value={templateDraft[p]}
+                          disabled={admin ? false : !isPengampuKegiatan}
+                          onChange={(e) =>
+                            setTemplateDraft((d) => ({ ...d, [p]: e.target.value }))
+                          }
+                          placeholder={`Contoh deskripsi capaian untuk predikat ${p}…`}
+                        />
+                      </label>
+                    ))}
+                  </div>
+                  {(admin || isPengampuKegiatan) && (
+                    <button
+                      type="button"
+                      className={btnPrimary}
+                      disabled={sibuk}
+                      onClick={() => void simpanTemplate()}
+                    >
+                      {sibuk ? 'Menyimpan…' : 'Simpan template capaian'}
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {/* ── REKAP ── */}
+              {mode === 'rekap' && (
+                <div className="space-y-4">
+                  {memuat && <Spinner />}
+                  {!memuat && (
+                    <>
+                      <div className="flex flex-wrap gap-3">
+                        <span className="rounded-full bg-muh-50 px-3 py-1 text-[12px] font-medium text-muh-800">
+                          {baris.length} peserta
+                        </span>
+                        <span className="rounded-full bg-slate-100 px-3 py-1 text-[12px] font-medium text-slate-700">
+                          {nSudahNilai} sudah dinilai
+                        </span>
+                        <span className="rounded-full bg-amber-50 px-3 py-1 text-[12px] font-medium text-amber-800">
+                          {baris.length - nSudahNilai} belum dinilai
+                        </span>
+                      </div>
+                      <div className="overflow-x-auto rounded-xl border border-border">
+                        <table className="w-full min-w-[640px] text-left text-[12.5px]">
+                          <thead>
+                            <tr className="border-b border-border bg-slate-50 text-[10.5px] uppercase tracking-wide text-slate-500">
+                              <th className="px-3 py-2.5 font-semibold">No</th>
+                              <th className="px-3 py-2.5 font-semibold">Nama</th>
+                              <th className="px-3 py-2.5 font-semibold">Kelas</th>
+                              <th className="px-3 py-2.5 font-semibold">Predikat</th>
+                              <th className="px-3 py-2.5 font-semibold">Deskripsi</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {baris.map((b, i) => (
+                              <tr
+                                key={b.siswaId}
+                                className="border-b border-border/70 odd:bg-white even:bg-slate-50/40"
+                              >
+                                <td className="px-3 py-2 text-slate-500">{i + 1}</td>
+                                <td className="px-3 py-2 font-medium text-slate-800">{b.nama}</td>
+                                <td className="px-3 py-2">{b.kelas}</td>
+                                <td className="px-3 py-2">
+                                  {b.predikat
+                                    ? `${b.predikat} · ${EKS_LEVEL_LABEL[predikatKeLevel(b.predikat) - 1]}`
+                                    : '—'}
+                                </td>
+                                <td className="max-w-xs px-3 py-2 text-muted">
+                                  <span className="line-clamp-2">{b.deskripsi || 'Belum diisi'}</span>
+                                </td>
+                              </tr>
+                            ))}
+                            {baris.length === 0 && (
+                              <tr>
+                                <td colSpan={5} className="px-3 py-4 text-muted">
+                                  Belum ada peserta untuk kegiatan ini.
+                                </td>
+                              </tr>
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+            </Tabs>
+          )}
         </>
       )}
 

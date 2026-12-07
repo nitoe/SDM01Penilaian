@@ -1,3 +1,39 @@
+## 2026-12-07 — Ekskul: peserta lintas kelas, tabel nilai, template capaian untuk pengampu
+
+### Tujuan
+- Pengampu (mis. Angklung) mendaftarkan peserta dari **semua kelas**, lalu mengisi nilai hanya untuk peserta itu.
+- Template deskripsi capaian (C/B/A) dapat diatur pengampu di menu Ekstrakurikuler (bukan hanya admin).
+- Input nilai berupa **tabel** (bukan form satu siswa), optimal untuk batch.
+
+### Alur UI (`InputEkskul`)
+1. **Peserta** — centang siswa per kelas; simpan = daftar peserta kegiatan.
+2. **Nilai** — tabel Nama | Kelas | Predikat | Deskripsi (hanya peserta); predikat mengisi deskripsi dari template.
+3. **Template capaian** — teks C/B/A; simpan oleh pengampu kegiatan atau admin.
+4. **Rekap** — ringkasan kelengkapan.
+
+### Data
+- Peserta baru: `ekstrakurikuler_siswa` level **4** (belum dinilai); rapor hanya level 1–3 + deskripsi terisi (`ekskulUntukRapor`).
+- `getEkskulSiswaByEkskul` + `simpanEkskulSiswaBanyak` di `raporData.ts`.
+- `getSiswaAktifSemua` di `tahsinData.ts`.
+
+### Rules
+- `ekstrakurikuler/{id}`: pengampu boleh `update` hanya field `deskripsiCapaian` + `updatedAt`.
+- Index komposit: `ekskulId` + `tahunAjaran` + `semester` pada `ekstrakurikuler_siswa`.
+
+### Deploy
+```
+firebase deploy --only firestore:rules,firestore:indexes
+npm run build && firebase deploy --only hosting
+```
+
+### Berkas
+- `src/pages/akademik/InputEkskul.tsx`
+- `src/lib/raporData.ts`, `src/lib/tahsinData.ts`, `src/lib/raporDataRumus.ts`
+- `firestore.rules`, `firestore.indexes.json`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+---
+
 ## 2026-12-07 — Pengajuan pengampu ekskul: semua guru + konfirmasi + batalkan
 
 ### Masalah
