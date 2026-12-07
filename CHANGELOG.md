@@ -1,120 +1,27 @@
-## 2026-12-07 — Wali kelas boleh ubah deskripsi capaian (KKTP) ekskul
+## 2026-12-07 — Kuesioner «Kegiatan Anak di Rumah» (Tahap A: sisi penilaian) untuk usulan 7KAIH (basis: package.json 0.1.0)
 
-### Alasan
-Pengampu ekstrakurikuler sering dari luar sekolah dan tidak punya akun aplikasi penilaian.
-Wali kelas perlu bisa mengisi/mengubah template deskripsi capaian (C/B/A) agar rapor tetap lengkap.
-
-### Rules
-- Helper `isWaliKelasManapun()` (ada ≥1 kelas di `waliKelas`).
-- `ekstrakurikuler/{id}` update: admin **atau** (pengampu **atau** wali) dengan affectedKeys hanya `deskripsiCapaian` + `updatedAt`.
-
-### UI
-- Tab Pengaturan → Template capaian: textarea + Simpan aktif untuk wali kelas.
-- Notice khusus bila wali mengedit tanpa status pengampu.
-
-### Deploy
-```
-firebase deploy --only firestore:rules
-npm run build && firebase deploy --only hosting
-```
-
-### Berkas
-- `firestore.rules`
-- `src/pages/akademik/InputEkskul.tsx`
-- `CHANGELOG.md`, `ANTIREGRESI.md`
-
----
-
-## 2026-12-07 — Ekskul: perbaiki loop render + layout tab Kerja/Pengaturan
-
-### Loop
-- Penyebab: `kelasSaya()` mengembalikan array baru setiap render → `wali` berubah → `muatPeserta` dibuat ulang → `useEffect` setState → loop.
-- Perbaikan: `wali` distabilkan dengan `waliKey`; muat peserta hanya bergantung `ekskulId`/periode/`wali` stabil; baris nilai diturunkan di effect terpisah tanpa fetch ulang.
-
-### Layout
-- Tab atas **Kerja** | **Pengaturan**.
-- Kerja: Peserta | Nilai | Rekap (+ pilih kegiatan) — alur harian.
-- Pengaturan: Ajukan pengampu | Template capaian — jarang, tidak memakan ruang di halaman utama.
-
-### Berkas
-- `src/pages/akademik/InputEkskul.tsx` (lengkap)
-
-### Deploy
-- Hosting saja (jika rules/index dari patch sebelumnya belum di-deploy, ikutkan).
-
----
-
-## 2026-12-07 — Ekskul: peserta lintas kelas, tabel nilai, template capaian untuk pengampu
-
-### Tujuan
-- Pengampu (mis. Angklung) mendaftarkan peserta dari **semua kelas**, lalu mengisi nilai hanya untuk peserta itu.
-- Template deskripsi capaian (C/B/A) dapat diatur pengampu di menu Ekstrakurikuler (bukan hanya admin).
-- Input nilai berupa **tabel** (bukan form satu siswa), optimal untuk batch.
-
-### Alur UI (`InputEkskul`)
-1. **Peserta** — centang siswa per kelas; simpan = daftar peserta kegiatan.
-2. **Nilai** — tabel Nama | Kelas | Predikat | Deskripsi (hanya peserta); predikat mengisi deskripsi dari template.
-3. **Template capaian** — teks C/B/A; simpan oleh pengampu kegiatan atau admin.
-4. **Rekap** — ringkasan kelengkapan.
-
-### Data
-- Peserta baru: `ekstrakurikuler_siswa` level **4** (belum dinilai); rapor hanya level 1–3 + deskripsi terisi (`ekskulUntukRapor`).
-- `getEkskulSiswaByEkskul` + `simpanEkskulSiswaBanyak` di `raporData.ts`.
-- `getSiswaAktifSemua` di `tahsinData.ts`.
-
-### Rules
-- `ekstrakurikuler/{id}`: pengampu boleh `update` hanya field `deskripsiCapaian` + `updatedAt`.
-- Index komposit: `ekskulId` + `tahunAjaran` + `semester` pada `ekstrakurikuler_siswa`.
-
-### Deploy
-```
-firebase deploy --only firestore:rules,firestore:indexes
-npm run build && firebase deploy --only hosting
-```
-
-### Berkas
-- `src/pages/akademik/InputEkskul.tsx`
-- `src/lib/raporData.ts`, `src/lib/tahsinData.ts`, `src/lib/raporDataRumus.ts`
-- `firestore.rules`, `firestore.indexes.json`
-- `CHANGELOG.md`, `ANTIREGRESI.md`
-
----
-
-## 2026-12-07 — Pengajuan pengampu ekskul: semua guru + konfirmasi + batalkan
-
-### Masalah
-- Rute `/akademik/ekskul` berada di dalam `RoleGate canAkademik`, sehingga **guru Tahsin-Tahfizh** tidak bisa membuka halaman pengajuan.
-- Tidak ada konfirmasi saat menekan **Ajukan**; tidak ada tombol **Batalkan** untuk pengajuan yang masih menunggu.
-
-### Perbaikan
-- `src/lib/roles.ts`: `canEkskul` = semua staf (`isStaff`: guru, guru_akademik, guru_tahsin_tahfizh, admin).
-- `src/App.tsx`: rute `/akademik/ekskul` dipindah ke gate staf/`canEkskul` (bukan hanya `canAkademik`).
-- `src/pages/TahsinHub.tsx`: menu **Ekstrakurikuler** di panel Target & laporan agar guru Tahsin menemukan pintu masuk.
-- `src/pages/akademik/InputEkskul.tsx`: `window.confirm` sebelum ajukan; tombol **Batalkan** (hapus dokumen pending via `hapusPengajuan`); salinan teks menyebut semua jenis guru.
-- Rules sudah mengizinkan `isGuru()` untuk create/delete pending — tidak diubah.
-
-### Deploy
-- Hanya hosting.
-
----
-
-## 2026-12-07 — Ekstrakurikuler: hapus input dari Kelengkapan Rapor + tab Rekap kelas + rapikan filter
-
-### Keputusan
-- **Satu pintu input ekskul:** hanya menu Akademik → Ekstrakurikuler (pengampu / wali). Tab Ekstrakurikuler di Kelengkapan Rapor SAS dihapus agar tidak dobel dan membingungkan.
-- Rapor SAS tetap membaca `ekstrakurikuler_siswa` (tidak berubah).
-- **Rekap kelas** ditambahkan di menu Ekstrakurikuler agar wali/pengampu melihat kelengkapan seluruh siswa sebelum cetak rapor.
+### Latar
+- 7KAIH sebagian besar terjadi di luar sekolah, tanpa instrumen dan indikator resmi. Solusi: orang tua mengisi kuesioner singkat sekali per semester lewat portal-orangtua (tanpa menyebut nama program), jawabannya menjadi **usulan** level 1–4 per kebiasaan, wali kelas **wajib** meninjau dan mengonfirmasi ke `g7kaih`. Foto bukti opsional (JPEG, tanpa video), dihapus setelah rapor semester selesai.
+- Tahap A = sisi SDM01Penilaian (file ini). Tahap B = halaman di portal-orangtua (belum dikerjakan; portal belum bisa mengisi sampai Tahap B rilis).
 
 ### Perubahan
-- `src/pages/akademik/KelengkapanRapor.tsx` (lengkap): tab hanya Ketidakhadiran & Keputusan | Kokurikuler; hapus state/load/UI ekskul; filter kelas tidak berdempetan.
-- `src/pages/akademik/InputEkskul.tsx` (lengkap):
-  - Tab **Input nilai** | **Rekap kelas**.
-  - Filter Kegiatan / Kelas / Periode memakai grid `gap-4` (tidak berdempetan).
-  - Form input & daftar nilai: jarak antar kontrol diperlebar.
-  - Rekap: tabel No · Nama · Kegiatan · Predikat · Deskripsi · Aksi; chip ringkasan (siswa terisi / total isian); filter kegiatan opsional («Semua kegiatan»).
+- `functions/loginOrtuPortal.js` (BARU) + `functions/aturanOrtuPortal.js` (BARU) + `functions/index.js` (lengkap, tambah export): Cloud Function `loginOrtuPortal` memverifikasi NISN di server (kunci 5 salah → 10 menit, `ortu_login_gagal/{siswaId}`) lalu menerbitkan custom token claim `ortuPortal`, `siswaId`, `kelas`, `nama` (uid `ortu_portal_{siswaId}`). Memakai aturan yang sama dengan `loginSiswaLms`.
+- `firestore.rules` (lengkap): `isLoggedIn()` kini juga menolak token `ortuPortal`; fungsi `isOrtuPortal()`; koleksi baru `kuesioner_rumah_gerbang` (wali kelas buka/tutup, baca publik) dan `kuesioner_rumah` (orang tua hanya dokumen anaknya, hanya saat gerbang dibuka, kunci jawaban 28 butir, nilai 0–3, cerita ≤ 500, foto ≤ 14; wali kelas hanya boleh mengubah `foto`, `fotoDihapusAt`, `ditinjauAt`, `ditinjauOleh`, `updatedAt`; tidak ada delete).
+- `storage.rules` (lengkap): `isLoggedIn()` menolak token `ortuPortal`; jalur `kuesioner_rumah/{ta}/{semester}/{kelas}/{siswaId}/{kebiasaanId}_{1|2}.jpg` (JPEG < 1,5 MB; orang tua tulis/hapus folder anaknya saat gerbang dibuka; baca: pemilik, admin, wali kelas; hapus massal: wali kelas/admin).
+- `src/types/kuesionerRumah.ts` (BARU): bank 28 pertanyaan (7 kebiasaan × 4, tiap kebiasaan punya butir negatif), skala frekuensi, tipe dokumen. `VERSI_BANK_KUESIONER = 1`.
+- `src/lib/kuesionerRumahRumus.ts` (BARU, murni): skor per butir (butir negatif dibalik), usulan level = rata-rata dibulatkan, < 2 butir terjawab → «belum teramati» (null, bukan level 1), penanda pola jawaban seragam (≥ 10 butir, semua sama), helper ID/path/validasi path foto.
+- `src/lib/kuesionerRumah.ts` (BARU): gerbang, muat isian per kelas, tandai ditinjau, URL foto, hapus foto periode.
+- `src/pages/akademik/KuesionerRumahPanel.tsx` (BARU) dan `src/pages/akademik/Kokurikuler.tsx` (lengkap): panel «Isian orang tua» di tab 7KAIH; tombol usulan hanya mengisi sel yang belum tersimpan, tetap harus menekan «Simpan 7KAIH». Bentuk dokumen `g7kaih` TIDAK berubah.
+- `scripts/cek-kuesioner-rumah.mjs` (BARU): uji rumus, bank, kesesuaian kunci dengan rules, validasi path foto, aturan login, penguncian.
+- `docs/DATA_MODEL.md` (lengkap): koleksi baru.
 
-### Deploy
-- Hanya hosting. Tidak perlu rules/functions.
+### Deploy (urutan)
+1. `firebase deploy --only functions:loginOrtuPortal,firestore:rules,storage` (butuh peran Service Account Token Creator, sudah ada untuk `loginSiswaLms`, ANTIREGRESI §32).
+2. Hosting SDM01Penilaian.
+3. Tahap B (portal-orangtua) menyusul.
+
+### Belum diuji
+- Rules belum diuji di Firebase Emulator; uji manual: wali kelas buka gerbang, orang tua menulis dokumen anaknya (sukses) dan anak lain (ditolak), gerbang ditutup (ditolak), unggah foto > 1,5 MB (ditolak).
 
 ---
 

@@ -1,3 +1,17 @@
+## §Kuesioner.Rumah — kuesioner «Kegiatan Anak di Rumah» → usulan 7KAIH (2026-12-07)
+
+1. **Hanya usulan.** Hasil kuesioner tidak pernah menulis `g7kaih` otomatis. Tombol usulan di `KuesionerRumahPanel` hanya mengisi sel yang belum tersimpan; wali kelas wajib menekan «Simpan 7KAIH». Bentuk dokumen `g7kaih` tidak berubah (§17 tetap berlaku). Jangan menambah angka gabungan/skor total yang memengaruhi nilai.
+2. **«Belum teramati» ≠ level 1.** Kebiasaan dengan < 2 butir terjawab menghasilkan `null`. Jangan mengubahnya menjadi 1. Butir «tidak tahu» = kunci jawaban tidak ada (jangan simpan sebagai 0).
+3. **Butir negatif dibalik** (`balik: true`). Pola jawaban seragam (≥ 10 butir, semua indeks sama termasuk butir negatif) hanya memberi peringatan ke wali kelas, tidak menolak.
+4. **Bank pertanyaan** (`src/types/kuesionerRumah.ts`) disalin ke portal-orangtua. Mengubah isi/urutan/jumlah butir → naikkan `VERSI_BANK_KUESIONER`, salin ke portal, dan sinkronkan `kunciJawabanRumah()` di `firestore.rules` (dijaga `cek-kuesioner-rumah.mjs`). Id kebiasaan harus sama dengan `DAFTAR_KEBIASAAN_7KAIH` (`olahraga`, bukan `berolahraga`). Teks pertanyaan tidak boleh menyebut nama program.
+5. **Token orang tua bukan «login staf».** `isLoggedIn()` di `firestore.rules` dan `storage.rules` menolak token berklaim `ortuPortal` (seperti `lmsSiswa`). Jangan melonggarkannya; semua akses orang tua lewat `isOrtuPortal()` pada dua koleksi kuesioner dan satu jalur Storage saja.
+6. **Keamanan sadar-batas:** login portal memakai NISN (bukan rahasia kuat). Mitigasi: verifikasi di server + kunci 5 salah/10 menit, penulisan hanya dokumen/foto anaknya, hanya saat gerbang dibuka, daftar kunci dan nilai dibatasi. Peningkatan verifikasi dijadwalkan di pembaruan besar semester 2. Jangan mengklaim data kuesioner terverifikasi.
+7. **Path foto tidak dipercaya mentah.** `foto` di dokumen diisi klien orang tua; UI wali hanya memakai path yang lolos `pathFotoSah` (awalan `kuesioner_rumah/{taSlug}/{semester}/{kelas}/{siswaId}/`, nama `{kebiasaanId}_{1|2}.jpg`). `tahunAjaran` di ID/path memakai `-` pengganti `/` (berbeda dari `idG7kaih` yang memakai `_`).
+8. **Penghapusan foto** setelah rapor semester selesai lewat tombol «Hapus foto semester ini» (wali kelas); dokumen jawaban dipertahankan, hanya `foto` dikosongkan dan `fotoDihapusAt` diisi. Tidak ada video. Dokumen `kuesioner_rumah` tidak bisa dihapus lewat rules.
+9. `loginOrtuPortal` memakai `aturanSiswaLms.js` (satu sumber aturan kunci/validasi). Wilayah `asia-southeast2` harus sama dengan klien portal. Portal harus tetap bisa dipakai baca-saja bila fungsi ini gagal.
+
+---
+
 ## §Leger.RaporRincian — rincian nilai rapor di Leger tab Rapor (2026-12-07)
 
 1. Klik nilai mapel di tab Rapor membuka rincian per TP lewat `rincianNilaiTp` (`asesmenRumus.ts`). Fungsi ini memakai fungsi rumus yang sama dengan `nilaiAkhirPerTp`; **jangan menulis rumus kedua** di `Leger.tsx`.
@@ -1983,31 +1997,3 @@ Jangan memaksa satu kolom sempit di desktop.
 5. QR dibuat oleh `src/lib/qrKode.ts` (tanpa dependensi; jangan menambah paket QR hanya untuk ini). Batas 106 byte UTF-8 (versi 1–6, level M); teks lebih panjang → `buatMatriksQr` melempar galat dan cetak jatuh ke keterangan «tersedia di LMS» (`kotakQr` mengembalikan kosong). Bila batas ini perlu dinaikkan, tambah tabel versi (data/EC/blok) dan pola alignment untuk versi ≥ 7 (termasuk bit informasi versi) — jangan mengubah sebagian.
 6. QR hanya untuk tautan publik yang aman dicetak: YouTube (`youtu.be/{id}`) dan audio dari tautan luar tanpa `storagePath`. URL file Storage (bertoken) TIDAK dicetak dan TIDAK dijadikan QR.
 7. **Tes (wajib bila `qrKode.ts` diubah):** buat matriks untuk beberapa teks (pendek, ±43, ±90, 106 byte, UTF-8) pada ke-8 mask, render ke gambar dengan zona tenang 4 modul, lalu pindai dengan pemindai QR sungguhan (mis. jsQR); hasilnya harus sama persis dengan teks. Tes manual: cetak PDF materi berisi video YouTube, pindai dari layar/kertas dengan HP.
-
-## §Ekskul.SatuPintu — input hanya di menu Ekstrakurikuler (2026-12-07)
-
-1. **Input & hapus nilai** `ekstrakurikuler_siswa` hanya lewat `InputEkskul` (route `/akademik/ekskul`). Jangan mengembalikan tab/form ekskul di `KelengkapanRapor`.
-2. **Kelengkapan Rapor SAS** hanya absensi + kokurikuler (+ keputusan semester 2). Rapor cetak tetap membaca `getEkskulSiswaKelas` / `ekskulUntukRapor`.
-3. **Rekap kelas** ada di tab Rekap pada halaman yang sama (`InputEkskul`); jangan membuat halaman rekap terpisah tanpa alasan.
-4. Filter UI (Kegiatan / Kelas / Periode) memakai grid dengan `gap` cukup agar tidak berdempetan di desktop maupun mobile.
-
-## §Ekskul.Pengampu.SemuaGuru — ajukan pengampu untuk semua jenis guru (2026-12-07)
-
-1. **Akses UI** lewat `canEkskul` (= `isStaff`), bukan `canAkademik` saja. Guru Tahsin-Tahfizh harus bisa membuka `/akademik/ekskul` dan mengajukan pengampu.
-2. **Menu**: AkademikHub (guru akademik/kombinasi) dan TahsinHub (guru Tahsin) sama-sama menautkan `/akademik/ekskul`.
-3. **Ajukan**: wajib konfirmasi (`confirm`) sebelum `ajukanPengampu`. **Batalkan** pengajuan pending lewat `hapusPengajuan` (rules: pemilik + status pending).
-4. Jangan mengembalikan rute ekskul ke dalam `RoleGate canAkademik` tanpa menyertakan `guru_tahsin_tahfizh`.
-
-## §Ekskul.PesertaNilai — peserta lintas kelas + tabel nilai + template pengampu (2026-12-07)
-
-1. **Peserta dulu, nilai kemudian.** Dokumen `ekstrakurikuler_siswa` dengan `level: 4` = terdaftar belum dinilai. Jangan mencetak level 4 di rapor.
-2. **Nilai** hanya untuk peserta kegiatan itu. Pengampu query lintas kelas lewat `getEkskulSiswaByEkskul` (wajib filter `ekskulId` agar rules list lolos).
-3. **Template capaian** boleh diubah pengampu kegiatan (`isPengampuEkskul` + affectedKeys hanya `deskripsiCapaian`/`updatedAt`). Jangan membuka write penuh master ke non-admin.
-4. Rapor: `ekskulUntukRapor` mensyaratkan level 1–3 **dan** deskripsi non-kosong.
-
-## §Ekskul.WaliTemplate — wali ubah deskripsi capaian (2026-12-07)
-
-1. Wali kelas (`isWaliKelasManapun`) boleh `update` master `ekstrakurikuler` **hanya** field `deskripsiCapaian` + `updatedAt` — sama seperti pengampu.
-2. Jangan buka write penuh master ekskul ke wali (nama, pengampuUids, aktif tetap admin).
-3. UI: tombol Simpan template aktif untuk admin | pengampu kegiatan | wali; bukan hanya pengampu.
-

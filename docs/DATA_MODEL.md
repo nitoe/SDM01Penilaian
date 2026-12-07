@@ -48,6 +48,7 @@ berupa placeholder.
 | Akademik inti | `mapel`, `tp_kktp`, `config/akademik`, `nilai_tp`, `asesmen_cakupan`, `nilai_sts`, `nilai_sas` sudah ada |
 | Rapor | `absensi_rapor`, `kokurikuler_rapor`, `identitas_siswa` |
 | Kokurikuler | `dpl`, `kokurikuler`, `proyek_stem`, `g7kaih` |
+| Kuesioner rumah (usulan 7KAIH) | `kuesioner_rumah_gerbang/{kelas}_{taSlug}_{semester}`, `kuesioner_rumah/{siswaId}_{taSlug}_{semester}`, `ortu_login_gagal/{siswaId}` (hanya Admin SDK); foto di Storage `kuesioner_rumah/{taSlug}/{semester}/{kelas}/{siswaId}/{kebiasaanId}_{1\|2}.jpg`; taSlug = tahunAjaran dengan `/`→`-` |
 | Ekstrakurikuler | `ekstrakurikuler`, `ekstrakurikuler_siswa` |
 | Administrasi | `mutasi_siswa` |
 

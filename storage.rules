@@ -12,14 +12,31 @@ rules_version = '2';
 //   lms/stimulus/{uid}/{fileName}        ← video/audio stimulus bank soal (ANTIREGRESI §Soal.StimulusMedia.Upload)
 //   lms/tugas/{tugasId}/{fileName}       ← lampiran guru (ANTIREGRESI §Tugas.Lampiran)
 //   lms/pengumpulan/{tugasId}/{fileName} ← video bukti siswa (ANTIREGRESI §Tugas.Video)
+//   kuesioner_rumah/{taSlug}/{semester}/{kelas}/{siswaId}/{kebiasaanId}_{1|2}.jpg
+//                                        ← foto bukti kegiatan di rumah (ANTIREGRESI §Kuesioner.Rumah)
 
 service firebase.storage {
   match /b/{bucket}/o {
     // Akun STAF/orang tua (Firebase Auth email). Token siswa LMS (custom token dengan claim
     // lmsSiswa) SENGAJA tidak dianggap «login», agar siswa tidak bisa membaca/mengubah file staf.
     // Siswa membuka materi lewat download URL bertoken (tidak melewati rules).
+    // Token orang tua portal (claim ortuPortal) juga TIDAK dianggap «login» (ANTIREGRESI §Kuesioner.Rumah).
     function isLoggedIn() {
-      return request.auth != null && !('lmsSiswa' in request.auth.token);
+      return request.auth != null
+        && !('lmsSiswa' in request.auth.token)
+        && !('ortuPortal' in request.auth.token);
+    }
+
+    // Orang tua yang masuk di portal lewat Cloud Function loginOrtuPortal (claims: siswaId, kelas).
+    function isOrtuPortal() {
+      return request.auth != null
+        && 'ortuPortal' in request.auth.token
+        && request.auth.token.ortuPortal == true
+        && 'siswaId' in request.auth.token
+        && request.auth.token.siswaId is string
+        && request.auth.token.siswaId.size() > 0
+        && 'kelas' in request.auth.token
+        && request.auth.token.kelas is string;
     }
 
     function isSiswaLms() {
@@ -255,6 +272,65 @@ service firebase.storage {
                         && siswaBolehKelolaVideo(tugasId))
                     || guruStorage()
                     || isAdmin();
+    }
+
+    // ---- Foto bukti kuesioner «Kegiatan Anak di Rumah» (ANTIREGRESI §Kuesioner.Rumah) ----
+    // Path: kuesioner_rumah/{ta}/{semester}/{kelas}/{siswaId}/{kebiasaanId}_{1|2}.jpg
+    // ta = tahun ajaran dengan '/'→'-' (mis. 2026-2027). JPEG < 1,5 MB (klien memampatkan, EXIF dibuang).
+    // Orang tua: tulis/hapus HANYA folder anaknya sendiri selama jendela (kuesioner_rumah_gerbang) dibuka.
+    // Baca: orang tua pemilik, admin, wali kelas yang bersangkutan. Hapus massal: wali kelas/admin.
+    // Maks. 2 dokumen Firestore per evaluasi: users/{uid} (staf) ATAU gerbang (orang tua).
+    function fotoRumahSah() {
+      return request.resource.size > 0
+        && request.resource.size < 1536 * 1024
+        && request.resource.contentType == 'image/jpeg';
+    }
+
+    function namaFotoRumahSah(fileName) {
+      return fileName.matches('^(bangunPagi|beribadah|olahraga|makanSehat|gemarBelajar|bermasyarakat|tidurCepat)_[12]\\.jpg$');
+    }
+
+    function pathFotoRumahSah(ta, semester, fileName) {
+      return ta.matches('^[0-9]{4}-[0-9]{4}$')
+        && semester in ['1', '2']
+        && namaFotoRumahSah(fileName);
+    }
+
+    function ortuPemilikFotoRumah(kelas, siswaId) {
+      return isOrtuPortal()
+        && request.auth.token.siswaId == siswaId
+        && request.auth.token.kelas == kelas;
+    }
+
+    function gerbangFotoRumahBuka(ta, semester, kelas) {
+      return firestore.get(/databases/(default)/documents/kuesioner_rumah_gerbang/$(kelas + '_' + ta + '_' + semester)).data.buka == true;
+    }
+
+    function waliStorage(kelas) {
+      let u = firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data;
+      return isLoggedIn()
+        && u.role in ['guru', 'guru_akademik']
+        && (!('aktif' in u) || u.aktif == true)
+        && 'waliKelas' in u
+        && u.waliKelas is list
+        && kelas in u.waliKelas;
+    }
+
+    match /kuesioner_rumah/{ta}/{semester}/{kelas}/{siswaId}/{fileName} {
+      allow read: if ortuPemilikFotoRumah(kelas, siswaId)
+                  || isAdmin()
+                  || waliStorage(kelas);
+
+      allow create, update: if ortuPemilikFotoRumah(kelas, siswaId)
+                            && pathFotoRumahSah(ta, semester, fileName)
+                            && fotoRumahSah()
+                            && gerbangFotoRumahBuka(ta, semester, kelas);
+
+      allow delete: if (ortuPemilikFotoRumah(kelas, siswaId)
+                        && pathFotoRumahSah(ta, semester, fileName)
+                        && gerbangFotoRumahBuka(ta, semester, kelas))
+                    || isAdmin()
+                    || waliStorage(kelas);
     }
 
     match /{allPaths=**} {

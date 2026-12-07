@@ -26,6 +26,7 @@ import {
   simpanNilaiProyek,
   simpanProyekStem,
 } from '../../lib/kokurikuler'
+import KuesionerRumahPanel from './KuesionerRumahPanel'
 import type { TujuanPembelajaran } from '../../types/akademik'
 import type { AppUser } from '../../types/user'
 import type { SiswaTahsin } from '../../types/tahsin'
@@ -1728,6 +1729,12 @@ function Tab7Kaih({
     })
   }
 
+  /** Usulan dari isian orang tua: hanya mengisi sel (belum tersimpan); wali kelas tetap menekan Simpan. */
+  function terapkanUsulan(siswaId: string, levels: Record<string, LevelDpl>) {
+    setLevel((prev) => ({ ...prev, [siswaId]: { ...(prev[siswaId] || {}), ...levels } }))
+    setUbah((prev) => new Set(prev).add(siswaId))
+  }
+
   async function simpan() {
     const daftar = (siswa || []).filter((s) => ubah.has(s.id))
     if (!daftar.length) {
@@ -1776,6 +1783,15 @@ function Tab7Kaih({
       <p className="text-[11.5px] text-slate-600">
         {DPL_LEVEL_LABEL.map((lab, i) => `${i + 1} = ${lab}`).join(' · ')}
       </p>
+
+      <KuesionerRumahPanel
+        kelas={kelas}
+        periode={periode}
+        siswa={siswa.map((sw) => ({ id: sw.id, nama: sw.nama }))}
+        bisaTulis={bisaTulis}
+        toast={toast}
+        onTerapkan={terapkanUsulan}
+      />
 
       {siswa.length === 0 ? (
         <Notice tone="info">Belum ada data siswa di kelas ini.</Notice>

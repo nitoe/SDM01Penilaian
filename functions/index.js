@@ -46,6 +46,7 @@ import {
 } from './generateTugasLmsAi.js'
 
 export { loginSiswaLms } from './loginSiswaLms.js'
+export { loginOrtuPortal } from './loginOrtuPortal.js'
 
 initializeApp()
 

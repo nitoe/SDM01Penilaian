@@ -48,8 +48,13 @@ service cloud.firestore {
     // Akun STAF/orang tua (Firebase Auth email). Token siswa LMS (custom token dengan claim
     // lmsSiswa, dari Cloud Function loginSiswaLms) SENGAJA TIDAK dianggap «login» di sini,
     // supaya aturan lama yang hanya memeriksa isLoggedIn() tidak ikut terbuka untuk siswa.
+    //
+    // Token orang tua portal (custom token dengan claim ortuPortal, dari Cloud Function loginOrtuPortal)
+    // juga TIDAK dianggap «login» di sini, dengan alasan yang sama (ANTIREGRESI §Kuesioner.Rumah).
     function isLoggedIn() {
-      return request.auth != null && !('lmsSiswa' in request.auth.token);
+      return request.auth != null
+        && !('lmsSiswa' in request.auth.token)
+        && !('ortuPortal' in request.auth.token);
     }
 
     // Siswa LMS yang masuk lewat Cloud Function loginSiswaLms. Claims: siswaId, kelas (huruf besar), nama.
@@ -57,6 +62,17 @@ service cloud.firestore {
       return request.auth != null
         && 'lmsSiswa' in request.auth.token
         && request.auth.token.lmsSiswa == true;
+    }
+
+    // Orang tua yang masuk di portal lewat Cloud Function loginOrtuPortal. Claims: siswaId, kelas
+    // (huruf besar), nama. Hanya dipakai untuk menulis kuesioner «Kegiatan Anak di Rumah».
+    function isOrtuPortal() {
+      return request.auth != null
+        && 'ortuPortal' in request.auth.token
+        && request.auth.token.ortuPortal == true
+        && 'siswaId' in request.auth.token
+        && request.auth.token.siswaId is string
+        && request.auth.token.siswaId.size() > 0;
     }
 
     function myProfile() {
@@ -248,17 +264,6 @@ service cloud.firestore {
         && request.auth.uid in get(/databases/$(database)/documents/ekstrakurikuler/$(ekskulId)).data.get('pengampuUids', []);
     }
 
-    // Wali kelas mana pun (ada minimal 1 kelas di waliKelas). Untuk master data
-    // yang boleh diisi wali karena pengampu ekskul sering eksternal (tanpa akun app).
-    function isWaliKelasManapun() {
-      return akunAktif()
-        && myRole() in ['guru_akademik', 'guru']
-        && daftarAda('waliKelas')
-        && myProfile().waliKelas is list
-        && myProfile().waliKelas.size() > 0;
-    }
-
-
     // ---- users/{uid} -----------------------------------------------------
     // Guru/admin dibuat admin (Console atau halaman admin). Pendaftaran mandiri
     // HANYA sebagai orang tua berstatus pending, dengan daftar field terbatas.
@@ -446,14 +451,7 @@ service cloud.firestore {
     // Field lanjutan: pengampuUids[], aktivitas[], deskripsiCapaian[] (template C/B/A).
     match /ekstrakurikuler/{id} {
       allow read: if isGuru();
-      allow create, delete: if isAdmin();
-      // Admin penuh.
-      // Pengampu ATAU wali kelas (pengampu sering eksternal tanpa akun) boleh ubah
-      // hanya template deskripsi capaian / KKTP ekskul (C/B/A).
-      allow update: if isAdmin()
-                    || ((isPengampuEkskul(id) || isWaliKelasManapun())
-                        && request.resource.data.diff(resource.data).affectedKeys()
-                             .hasOnly(['deskripsiCapaian', 'updatedAt']));
+      allow write: if isAdmin();
     }
 
     // Pengajuan guru menjadi pengampu (satu dokumen per ekskul × uid).
@@ -581,6 +579,97 @@ match /g7kaih/{id} {
                     && request.resource.data.kelas == resource.data.kelas
                     && request.resource.data.siswaId == resource.data.siswaId;
       allow delete: if waliKelasSendiri(resource.data.kelas);
+    }
+
+    // ---- Kuesioner «Kegiatan Anak di Rumah» (ANTIREGRESI §Kuesioner.Rumah) --------
+    // Diisi orang tua lewat portal-orangtua (token ortuPortal dari Cloud Function loginOrtuPortal),
+    // ditinjau wali kelas, hasilnya menjadi USULAN level G7KAIH (g7kaih tetap ditulis wali kelas).
+    // ID gerbang : {kelas}_{tahunAjaran dgn '/'→'-'}_{semester}   mis. 5A_2026-2027_1
+    // ID kuesioner: {siswaId}_{tahunAjaran dgn '/'→'-'}_{semester}
+    // Jawaban: peta {kebiasaanId}_{1..4} → bilangan bulat 0..3 (kunci tidak ada = «tidak tahu»).
+    function kunciJawabanRumah() {
+      return ['bangunPagi_1', 'bangunPagi_2', 'bangunPagi_3', 'bangunPagi_4',
+              'beribadah_1', 'beribadah_2', 'beribadah_3', 'beribadah_4',
+              'olahraga_1', 'olahraga_2', 'olahraga_3', 'olahraga_4',
+              'makanSehat_1', 'makanSehat_2', 'makanSehat_3', 'makanSehat_4',
+              'gemarBelajar_1', 'gemarBelajar_2', 'gemarBelajar_3', 'gemarBelajar_4',
+              'bermasyarakat_1', 'bermasyarakat_2', 'bermasyarakat_3', 'bermasyarakat_4',
+              'tidurCepat_1', 'tidurCepat_2', 'tidurCepat_3', 'tidurCepat_4'];
+    }
+
+    function gerbangRumahBuka(kelas, tahunAjaran, semester) {
+      let p = /databases/$(database)/documents/kuesioner_rumah_gerbang/$(kelas + '_' + tahunAjaran.replace('/', '-') + '_' + semester);
+      return exists(p) && get(p).data.buka == true;
+    }
+
+    function isiKuesionerRumahSah(d, id) {
+      return d.keys().hasOnly(['siswaId', 'kelas', 'tahunAjaran', 'semester', 'jawaban', 'foto', 'cerita',
+                               'versiBank', 'dikirimAt', 'updatedAt', 'fotoDihapusAt', 'ditinjauAt', 'ditinjauOleh'])
+        && d.keys().hasAll(['siswaId', 'kelas', 'tahunAjaran', 'semester', 'jawaban', 'versiBank', 'updatedAt'])
+        && d.siswaId == request.auth.token.siswaId
+        && d.kelas == request.auth.token.kelas
+        && d.tahunAjaran is string
+        && d.tahunAjaran.matches('^[0-9]{4}/[0-9]{4}$')
+        && d.semester in ['1', '2']
+        && id == d.siswaId + '_' + d.tahunAjaran.replace('/', '-') + '_' + d.semester
+        && d.versiBank is int
+        && d.jawaban is map
+        && d.jawaban.keys().hasOnly(kunciJawabanRumah())
+        && d.jawaban.values().hasOnly([0, 1, 2, 3])
+        && (!('cerita' in d) || (d.cerita is string && d.cerita.size() <= 500))
+        && (!('foto' in d) || (d.foto is list && d.foto.size() <= 14))
+        && d.updatedAt == request.time;
+    }
+
+    match /kuesioner_rumah_gerbang/{id} {
+      // Portal tanpa sesi Auth tidak perlu membaca; tetap dibuka agar status jendela bisa ditampilkan.
+      allow read: if true;
+      allow create: if waliKelasSendiri(request.resource.data.kelas)
+                    && request.resource.data.keys().hasAll(['kelas', 'tahunAjaran', 'semester', 'buka'])
+                    && request.resource.data.buka is bool
+                    && request.resource.data.semester in ['1', '2']
+                    && id == request.resource.data.kelas + '_'
+                         + request.resource.data.tahunAjaran.replace('/', '-') + '_'
+                         + request.resource.data.semester;
+      allow update: if waliKelasSendiri(resource.data.kelas)
+                    && request.resource.data.kelas == resource.data.kelas
+                    && request.resource.data.tahunAjaran == resource.data.tahunAjaran
+                    && request.resource.data.semester == resource.data.semester
+                    && request.resource.data.buka is bool;
+      allow delete: if waliKelasSendiri(resource.data.kelas);
+    }
+
+    match /kuesioner_rumah/{id} {
+      // get dokumen milik anaknya sendiri (termasuk yang belum ada: resource == null).
+      allow get: if isAdmin()
+                 || (resource != null && waliKelasSendiri(resource.data.kelas))
+                 || (isOrtuPortal()
+                     && (resource == null
+                         ? id.matches('^' + request.auth.token.siswaId + '_[0-9]{4}-[0-9]{4}_[12]$')
+                         : resource.data.siswaId == request.auth.token.siswaId));
+      // list: hanya admin / wali kelas (kueri harus dibatasi where kelas == ...).
+      allow list: if isAdmin() || waliKelasSendiri(resource.data.kelas);
+
+      allow create: if isOrtuPortal()
+                    && isiKuesionerRumahSah(request.resource.data, id)
+                    && gerbangRumahBuka(request.resource.data.kelas,
+                                        request.resource.data.tahunAjaran,
+                                        request.resource.data.semester);
+
+      allow update: if
+        // Orang tua: hanya isian miliknya, selama jendela dibuka.
+        (isOrtuPortal()
+         && resource.data.siswaId == request.auth.token.siswaId
+         && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['jawaban', 'foto', 'cerita', 'versiBank', 'dikirimAt', 'updatedAt'])
+         && isiKuesionerRumahSah(request.resource.data, id)
+         && gerbangRumahBuka(resource.data.kelas, resource.data.tahunAjaran, resource.data.semester))
+        // Wali kelas: hanya penanda tinjau + penghapusan foto (jawaban tidak boleh diubah).
+        || (waliKelasSendiri(resource.data.kelas)
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['foto', 'fotoDihapusAt', 'ditinjauAt', 'ditinjauOleh', 'updatedAt']));
+
+      allow delete: if false;
     }
 
     match /kktp_tahsin_tahfizh/{jenjang} {
