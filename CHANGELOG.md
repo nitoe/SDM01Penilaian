@@ -1,3 +1,19 @@
+## 2026-12-07 — Leger tab Rapor: rincian perhitungan per mapel + rapikan margin tabel (basis: package.json 0.1.0)
+
+### Latar
+- Laporan: di Leger Rapor kelas 5A nilai SAS «belum masuk» (Leger SAS menampilkan 98 untuk satu mapel, nilai rapor mapel itu tetap 94 = SLM). Tabel rapor juga menempel ke tepi kiri/kanan kartu.
+- Penyebab SAS tidak ikut: bila cakupan SAS mapel belum diatur (`asesmen_cakupan` jenis `sas` kosong), nilai SAS yang tercatat tidak dipakai di rapor (aturan sengaja, dijaga `cek-rapor-sas.mjs`). Leger tab SAS memakai semua TP semester saat cakupan kosong, sehingga angka SAS tampil di sana tetapi tidak di Rapor. Ini bukan salah hitung; yang kurang adalah petunjuk bagi wali kelas.
+
+### Perubahan
+- `src/lib/asesmenRumus.ts` (lengkap): tambah `rincianNilaiTp` + tipe `RincianTp` (uraian per TP: SLM, n, STS dipakai/tidak, SLM efektif, SAS tercatat dan dipakai/tidak, bobot, nilai TP); `SumberSas` diekspor; nilai SAS/STS tidak berhingga (NaN) diperlakukan kosong. **Rumus tidak berubah** (`nilaiAkhirPerTp`, `hitungSasMapel`, `nilaiSasMapel` identik hasilnya).
+- `src/pages/akademik/Leger.tsx` (lengkap): di tab Rapor angka nilai mapel dapat diklik → jendela rincian per TP (menandai «belum masuk cakupan SAS» bila ada SAS tercatat di luar cakupan). Margin tabel: kolom No dan Peringkat diberi jarak dari tepi kartu, kolom Nama sticky `left-12`.
+- Tidak mengubah rules, functions, Rapor, NilaiStsSas.
+
+### Deploy
+- Hanya hosting (`npm run build` + deploy hosting).
+
+---
+
 ## 2026-12-07 — Leger: tab Rapor (nilai akhir) di kanan SAS
 
 ### Latar

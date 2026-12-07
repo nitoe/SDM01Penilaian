@@ -1,5 +1,13 @@
 import type { TujuanPembelajaran } from '../types/akademik.ts'
-import { bobotTpDiSemester, hitungNilaiAkhirMapel, hitungNilaiAkhirTP, jumlahSumberSlm, tentukanLevel } from './akademikRumus.ts'
+import {
+  bobotSlmSasEfektif,
+  bobotTpDiSemester,
+  hitungNilaiAkhirMapel,
+  hitungNilaiAkhirTP,
+  hitungSlmEfektif,
+  jumlahSumberSlm,
+  tentukanLevel,
+} from './akademikRumus.ts'
 
 // Rumus murni nilai STS/SAS untuk rapor cetak (ANTIREGRESI §21). Tanpa Firebase agar bisa diuji:
 // node --experimental-strip-types scripts/cek-laporan-cetak.mjs
@@ -34,7 +42,7 @@ export function bobotUntukSts(
   return 1
 }
 
-type SumberSas = {
+export type SumberSas = {
   slm: PerTp<{ slm: number; slmKomponen?: { nilai: number; bobot?: number }[] | null }>
   sts: PerTp<{ nilai: number }>
   sas: PerTp<{ nilai: number }>
@@ -42,13 +50,83 @@ type SumberSas = {
 }
 
 /**
+ * SAS dipakai untuk TP ini hanya bila TP masuk cakupan SAS (Nilai STS & SAS → atur cakupan SAS).
+ * Cakupan kosong = belum ada TP yang di-SAS-kan → nilai SAS yang tercatat tidak dipakai (disengaja,
+ * dijaga cek-rapor-sas.mjs). Tidak semua TP di-SAS-kan.
+ */
+function sasBerlakuUntukTp(tpId: string, cakupanSas: Set<string>): boolean {
+  return cakupanSas.has(tpId)
+}
+
+const angkaAtauNull = (v: unknown): number | null => {
+  if (v === null || v === undefined || v === '') return null
+  const n = Number(v)
+  return Number.isFinite(n) ? n : null
+}
+
+/**
  * Nilai akhir satu TP: SLM, STS (bila lebih tinggi ditambahkan sebagai satu penugasan SLM lagi),
- * dan SAS hanya bila TP masuk cakupan SAS. Bobot SLM/SAS per TP (default 75/25, SAS maks 40).
+ * dan SAS bila berlaku untuk TP itu (lihat sasBerlakuUntukTp). Bobot SLM/SAS per TP (default 75/25, SAS maks 40).
  */
 function nilaiAkhirPerTp(tp: TpRumus & Pick<TujuanPembelajaran, 'tipe' | 'levels'>, data: SumberSas, siswaId: string) {
-  const sas = data.cakupanSas.has(tp.id) ? (data.sas[tp.id]?.[siswaId]?.nilai ?? null) : null
+  const sas = sasBerlakuUntukTp(tp.id, data.cakupanSas) ? angkaAtauNull(data.sas[tp.id]?.[siswaId]?.nilai) : null
   const dokSlm = data.slm[tp.id]?.[siswaId]
-  return hitungNilaiAkhirTP(dokSlm?.slm, sas, tp, data.sts[tp.id]?.[siswaId]?.nilai ?? null, jumlahSumberSlm(dokSlm))
+  return hitungNilaiAkhirTP(dokSlm?.slm, sas, tp, angkaAtauNull(data.sts[tp.id]?.[siswaId]?.nilai), jumlahSumberSlm(dokSlm))
+}
+
+/** Uraian perhitungan nilai akhir satu TP satu siswa (untuk rincian di Leger Rapor; angka sama dengan nilaiAkhirPerTp). */
+export interface RincianTp {
+  tpId: string
+  nomorTp: number | null
+  namaTp: string
+  /** Bobot TP di nilai akhir mapel semester ini (0 = tidak dihitung). */
+  bobotTp: number
+  slm: number | null
+  /** Jumlah penugasan pembentuk SLM (dasar bobot STS). */
+  jumlahSumber: number
+  sts: number | null
+  /** STS lebih tinggi dari SLM sehingga ikut dihitung. */
+  stsDipakai: boolean
+  slmEfektif: number | null
+  /** Nilai SAS yang tercatat (apa adanya), walau tidak dipakai. */
+  sasTercatat: number | null
+  sasDipakai: boolean
+  bobotSlm: number
+  bobotSas: number
+  akhir: number | null
+}
+
+export function rincianNilaiTp(
+  tpSemester: (TpRumus & Partial<Pick<TujuanPembelajaran, 'nomorTp' | 'namaTp'>>)[],
+  data: SumberSas,
+  siswaId: string,
+  semester: string,
+): RincianTp[] {
+  return tpSemester.map((tp) => {
+    const dokSlm = data.slm[tp.id]?.[siswaId]
+    const slm = angkaAtauNull(dokSlm?.slm)
+    const n = jumlahSumberSlm(dokSlm)
+    const sts = angkaAtauNull(data.sts[tp.id]?.[siswaId]?.nilai)
+    const sasTercatat = angkaAtauNull(data.sas[tp.id]?.[siswaId]?.nilai)
+    const sasDipakai = sasTercatat != null && sasBerlakuUntukTp(tp.id, data.cakupanSas)
+    const b = bobotSlmSasEfektif(tp)
+    return {
+      tpId: tp.id,
+      nomorTp: tp.nomorTp ?? null,
+      namaTp: tp.namaTp ?? '',
+      bobotTp: bobotTpDiSemester(tp, semester) ?? 0,
+      slm,
+      jumlahSumber: n,
+      sts,
+      stsDipakai: slm != null && sts != null && sts > slm,
+      slmEfektif: hitungSlmEfektif(slm, sts, n),
+      sasTercatat,
+      sasDipakai,
+      bobotSlm: b.slm,
+      bobotSas: b.sas,
+      akhir: nilaiAkhirPerTp(tp as TpRumus & Pick<TujuanPembelajaran, 'tipe' | 'levels'>, data, siswaId),
+    }
+  })
 }
 
 /**

@@ -32,7 +32,7 @@ import {
   tingkatanDariKelas,
   tpMasukSemester,
 } from '../../lib/akademik'
-import { hitungStsMapel, nilaiSasMapel } from '../../lib/asesmenRumus'
+import { hitungStsMapel, nilaiSasMapel, rincianNilaiTp } from '../../lib/asesmenRumus'
 import { getSeniKelas, labelSeniBudaya } from '../../lib/seniKelas'
 import { usePeriodeAkademik } from '../../lib/usePeriodeAkademik'
 import { getSiswaList } from '../../lib/tahsinData'
@@ -132,6 +132,15 @@ function nilaiAsesmenMapel(
   return hitungStsMapel(tpList, nilai, siswaId, semester, tpSemester ?? tpList, tpBobot).nilaiAkhir
 }
 
+function dataRapor(src: SumberMapel) {
+  return {
+    slm: src.nilaiSlm ?? {},
+    sts: src.nilaiSts ?? {},
+    sas: src.nilaiSas ?? {},
+    cakupanSas: src.cakupanSas ?? new Set<string>(),
+  }
+}
+
 /**
  * Nilai satu mapel untuk satu siswa (Rapor = nilai akhir cetak Rapor SAS).
  * Memakai `nilaiSasMapel` agar identik dengan `hitungSasMapel` di raporSas.ts.
@@ -143,17 +152,7 @@ function nilaiRaporMapel(
 ): number | null {
   const tpSemester = src.tpSemester ?? src.tpList
   if (!tpSemester.length) return null
-  return nilaiSasMapel(
-    tpSemester,
-    {
-      slm: src.nilaiSlm ?? {},
-      sts: src.nilaiSts ?? {},
-      sas: src.nilaiSas ?? {},
-      cakupanSas: src.cakupanSas ?? new Set(),
-    },
-    siswaId,
-    semester,
-  )
+  return nilaiSasMapel(tpSemester, dataRapor(src), siswaId, semester)
 }
 
 /** Peringkat dari skor (total). Nilai lebih tinggi = peringkat lebih baik. Seri = peringkat sama. */
@@ -197,6 +196,8 @@ export default function Leger({ profile }: { profile: AppUser }) {
   const [siswa, setSiswa] = useState<SiswaTahsin[] | null>(null)
   const [galat, setGalat] = useState('')
   const [loading, setLoading] = useState(false)
+  /** Rincian perhitungan nilai rapor satu siswa × satu mapel (tab Rapor). */
+  const [detail, setDetail] = useState<{ siswaId: string; mapelIdx: number } | null>(null)
 
   // Sinkron query kelas
   useEffect(() => {
@@ -226,6 +227,7 @@ export default function Leger({ profile }: { profile: AppUser }) {
     setSumber(null)
     setSiswa(null)
     setGalat('')
+    setDetail(null)
     const semester = periodeAk.semester
     const tahunAjaran = periodeAk.tahunAjaran
     const tingkatan = tingkatanDariKelas(kelas)
@@ -490,12 +492,12 @@ export default function Leger({ profile }: { profile: AppUser }) {
               )}
             </p>
           </header>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto pb-3">
             <table className="w-full min-w-[720px] border-collapse text-left text-[12px]">
               <thead>
                 <tr className="border-b border-border bg-slate-50 text-[10.5px] uppercase tracking-wide text-slate-500">
-                  <th className="sticky left-0 z-10 bg-slate-50 px-2 py-2 font-semibold">No</th>
-                  <th className="sticky left-8 z-10 bg-slate-50 px-2 py-2 font-semibold">Nama</th>
+                  <th className="sticky left-0 z-10 w-12 min-w-[3rem] bg-slate-50 py-2 pl-4 pr-2 font-semibold">No</th>
+                  <th className="sticky left-12 z-10 bg-slate-50 px-2 py-2 font-semibold">Nama</th>
                   {sumber.map((src) => (
                     <th
                       key={src.mapel.nama}
@@ -507,7 +509,7 @@ export default function Leger({ profile }: { profile: AppUser }) {
                   ))}
                   <th className="px-2 py-2 text-center font-semibold">Total</th>
                   <th className="px-2 py-2 text-center font-semibold">Rata</th>
-                  <th className="px-2 py-2 text-center font-semibold">Peringkat</th>
+                  <th className="py-2 pl-2 pr-4 text-center font-semibold">Peringkat</th>
                 </tr>
               </thead>
               <tbody>
@@ -516,10 +518,10 @@ export default function Leger({ profile }: { profile: AppUser }) {
                     key={b.siswa.id}
                     className="border-b border-border/70 odd:bg-white even:bg-slate-50/40"
                   >
-                    <td className="sticky left-0 z-10 bg-inherit px-2 py-1.5 text-slate-500">
+                    <td className="sticky left-0 z-10 w-12 min-w-[3rem] bg-inherit py-1.5 pl-4 pr-2 text-slate-500">
                       {idx + 1}
                     </td>
-                    <td className="sticky left-8 z-10 bg-inherit px-2 py-1.5 font-medium text-slate-800">
+                    <td className="sticky left-12 z-10 bg-inherit px-2 py-1.5 font-medium text-slate-800">
                       {b.siswa.nama}
                     </td>
                     {b.nilaiPerMapel.map((n, mi) => (
@@ -527,7 +529,20 @@ export default function Leger({ profile }: { profile: AppUser }) {
                         key={sumber[mi].mapel.nama}
                         className="px-1.5 py-1.5 text-center tabular-nums text-slate-800"
                       >
-                        {n == null || !Number.isFinite(n) ? '–' : Math.round(n)}
+                        {n == null || !Number.isFinite(n) ? (
+                          '–'
+                        ) : jenis === 'rapor' ? (
+                          <button
+                            type="button"
+                            className="rounded px-1 font-medium underline decoration-dotted underline-offset-2 hover:bg-muh-50"
+                            title="Lihat rincian perhitungan"
+                            onClick={() => setDetail({ siswaId: b.siswa.id, mapelIdx: mi })}
+                          >
+                            {Math.round(n)}
+                          </button>
+                        ) : (
+                          Math.round(n)
+                        )}
                       </td>
                     ))}
                     <td className="px-2 py-1.5 text-center font-semibold tabular-nums text-slate-800">
@@ -536,7 +551,7 @@ export default function Leger({ profile }: { profile: AppUser }) {
                     <td className="px-2 py-1.5 text-center tabular-nums text-slate-700">
                       {fmtRata(b.rata)}
                     </td>
-                    <td className="px-2 py-1.5 text-center font-semibold tabular-nums text-muh-800">
+                    <td className="py-1.5 pl-2 pr-4 text-center font-semibold tabular-nums text-muh-800">
                       {b.peringkat == null ? (
                         <span title={`Belum lengkap: ${b.nTerisi} dari ${nMapelLengkap} mapel terisi`}>
                           –
@@ -555,7 +570,7 @@ export default function Leger({ profile }: { profile: AppUser }) {
               </tbody>
               <tfoot>
                 <tr className="border-t-2 border-border bg-slate-50">
-                  <td className="px-2 py-2" colSpan={2}>
+                  <td className="py-2 pl-4 pr-2" colSpan={2}>
                     <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                       Rata-rata kelas
                     </span>
@@ -589,13 +604,99 @@ export default function Leger({ profile }: { profile: AppUser }) {
                       ),
                     )}
                   </td>
-                  <td className="px-2 py-2" />
+                  <td className="py-2 pl-2 pr-4" />
                 </tr>
               </tfoot>
             </table>
           </div>
         </article>
       )}
+      {detail && jenis === 'rapor' && sumber && siswa && (() => {
+        const src = sumber[detail.mapelIdx]
+        const sis = siswa.find((x) => x.id === detail.siswaId)
+        if (!src || !sis) return null
+        const tpSem = src.tpSemester ?? src.tpList
+        const uraian = rincianNilaiTp(tpSem, dataRapor(src), sis.id, periodeAk.semester)
+        const akhir = nilaiRaporMapel(sis.id, src, periodeAk.semester)
+        const f = (v: number | null) => (v == null ? '–' : String(Math.round(v * 100) / 100).replace('.', ','))
+        return (
+          <div
+            className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-3 print:hidden sm:items-center"
+            role="dialog"
+            aria-modal="true"
+            onClick={() => setDetail(null)}
+          >
+            <div
+              className="max-h-[85vh] w-full max-w-3xl overflow-y-auto rounded-xl bg-white p-4 shadow-xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <p className="text-sm font-semibold text-slate-900">
+                {sis.nama} — {src.label}
+              </p>
+              <p className="mt-0.5 text-xs text-muted">
+                Per TP: SLM efektif = SLM, ditambah STS bila lebih tinggi (satu penugasan lagi). Nilai TP = SLM efektif ×
+                bobot SLM + SAS × bobot SAS (bila SAS dipakai). Nilai mapel = rata-rata tertimbang bobot TP (TP tanpa SLM
+                tidak dihitung).
+              </p>
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full min-w-[560px] border-collapse text-left text-[12px]">
+                  <thead>
+                    <tr className="border-b border-border bg-slate-50 text-[10.5px] uppercase tracking-wide text-slate-500">
+                      <th className="px-2 py-1.5">TP</th>
+                      <th className="px-2 py-1.5 text-center">Bobot TP</th>
+                      <th className="px-2 py-1.5 text-center">SLM (n)</th>
+                      <th className="px-2 py-1.5 text-center">STS</th>
+                      <th className="px-2 py-1.5 text-center">SLM efektif</th>
+                      <th className="px-2 py-1.5 text-center">SAS</th>
+                      <th className="px-2 py-1.5 text-center">SLM/SAS %</th>
+                      <th className="px-2 py-1.5 text-center">Nilai TP</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {uraian.map((r) => (
+                      <tr key={r.tpId} className="border-b border-border/70" title={r.namaTp}>
+                        <td className="px-2 py-1.5 font-medium text-slate-800">TP {r.nomorTp ?? '–'}</td>
+                        <td className="px-2 py-1.5 text-center tabular-nums">{r.bobotTp > 0 ? r.bobotTp : '0 (tidak dihitung)'}</td>
+                        <td className="px-2 py-1.5 text-center tabular-nums">
+                          {f(r.slm)}
+                          {r.slm != null && <span className="text-muted"> ({r.jumlahSumber})</span>}
+                        </td>
+                        <td className="px-2 py-1.5 text-center tabular-nums">
+                          {f(r.sts)}
+                          {r.sts != null && (
+                            <span className="text-muted">{r.stsDipakai ? ' ✓' : ' (tidak dipakai)'}</span>
+                          )}
+                        </td>
+                        <td className="px-2 py-1.5 text-center tabular-nums">{f(r.slmEfektif)}</td>
+                        <td className="px-2 py-1.5 text-center tabular-nums">
+                          {f(r.sasTercatat)}
+                          {r.sasTercatat != null && (
+                            <span className="text-muted">{r.sasDipakai ? ' ✓' : ' (belum masuk cakupan SAS)'}</span>
+                          )}
+                        </td>
+                        <td className="px-2 py-1.5 text-center tabular-nums text-muted">
+                          {r.bobotSlm}/{r.bobotSas}
+                        </td>
+                        <td className="px-2 py-1.5 text-center font-semibold tabular-nums">
+                          {r.akhir == null ? (r.slm == null ? 'SLM kosong' : '–') : r.akhir}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-2 text-sm font-semibold">Nilai rapor mapel: {akhir == null ? '–' : akhir}</p>
+              <button
+                type="button"
+                className="mt-3 w-full rounded-lg border border-border px-3 py-2 text-sm font-medium"
+                onClick={() => setDetail(null)}
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        )
+      })()}
     </div>
   )
 }

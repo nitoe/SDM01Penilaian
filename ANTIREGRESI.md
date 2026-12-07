@@ -1,3 +1,12 @@
+## §Leger.RaporRincian — rincian nilai rapor di Leger tab Rapor (2026-12-07)
+
+1. Klik nilai mapel di tab Rapor membuka rincian per TP lewat `rincianNilaiTp` (`asesmenRumus.ts`). Fungsi ini memakai fungsi rumus yang sama dengan `nilaiAkhirPerTp`; **jangan menulis rumus kedua** di `Leger.tsx`.
+2. **SAS hanya dipakai bila TP masuk cakupan SAS.** Cakupan SAS kosong → SAS tercatat tidak dipakai di rapor (dijaga `cek-rapor-sas.mjs`: «TP tanpa cakupan SAS hanya memakai SLM»). Jangan menambah fallback «cakupan kosong = semua TP» di rumus rapor tanpa keputusan eksplisit dan pembaruan uji; Leger tab SAS yang murni memang memakai semua TP saat cakupan kosong, itu perbedaan yang disengaja (rincian menandai «belum masuk cakupan SAS»).
+3. Nilai STS/SAS yang tidak berhingga (NaN dari dokumen rusak) dianggap kosong di `nilaiAkhirPerTp`/`rincianNilaiTp`.
+4. Tabel leger: kolom No (`w-12`, `pl-4`) dan Peringkat (`pr-4`) memberi jarak dari tepi kartu; kolom Nama sticky `left-12` harus sama dengan lebar kolom No.
+
+---
+
 ## §Nilai.Rumus.SlmSts75 — STS = penugasan SLM tambahan, bobot SLM 75 / SAS 25, SAS maks 40 (2026-12-04)
 
 1. **STS bukan komponen berbobot.** Dalam Kurikulum Merdeka tidak ada «sumatif tengah semester»; STS di aplikasi ini adalah SLM yang dilaksanakan serentak. **Jangan menambahkan `bobotSts`, jangan memberi STS bobot persen sendiri, dan jangan memakai STS sebagai pengganti SLM.** Menggantikan butir lama «STS bila lebih tinggi menggantikan SLM» (komentar `hitungNilaiAkhirTP` versi sebelumnya, `cek-rapor-sas.mjs`).
