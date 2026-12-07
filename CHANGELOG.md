@@ -1,104 +1,814 @@
-## 2026-12-07 — Kuesioner «Kegiatan Anak di Rumah» (Tahap A: sisi penilaian) untuk usulan 7KAIH (basis: package.json 0.1.0)
+# Changelog — LMS SDM 01 Kukusan
+
+## 2026-12-07 — Sinkron tugas ke Penilaian: peringatan bila jenis berubah dan pesan hasil pembersihan (basis: package.json 0.1.0)
+
+- **Peringatan di tab Nilai tugas:** bila jenis penilaian tugas kini berbeda dari jenis saat sinkron terakhir (mis. SLM → SAS), tampil catatan agar menekan «Sinkron ke Penilaian» lagi. Catatan hilang setelah sinkron (tugas dimuat ulang).
+- **Pesan hasil sinkron** kini menyebut jumlah TP yang dimasukkan ke materi STS/SAS di Penilaian dan jumlah nilai jenis lama yang dibersihkan, serta nilai SLM yang diubah manual dan tidak disentuh.
+- File LMS: `src/pages/TugasDetail.tsx`, `src/lib/sinkronNilaiTugas.ts` (tipe `dibersihkan`, `cakupan`), `src/types/tugas.ts` (`terakhirSinkronRingkas`), `CHANGELOG.md`, `ANTIREGRESI.md`.
+- Bagian utama perbaikan ada di functions repo SDM01Penilaian (lihat CHANGELOG SDM01Penilaian 2026-12-07b). Deploy functions DAHULU, baru hosting LMS.
+- Antiregresi: §Sinkron.UbahJenis.
+- **Pengujian:** `tsc -b` dan build lulus. Pesan sinkron versi kuis (`HasilKuisPanel`) belum menampilkan rincian baru.
+
+## 2026-12-06b — Export analisis TUGAS (PDF) per siswa dan per kelas, kop sama dengan analisis kuis (basis: package.json 0.1.0)
+
+- **Tombol baru di tab Nilai tugas → Daftar nilai:** «Cetak analisis kelas (PDF)» di bilah aksi atas dan tombol «PDF» di tiap baris siswa yang sudah punya nilai tersimpan. Cara kerja sama dengan analisis kuis: jendela cetak browser («Cetak / Simpan PDF», A4, nama berkas terisi otomatis), tanpa library PDF.
+- **Heading/kop sama dengan analisis kuis:** nama sekolah, judul asesmen formal (STS/SAS/SLM sama dengan kuis; latihan = «Asesmen Kinerja Latihan»), baris mapel · kelas · tahun pelajaran, kotak «Paraf Guru», identitas Nama/NIS, dan baris kartu ringkasan. Ditambah pita «TUGAS» berisi judul tugas.
+- **Isi lembar siswa (khusus asesmen kinerja):** kartu Nilai, Predikat (+ keterangan), Peringkat, Status ketuntasan (KKM bawaan 70), Percobaan; «Rincian per aspek penilaian» (skor terendah di atas, batang skor dengan penanda rata-rata kelas, bobot, predikat, selisih terhadap kelas, indikator aspek); «Capaian per tahap kegiatan»; «Capaian per tujuan pembelajaran» (dengan catatan jujur bahwa tugas menilai semua TP sekaligus); «Bukti pengumpulan» (terkirim/belum, wajib/opsional, tepat waktu/terlambat, diunggah guru); «Umpan balik guru» + «Yang perlu diperbaiki»; «Riwayat percobaan» bila tugas dikerjakan berulang. Bagian yang tidak punya data otomatis tidak dicetak.
+- **PDF kelas:** diawali lembar «Ringkasan kelas» (rata-rata, tertinggi, terendah, tuntas, sebaran predikat, rata-rata per aspek, daftar nilai, siswa yang perlu perhatian), lalu satu lembar per siswa yang sudah dinilai (urut nama). Siswa belum dinilai tidak dicetak (tercantum di ringkasan).
+- Memakai nilai yang SUDAH TERSIMPAN (bukan draf yang belum disimpan); nilai yang dipakai rapor (terbaik/terakhir) dan percobaan terakhir sama-sama dicantumkan bila berbeda.
+- File LMS: `src/lib/exportAnalisisTugas.ts` (baru, modul murni), `src/pages/TugasDetail.tsx`, `CHANGELOG.md`, `ANTIREGRESI.md`. Hanya deploy hosting LMS; tidak ada perubahan functions maupun rules.
+- Antiregresi: §Tugas.ExportAnalisis.
+- **Pengujian:** uji rumus/HTML/alur cetak dengan jendela palsu lulus; `tsc -b`, lint, dan build lulus; PDF contoh dirender dengan Chromium dan dicek visual (5 halaman: ringkasan + 3 siswa, satu siswa dua halaman). **Belum dicoba dengan data kelas nyata dan di perangkat guru.**
+
+## 2026-12-06 — Penilaian AI TUGAS konsisten: rubrik beku, skor dihitung server, cek ganda adaptif, hasil tersimpan, umpan balik terpisah (basis: package.json 0.1.0)
+
+- **Masalah:** «Nilai bukti dengan AI» / «Predikat AI» pada bukti yang sama bisa menghasilkan skor atau predikat berbeda. Penyebab sama dengan kuis sebelum v3: satu «undian» model per panggilan; daftar butir kelengkapan/persyaratan disusun ulang oleh model dari nol; model memilih level lalu angka di dalam rentang (satu level beda = ±6–10 nilai); model cadangan lama bisa menilai tanpa terlihat; tidak ada hasil tersimpan; umpan balik ditulis bersama skor.
+- **Rubrik beku per tugas:** instruksi, petunjuk bukti, dan indikator kategori dipecah menjadi butir pemeriksaan SEKALI (AI, text-only, disimpan). Server menambah butir «Bukti X ada dan menunjukkan yang diminta» (dari daftar bukti guru) dan satu butir «Isi bagian X benar dan cukup rinci» per kategori, sehingga pekerjaan yang hanya «ada» tidak otomatis mendapat nilai puncak.
+- **AI hanya menilai status butir** (terpenuhi / sebagian / tidak terlihat / tidak ada) + temuan konkret; tidak ada angka skor, level, atau predikat dari model.
+- **Skor dan predikat dihitung server** dari status butir (butir wajib 2×): cakupan → interpolasi linear di dalam rentang predikat guru (tanpa tebing antar-level; skala A–E bawaan: 0,9 → 90, 0,75 → 84, 0,5 → 75, 0,25 → 61). Pagar lama tetap: bukti wajib belum dikirim atau butir wajib belum terpenuhi → di bawah predikat tertinggi; setiap penurunan dicatat. Rincian cara hitung tampil di «Rincian penilaian» tiap kategori.
+- **Cek ganda adaptif:** 2 penilai AI paralel; penilai ke-3 hanya untuk butir yang hasilnya berbeda; status = median; butir yang tidak sepakat ditandai «perlu dicek». Memakai kotak «Cek ganda» yang SAMA dengan kuis (tersimpan di peramban, bawaan aktif); kotak kini juga muncul di samping pilihan kualitas pada tab Penilaian dan Pengumpulan.
+- **Hasil tersimpan per bukti:** foto/video + catatan + rubrik yang sama selalu mendapat hasil dan umpan balik yang sama; mengulang tidak memanggil AI (biaya Rp 0). «Nilai ulang» (dengan konfirmasi) menilai lagi dan mengganti hasil tersimpan. Mode skor dan mode predikat memakai pemeriksaan tersimpan yang sama. Bukti baru (mis. siswa memperbaiki) otomatis dinilai baru.
+- **Penilai tidak diganti diam-diam:** hanya model kelas atas yang menilai; bila model cadangan/campuran terpakai, dialog menampilkan peringatan.
+- **Penulis umpan balik terpisah:** alasan, pengamatan, kekuatan, poin perbaikan, dan komentar siswa ditulis dari hasil AKHIR (tidak bisa bertentangan dengan skor); bila penulis gagal dipakai versi sederhana dari status butir (skor tidak terpengaruh).
+- **UI:** kartu status penilaian (tersimpan/baru, jumlah penilai, model, peringatan, «Nilai ulang») di dialog usulan nilai dan di baris Predikat AI; tombol ↻ di baris pengumpulan kini «Muat ulang hasil» (hasil tersimpan), penilaian baru lewat «Nilai ulang».
+- File LMS: `src/lib/nilaiTugasAi.ts`, `src/components/StatusPenilaianTugasAi.tsx` (baru), `src/components/UsulanNilaiAiDialog.tsx`, `src/components/PilihKonsensusAi.tsx` (prop `untuk`), `src/components/PengumpulanPanel.tsx`, `src/pages/TugasDetail.tsx`.
+- File SDM01Penilaian: `functions/penilaianTugasKonsisten.js` (baru), `functions/nilaiTugasLmsAi.js` (lengkap; hanya ekspor pembantu + dua fungsi memuat mesin baru), `functions/uji/penilaianTugasKonsisten.uji.mjs` (baru). Koleksi cache `lms_nilai_ai_cache` dipakai bersama kuis (hanya diakses Cloud Function; `firestore.rules` TIDAK berubah karena default-deny).
+- Antiregresi: §Tugas.NilaiAi.v3 (butir 2, 4, 5 §Tugas.NilaiAi.v2 digantikan).
+- Deploy: **functions dulu** (`firebase deploy --only functions:nilaiTugasLmsAi,functions:predikatTugasLmsAi`), baru hosting LMS. Bila hosting naik lebih dulu, penilaian tetap jalan (field baru opsional) tetapi tanpa konsistensi sampai functions di-deploy.
+- **Pengujian:** uji murni baru (rumus skor monoton, cek ganda adaptif, cache, nilai ulang, bukti berbeda, predikat memakai cache yang sama, bukti belum dikirim, kegagalan penilai/penulis, model cadangan) dan keempat uji functions lama lulus; `tsc -b`, lint, dan build produksi lulus. **Belum diuji dengan Gemini sungguhan dan siswa nyata.** Setelah deploy: nilai satu siswa 3×; hasil ke-2 dan ke-3 harus identik dan tanpa biaya.
+- **Batas yang diketahui:** konsistensi dijamin untuk bukti yang SAMA persis; penilaian pertama tetap bergantung pada penilai AI (cek ganda menurunkan, bukan menghapus, ketidakpastian). Ambang cakupan→predikat (0,9/0,75/0,5/0,25) dan bobot wajib 2× adalah keputusan rancangan baru: bandingkan 3–5 siswa nyata dengan penilaian guru sebelum mode massal. Biaya per siswa belum diukur (penilai kini hanya menulis status, tetapi dipanggil 2×).
+
+## 2026-12-05d — Menu Pengaturan untuk akun pemilik AI: saklar tampilkan/sembunyikan semua fitur AI
+
+- **Tujuan:** menyembunyikan seluruh fitur bantuan AI dari tampilan (mis. saat sosialisasi LMS/Penilaian di depan guru lain), lalu menampilkannya lagi kapan saja. Hanya tampilan; tidak ada data yang diubah atau dihapus.
+- **Menu baru «Pengaturan»** (`/pengaturan`): hanya muncul dan hanya bisa dibuka oleh akun pemilik AI (UID + email `arif.azwar79@gmail.com`); akun lain tidak melihat menunya dan dialihkan ke Beranda bila membuka alamatnya. Isi saat ini: satu saklar «Tampilkan fitur bantuan AI» (bawaan: tampil).
+- **Cara kerja:** tiga gerbang dasar (`bolehAiTugas`, `bolehGenerateSoalAi`, `bolehAnalisisKuisAi`) kini juga memeriksa `aiTampil()`. `bolehGenerateMateriAi` dan `bolehGeneratePengumumanAi` mewarisi dari `bolehGenerateSoalAi`. Semua tombol dan panel AI mengikuti gerbang itu, jadi cukup satu saklar: generate soal/materi/pengumuman/gambar soal, isi tugas, kategori rubrik, penilaian bukti dan predikat AI, analisis kuis, bantu nilai AI isian/uraian (termasuk pilihan kualitas, cek ganda penilai, dan keterangan konsistensi), perbaiki dikte AI, «Rekam + AI» pada input suara (kembali ke dikte langsung), klasifikasi domain TKA. Saat disembunyikan, tampilan sama dengan akun guru lain, termasuk penentuan predikat otomatis dari nilai di halaman penilaian tugas.
+- **Teks petunjuk yang menyebut AI** (instruksi tugas, kategori rubrik, daftar nilai, batas video bukti, domain soal TKA) kini hanya muncul bila fitur AI tampil. Sebelumnya teks itu terlihat oleh semua guru. Blok «Saran AI» di panel input kuis offline diberi gerbang eksplisit.
+- **Penyimpanan:** per perangkat/peramban (localStorage), tanpa perubahan Firestore rules. Konsekuensinya, saklar perlu diatur di tiap perangkat yang dipakai untuk sosialisasi.
+- File LMS: `src/lib/pengaturanAi.ts` (baru), `src/pages/Pengaturan.tsx` (baru), `src/styles/pengaturan.css` (baru), `src/App.tsx`, `src/components/Layout.tsx`, `src/lib/penilaianTugas.ts`, `src/lib/generateSoalAi.ts`, `src/lib/analisisKuisAi.ts`, `src/pages/TugasDetail.tsx`, `src/components/BuktiTugasEditor.tsx`, `src/components/soal/TkaFieldEditor.tsx`, `src/components/OfflineKuisPanel.tsx`.
+- Antiregresi: §Pengaturan.SaklarAi.
+- Deploy: hanya hosting LMS. Rules dan functions tidak berubah; Cloud Function tetap menjadi penjaga sebenarnya akses AI.
+- **Batas yang diketahui:** menyembunyikan bukan mencabut akses; fungsi server tetap mengizinkan akun pemilik. Tab yang sudah terbuka baru mengikuti setelah dimuat ulang.
+
+## 2026-12-05c — Guru bisa menempel gambar (Ctrl+V) saat mengunggah foto tugas atas nama siswa
+
+- **Fitur:** di dialog «Unggah bukti untuk siswa» (tab Pengumpulan), gambar dari papan klip kini bisa **ditempel**: tangkapan layar, foto yang disalin dari WhatsApp Web/aplikasi lain, atau gambar yang disalin dari halaman web. Cara: tekan Ctrl+V (⌘V di Mac) saat dialog terbuka, atau klik tombol baru **«Tempel gambar»** (peramban dapat meminta izin akses papan klip).
+- **Tugas dengan bukti berlabel:** gambar masuk ke kartu bukti berjenis foto yang sedang aktif. Kartu pertama aktif secara bawaan; klik kartu lain untuk memindahkan tujuan (kartu aktif diberi bingkai bila ada lebih dari satu bukti foto). Pesan singkat menyebut kartu tujuan, mis. «Gambar ditempel ke «Halaman buku»». Kartu video tidak menerima tempelan.
+- **Tugas tanpa label:** gambar masuk ke daftar foto bebas.
+- **Batas sama dengan «Pilih foto…»:** maks. 5 foto per bukti berlabel dan 10 foto pada mode tanpa label; bila melebihi batas muncul pesan, foto yang sudah ada tidak hilang.
+- **Pratinjau kecil** kini tampil di samping nama setiap foto (hasil pilih berkas maupun tempelan) agar guru bisa memastikan foto benar sebelum diunggah. Tempelan diberi nama unik `tempelan-N.png`.
+- **Teks biasa tidak terganggu:** menempel teks di kolom catatan tetap normal; hanya papan klip yang berisi gambar (tanpa teks bila fokus di kolom isian) yang dicegat.
+- **Jalur data tidak berubah:** foto tempelan masuk ke daftar yang sama dengan hasil «Pilih foto…», lalu dikompres `siapkanFoto` dan dikirim `kirimPengumpulan` (olehGuru, slot, rules, penilaian, dan rekap tetap sama).
+- File LMS: `src/components/GuruUnggahKumpulDialog.tsx`.
+- Antiregresi: §Tugas.GuruTempelGambar.
+- Deploy: hanya hosting LMS. Rules dan functions tidak berubah.
+
+## 2026-12-05b — Cetak analisis kuis lebih hemat kertas dan kotak paraf tidak lagi kehilangan border atas
+
+- **Masalah:** satu siswa memakai 3 halaman A4 (halaman ke-3 hanya berisi tabel capaian TP). Kolom «Kunci / pedoman» di tabel isian/uraian sempit sehingga setiap butir sangat tinggi, kata «Uraian» terpecah menjadi «Uraia/n», dan judul «Rata-rata kelas» memakai 3 baris. Border atas kotak «Paraf Guru» terpotong saat dicetak.
+- **Perbaikan hemat kertas:** kolom Kunci / pedoman diperlebar (23% → 32%) dengan huruf 10pt; kolom Tipe, Skor, Status, dan Rata-rata disesuaikan; jawaban siswa 10,5pt; catatan 10pt; jarak antar baris dan antar bagian dirapatkan sedikit. Hasil uji dengan data kelas 5A (jawaban uraian terpanjang sekalipun): 3 halaman → 2 halaman per siswa, sekitar sepertiga kertas lebih hemat untuk satu kelas.
+- **Kotak paraf:** posisi diubah dari `top: -1mm` ke `top: 0` (bagian yang keluar dari area cetak dipotong Chrome sehingga border atas hilang). Kop diberi ruang di kiri-kanan agar teks mapel yang panjang turun ke baris berikutnya dan tidak menabrak kotak paraf.
+- **Judul bagian** («Isian dan uraian», «Capaian per tujuan pembelajaran», dsb.) tidak lagi tertinggal sendirian di dasar halaman.
+- File LMS: `src/lib/exportAnalisisKuis.ts` (hanya CSS cetak; data dan isi laporan tidak berubah).
+- Antiregresi: §Kuis.CetakHemat.
+- Deploy: hanya hosting LMS. Rules dan functions tidak berubah.
+
+## 2026-12-05 — Hemat biaya penilaian AI (cek ganda adaptif, ringkasan opsional) dan perbaikan «Rekam + AI»
+
+- **Cek ganda adaptif:** dua penilai AI memeriksa jawaban; penilai ke-3 dipanggil hanya untuk butir yang hasil keduanya berbeda. Biaya penilaian turun dari ± 3× menjadi ± 2,3× dengan hasil yang sama kuatnya. Hasil yang disepakati dua penilai langsung dikunci (tersimpan); hasil lemah (mis. hanya satu penilai berhasil) tidak dikunci dan ditandai.
+- **Ringkasan dan saran belajar menjadi opsional:** «Bantu nilai AI» kini hanya menghasilkan skor + umpan balik per butir. Tombol baru «Buat ringkasan & saran belajar» menulis ringkasan untuk siswa, catatan orang tua, dan saran belajar (biaya kecil karena skor sudah tersimpan). Ringkasan yang sudah pernah dibuat tampil otomatis tanpa biaya.
+- **Perbaikan «Rekam + AI» (regresi):** (1) default kembali ke dikte langsung; «Rekam + AI» dipilih guru lewat tautan di bawah kolom jawaban; (2) rekaman tidak lagi keliru ditolak sebagai «senyap» bila meter suara tidak bergerak (AudioContext suspended) — pemeriksaan senyap kini dari sinyal hasil dekode; (3) sebelum merekam, aplikasi memeriksa apakah fungsi transkripsi sudah tersedia dan bila belum otomatis memakai dikte langsung (tidak ada lagi rekaman yang gagal di akhir); (4) pesan galat memuat ukuran, format, dan durasi rekaman untuk diagnosis; rekaman yang gagal terkirim tetap tersimpan untuk «Kirim ulang rekaman».
+- **Merapikan dua sesi yang tumpang tindih:** penilaian AI konsisten v3 sempat dibuat dua kali (cache `lms_ai_cache`/`paksa` dan `lms_nilai_ai_cache`/`nilaiUlang`); yang berlaku adalah yang kedua. Uji `analisisKuisLmsAi.uji.mjs` yang gagal terhadap fungsi yang berlaku dikembalikan selaras. Lihat §Proses.PushBerdampingan.
+- File LMS: `src/components/DikteSuara.tsx`, `src/components/OfflineKuisPanel.tsx`, `src/components/HasilKuisPanel.tsx`, `src/components/StatusPenilaianAi.tsx`, `src/components/PilihKonsensusAi.tsx`, `src/lib/rekamDikte.ts`, `src/lib/transkripDikteAi.ts`, `src/lib/analisisKuisAi.ts`, `src/lib/kualitasAi.ts`.
+- File SDM01Penilaian: `functions/penilaianAiKonsisten.js`, `functions/analisisKuisLmsAi.js`, `functions/transkripDikteLmsAi.js` (ping ketersediaan), `functions/uji/penilaianAiKonsisten.uji.mjs`, `functions/uji/analisisKuisLmsAi.uji.mjs` (diselaraskan).
+- Antiregresi: §Kuis.AiNilai.v3 (butir 3, 4, 7, 11 diperbarui), §Offline.InputSuara.v2 (butir 10), §Proses.PushBerdampingan (baru).
+- Deploy: **functions dulu** (`firebase deploy --only functions:analisisKuisLmsAi,functions:transkripDikteLmsAi`), baru hosting LMS. Hosting lama + functions baru tetap berjalan; sebaliknya «Rekam + AI» otomatis jatuh ke dikte langsung bila fungsi belum tersedia.
+- **Pengujian:** `tsc -b`, lint, build produksi, dan uji murni lulus: 4 berkas uji fungsi (termasuk skenario penilai ke-3 hanya untuk butir yang berbeda, mutasi diperiksa), uji komponen dikte 16 skenario di jsdom dengan perekam tiruan, dan uji modul perekam dengan API peramban tiruan. **Belum diuji di peramban/perangkat sungguhan dan belum dengan Gemini sungguhan** (rekaman → WAV di Chrome/Android, transkripsi audio oleh Gemini, penilaian cek ganda).
+- **Batas yang diketahui:** penyebab pasti regresi «Rekam + AI» di perangkat Bapak belum dikonfirmasi (gejala belum diterima); perbaikan di atas menutup tiga kemungkinan terkuat dan menambah diagnosis pada pesan galat.
+
+## 2026-12-04d — Penilaian AI kuis offline KONSISTEN: nilai tidak lagi berubah-ubah (rubrik beku, skor dihitung server, cek ganda, hasil tersimpan)
+
+- **Masalah:** «Bantu nilai AI» pada jawaban yang sama bisa menghasilkan nilai berbeda (mis. 86 lalu 91), dan umpan balik bisa berubah-ubah. Penyebab: tiap panggilan adalah satu «undian» model; poin pedoman dipecah ulang oleh model setiap kali; skor dibatasi label jenis jawaban (satu label beda = selisih poin); model cadangan lama bisa menilai tanpa terlihat; tidak ada hasil yang disimpan.
+- **Rubrik beku:** pedoman uraian dipecah menjadi poin sekali saja (otomatis bila pedoman bernomor/berbaris, selain itu oleh AI lalu disimpan) dan dipakai terus. Isian = satu poin dari kunci.
+- **Skor dihitung server:** AI hanya menilai status tiap poin (ada/sebagian/tidak); skor = rata-rata status × poin soal, dibulatkan 0,5. Tidak ada angka skor dari model dan tidak ada batas dari label jenis. Rincian cara hitung tampil di tiap butir.
+- **Cek ganda (3×):** tiga penilai AI memeriksa paralel, status poin diambil yang disepakati (median). Butir yang penilainya tidak sepakat ditandai ⚠ «periksa sendiri». Dapat dimatikan lewat kotak «Cek ganda (3×)» (biaya ± 3× untuk butir baru).
+- **Hasil tersimpan:** jawaban yang sama selalu mendapat skor dan umpan balik yang sama, juga antar siswa; mengulang «Bantu nilai AI» memuat hasil tersimpan tanpa memanggil AI (biaya Rp 0). Tombol baru «Nilai ulang» (dengan konfirmasi) menilai ulang dan mengganti hasil tersimpan.
+- **Penilai tidak diganti diam-diam:** hanya model kelas atas yang boleh menilai; bila model cadangan terpakai atau penilai memakai model berbeda, layar menampilkan peringatan. Hasil dari kurang dari jumlah penilai yang diminta tidak disimpan.
+- **Umpan balik konsisten dengan skor:** ringkasan, kekuatan, dan saran belajar ditulis terpisah dari skor akhir sehingga tidak bisa bertentangan.
+- **UI:** kartu status penilaian (tersimpan/baru, jumlah penilai, model, peringatan) di Input offline dan Hasil kuis; «Analisis ulang» di Hasil kuis kini «Muat ulang hasil».
+- File LMS: `src/lib/analisisKuisAi.ts`, `src/lib/kualitasAi.ts`, `src/components/StatusPenilaianAi.tsx` (baru), `src/components/PilihKonsensusAi.tsx` (baru), `src/components/UmpanBalikAiSiswa.tsx`, `src/components/OfflineKuisPanel.tsx`, `src/components/HasilKuisPanel.tsx`.
+- File SDM01Penilaian: `functions/penilaianAiKonsisten.js` (baru), `functions/analisisKuisLmsAi.js` (lengkap; jalur siswa memakai modul baru, timeout 540 dtk), `functions/uji/penilaianAiKonsisten.uji.mjs` (baru). Collection baru `lms_nilai_ai_cache` (hanya diakses Cloud Function; `firestore.rules` TIDAK berubah karena sudah default-deny).
+- Antiregresi: §Kuis.AiNilai.v3 (butir 4, 5, 7 §Kuis.AiNilai.v2 digantikan).
+- Deploy: **functions dulu** (`firebase deploy --only functions:analisisKuisLmsAi`), baru hosting LMS. Bila hosting naik lebih dulu, penilaian tetap jalan (field baru opsional) tetapi tanpa konsistensi sampai functions di-deploy.
+- **Pengujian:** `tsc -b`, lint, build produksi, dan uji murni lulus (hasil identik saat diulang dan antar siswa, rubrik beku, median 3 penilai, penilai gagal sebagian/seluruhnya, versi cache, nilai ulang, ringkasan cadangan). **Belum diuji dengan Gemini sungguhan.** Setelah deploy: nilai satu siswa tiga kali; hasil ke-2 dan ke-3 harus identik dengan yang pertama.
+- **Batas yang diketahui:** konsistensi dijamin untuk jawaban yang sama persis; dua jawaban berbeda redaksi tetap dinilai terpisah. Penilaian pertama masih bergantung pada AI, sehingga cek ganda dan tanda ⚠ mengurangi tetapi tidak menghapus ketidakpastian; guru tetap memeriksa butir bertanda ⚠ sebelum «Terapkan skor AI».
+
+## 2026-12-04c — Dikte jawaban offline: rekam utuh + transkripsi AI, dan dikte langsung tanpa kata hilang/lag
+
+- **Masalah:** dikte mikrofon di Input offline lag, banyak kata hilang dan salah. Penyebab di kode: restart sesi 350 ms (kata di celah hilang), interim yang belum final dibuang saat sesi berakhir, berhenti manual memakai `stop()` lalu `abort()` (kata terakhir hilang), dan cuplikan interim disimpan di panel besar sehingga seluruh daftar soal dirender ulang setiap kata.
+- **Mode baru «Rekam + AI» (akun AI):** tombol mikrofon merekam jawaban sekali jalan (timer + indikator level, maks. 90 dtk), lalu rekaman diubah ke WAV 16 kHz mono dan dikirim ke fungsi baru `transkripDikteLmsAi` (Gemini). Teks soal dan mapel dikirim hanya untuk ejaan istilah; kunci jawaban tidak dikirim. Transkripsi setia (tidak mengoreksi isi), bagian tak jelas ditandai `[tidak jelas]` dan UI memberi peringatan. Rekaman senyap/terlalu pendek tidak dikirim. Bila gagal, rekaman tetap tersimpan: «Kirim ulang rekaman» / «Buang rekaman».
+- **Dikte langsung (semua akun) diperbaiki:** berhenti manual tidak lagi memakai `abort()`; interim terakhir dikomit saat sesi berakhir; restart ±80 ms; `continuous=true` di desktop (HP tetap `false`); state interim dipindah ke komponen `DikteSuara` sehingga panel tidak dirender ulang per kata.
+- **Aman dari hasil nyasar:** ganti siswa/kosongkan form membatalkan dikte, membuang rekaman yang menunggu kirim ulang, dan mengabaikan hasil async yang terlambat.
+- **UI:** akun AI dapat berganti «rekam + AI» ↔ «dikte langsung» (pilihan diingat di peramban). Akun lain tetap dikte langsung.
+- File LMS: `src/components/DikteSuara.tsx` (baru), `src/components/OfflineKuisPanel.tsx`, `src/lib/dikteSuara.ts` (baru), `src/lib/rekamDikte.ts` (baru), `src/lib/transkripDikteAi.ts` (baru).
+- File SDM01Penilaian: `functions/transkripDikteLmsAi.js` (baru), `functions/index.js` (hanya menambah satu `export`; file LENGKAP), `functions/uji/transkripDikteLmsAi.uji.mjs` (baru).
+- Antiregresi: §Offline.InputSuara.v2 (butir 2/4/6 §Offline.InputSuara dan butir 5 §Offline.DikteAi diberi catatan pembaruan).
+- Deploy: **functions dulu** (`firebase deploy --only functions:transkripDikteLmsAi` di SDM01Penilaian), baru hosting LMS. Rules dan `firebase.json` tidak berubah. Bila hosting naik lebih dulu, mode «Rekam + AI» gagal dengan pesan «fungsi belum di-deploy»; dikte langsung tetap jalan.
+- **Pengujian:** `tsc -b`, lint, dan build produksi lulus; uji murni fungsi (`transkripDikteLmsAi.uji.mjs`), uji mesin dikte dengan SpeechRecognition tiruan, dan uji encoder WAV lulus. **Belum diuji** di Chrome Android/desktop nyata, konversi WAV di peramban, maupun akurasi Gemini pada suara kelas.
+- **Batas yang diketahui:** teks mode AI muncul setelah rekaman selesai (±1–3 dtk), bukan sambil berbicara; butuh internet; Web Speech tetap bergantung layanan dikte peramban.
+
+## 2026-12-04b — Guru kelas yang juga guru bidang studi kini melihat SEMUA mapel kelasnya
+
+- **Masalah:** guru kelas (wali) yang juga mengampu mapel bidang studi di kelasnya sendiri hanya melihat mapel bidang studinya di Ruang Kelas. Mapel tugas utamanya sebagai guru kelas tidak muncul.
+- **Penyebab:** perluasan «wali kelas → semua mapel» hanya dijalankan untuk kelas wali yang belum punya satu pun penugasan mapel. Begitu ada satu mapel bidang studi di kelas wali, perluasan untuk kelas itu mati. Rules Firestore sudah benar (wali boleh semua mapel lewat `waliKelas`), jadi tidak ada perubahan rules.
+- **Perbaikan:** setiap kelas yang diwalikan selalu diperluas dengan semua mapel master, apa pun isi penugasannya (`kelasWali` + `perluasDenganMapelMaster`). Gerbang lama «kelas wali tanpa mapel» (`kelasWaliTanpaMapel`) dihapus. Nama mapel dibandingkan tanpa membedakan huruf besar/kecil agar kartu tidak ganda. Guru bidang studi murni tidak berubah.
+- **Satu sumber untuk empat halaman:** fungsi baru `muatRuangGuru` (`src/lib/ruangGuru.ts`) dipakai Beranda, Ruang Kelas, Rekap Nilai, dan Rekap Kuis, sehingga daftar kelas×mapel guru selalu sama.
+- **Rekap Kuis ikut diperbaiki:** sebelumnya pilihan kelas/mapel hanya dari `penugasanKelasMapel`, sehingga wali tanpa penugasan tidak punya pilihan sama sekali. Sekarang memakai sumber yang sama dengan Ruang Kelas dan Rekap Nilai.
+- **Catatan wali di Ruang Kelas:** kini tampil untuk semua wali (dulu hanya wali tanpa penugasan); teks bila daftar mapel di Penilaian kosong diperjelas.
+- File LMS: `src/lib/kelasLms.ts`, `src/lib/ruangGuru.ts` (baru), `src/pages/Beranda.tsx`, `src/pages/KelasList.tsx`, `src/pages/RekapNilai.tsx`, `src/pages/RekapKuis.tsx`.
+- Antiregresi: §Ruang.WaliSemuaMapel.
+- Deploy: hanya hosting LMS. Rules dan functions tidak berubah.
+- **Batas yang diketahui:** daftar tugas di menu Tugas tetap memuat tugas dari penugasan guru dan tugas buatannya sendiri (tidak diubah); menyalin konten antar kelas tetap hanya untuk mapel yang diampu lewat penugasan (disengaja, §Bank.SalinKelas).
+
+## 2026-12-04 — Biaya AI turun: tingkat mutu Hemat/Seimbang/Akurat + taksiran biaya per analisis
+
+- **Masalah:** analisis AI memakai Gemini 4 Argon dengan penalaran tinggi untuk semua kebutuhan; satu siswa kuis offline (isian/uraian saja) hampir Rp1.000, dan analisis foto/video lebih mahal.
+- **Tingkat mutu (dipilih guru, disimpan di peramban, default server «Seimbang»):** **Hemat** = Gemini 3.8 Flash, penalaran rendah, keluaran maks. 12K token; **Seimbang** = Flash, penalaran sedang, maks. 16K; **Akurat** = Argon, penalaran tinggi (perilaku sebelumnya). Tarif Flash ≈ 1/5 Argon per token, sehingga biaya turun ± 5× bahkan sebelum penalaran dikurangi. Klien lama tanpa pilihan otomatis memakai «Seimbang».
+- **Taksiran biaya:** server menghitung biaya tiap analisis dari token masukan/keluaran/berpikir dan mengirimnya (`biaya.rp`, `biaya.usd`); tampil di dialog usulan nilai tugas («biaya ≈ Rp …») dan panel Saran AI/Analisis AI siswa. Tarif dan kurs ada di konstanta `tarifModel` / `KURS_RP_PER_USD` (taksiran, bukan tagihan).
+- **Berlaku untuk:** Nilai bukti dengan AI (tugas), Predikat AI, dan Bantu nilai AI isian/uraian (kuis offline & hasil kuis). Pemilih «Mutu AI» ada di samping tombol pemicu masing-masing.
+- File LMS: `src/lib/kualitasAi.ts` (baru), `src/components/PilihKualitasAi.tsx` (baru), `src/lib/nilaiTugasAi.ts`, `src/lib/analisisKuisAi.ts`, `src/components/UsulanNilaiAiDialog.tsx`, `src/components/OfflineKuisPanel.tsx`, `src/components/HasilKuisPanel.tsx`, `src/components/PengumpulanPanel.tsx`, `src/pages/TugasDetail.tsx`.
+- File SDM01Penilaian: `functions/nilaiTugasLmsAi.js`, `functions/analisisKuisLmsAi.js`, `functions/uji/nilaiTugasLmsAi.uji.mjs`.
+- Antiregresi: §AI.Biaya.
+- Deploy: functions dulu (`firebase deploy --only functions:nilaiTugasLmsAi,functions:predikatTugasLmsAi,functions:analisisKuisLmsAi`), baru hosting LMS. Rules tidak berubah.
+- **Tidak dilakukan:** tingkat gratis Gemini (data dipakai Google untuk meningkatkan produk — tidak layak untuk data siswa), Flex/Batch (belum dipakai; Flex hanya terdokumentasi di Interactions API dan tertunda 1–15 menit).
+
+## 2026-12-03d — Bantu nilai AI isian/uraian (kuis offline & hasil kuis): kritis + umpan balik spesifik
+
+- **Masalah:** penilaian isian/uraian memakai model dengan penalaran minimal, tanpa pemeriksaan pedoman, skor saat ini ikut dikirim ke model (penjangkaran), dan umpan balik berupa 1–2 kalimat umum («bagus», «tingkatkan lagi»).
+- **Alur baru (`analisisKuisLmsAi`, mode siswa):** jawaban kosong dan isian yang persis sama dengan kunci dinilai server tanpa AI; sisanya diperiksa AI per **poin pedoman** (ada / sebagian / tidak + kutipan jawaban siswa) dengan model terkuat dan penalaran tinggi (`MODEL_NILAI_TUGAS`), baru memberi skor.
+- **Kalibrasi server (hanya menurunkan):** skor ≤ poinMaks × (poin pedoman terpenuhi), dibulatkan ke atas 0,5; «tidak relevan» → 0; «salah konsep» → maks. setengah poin; jenis selain «benar» tidak boleh skor penuh. Skor semula AI (`skorAi`) dan alasan (`penyesuaian`) ditampilkan ke guru. Butir yang dilewatkan model → 0 + «tinjau manual».
+- **Umpan balik siswa:** per butir = yang sudah benar + yang kurang + petunjuk; ringkasan 3–4 kalimat yang menyebut soal/topik; daftar «Sudah dikuasai» dan «Perlu diulang» (dengan cara belajar konkret); catatan orang tua + satu kegiatan di rumah; saran belajar berupa langkah konkret. Kalimat generik dibuang/diganti server (`adalahGenerik`).
+- **UI:** panel Input offline (kotak «Saran AI») dan panel Hasil kuis menampilkan poin pedoman yang diperiksa, catatan «Skor diturunkan sistem», salah paham siswa, «Sudah dikuasai» dan «Perlu diulang» (komponen baru `UmpanBalikAiSiswa`). Laporan siswa (.doc) memuat bagian baru; judul «Ringkasan untuk guru» menjadi «Umpan balik untuk siswa» (isinya memang ditujukan ke siswa).
+- **Waktu:** fungsi 120 → 300 dtk; callable siswa menunggu 295 dtk. Mode analisis kelas (`kuis`) tidak berubah.
+- File LMS: `src/lib/analisisKuisAi.ts`, `src/components/UmpanBalikAiSiswa.tsx` (baru), `src/components/OfflineKuisPanel.tsx`, `src/components/HasilKuisPanel.tsx`.
+- File SDM01Penilaian: `functions/analisisKuisLmsAi.js`, `functions/nilaiTugasLmsAi.js` (hanya menambah `export` pada `panggilGeminiMultimodal`), `functions/uji/analisisKuisLmsAi.uji.mjs` (baru).
+- Antiregresi: §Kuis.AiNilai.v2.
+- Deploy: functions dulu (`firebase deploy --only functions:analisisKuisLmsAi,functions:nilaiTugasLmsAi`), baru hosting LMS. Rules tidak berubah.
+- **Batas yang diketahui:** umpan balik belum disimpan ke `lms_jawaban` (hanya tampil di panel dan laporan; kuis offline memang tidak tampil di portal siswa); jawaban offline masih diketik/didikte guru (belum membaca foto lembar jawaban); akses AI tetap hanya akun yang diizinkan.
+
+## 2026-12-03c — Foto bukti pengumpulan lebih tajam (terbaca guru dan AI)
+
+- **Masalah:** foto pekerjaan siswa diperkecil ke 1024 px dan ≤ 240.000 karakter, sehingga tulisan tangan/detail kecil sulit dibaca guru dan AI (AI akhirnya menandai «tidak terlihat jelas» atau menebak).
+- **Perubahan:** foto BUKTI pengumpulan memakai profil baru: sisi terpanjang ≤ **1600 px**, target ≤ 400.000 karakter, batas keras **450.000** karakter (rules `lms_pengumpulan_foto`, create dan update). Foto lama (≤ 300.000) tetap sah dan tetap tampil. Gambar soal (`lms_gambar`) TIDAK berubah (1024 px / 300.000).
+- **Function:** batas foto yang dianalisis AI naik 400.000 → 500.000 karakter agar foto baru ikut dinilai (bukan dilewati «foto terlalu besar»).
+- **Klien:** `kompresGambar(file, opsi)` menerima profil; `siapkanFoto` (siswa dan guru unggah-kumpul) memakai `PROFIL_FOTO_BUKTI`; validator `dataUrlGambarAman` dan draf pengumpulan memakai `BATAS_KARAKTER_FOTO_BUKTI`.
+- File LMS: `src/lib/gambar.ts`, `src/lib/pengumpulan.ts`, `src/lib/drafPengumpulan.ts`.
+- File SDM01Penilaian: `firestore.rules` (LENGKAP; hanya 2 batas ukuran + 1 komentar yang berubah), `functions/nilaiTugasLmsAi.js`, `functions/uji/nilaiTugasLmsAi.uji.mjs`.
+- Antiregresi: §Tugas.Foto.ResolusiBukti.
+- Deploy: **rules dan functions DULU** (`firebase deploy --only firestore:rules,functions:nilaiTugasLmsAi,functions:predikatTugasLmsAi` di SDM01Penilaian), baru hosting LMS. Bila hosting lebih dulu, foto 300.000–450.000 karakter ditolak rules.
+- **Dampak:** foto baru ±1,5× lebih besar → unggah sedikit lebih lama di jaringan lemah dan halaman guru memuat data foto lebih banyak. Ukuran maksimal tetap jauh di bawah batas dokumen Firestore (1 MiB).
+
+## 2026-12-03b — Penilaian AI: video panjang/besar (Files API) + poin perbaikan Predikat AI masuk draf
+
+- **Video lebih panjang bisa dinilai AI:** video > 9 MB tidak lagi dilewati. Function mengunggahnya ke Files API Gemini (resumable), menunggu status ACTIVE, menganalisis lewat `fileData`, lalu **menghapus berkas** dari Gemini segera setelah selesai (apa pun hasilnya; cadangan: kedaluwarsa otomatis 48 jam). Batas per video 100 MB (sama dengan storage.rules), total 200 MB, **total durasi 40 menit** per analisis; video kecil tetap inline seperti sebelumnya.
+- **Biaya terkendali:** bila total durasi video > 3 menit, resolusi media diturunkan ke MEDIUM (foto tetap terbaca, token video jauh lebih sedikit); ≤ 3 menit tetap HIGH. Anggaran waktu bersama antara unggah dan panggilan model (total 480 dtk).
+- **Prompt video:** AI wajib menonton SELURUH durasi, mendengarkan suara, dan menyebut menit:detik pada temuan penting.
+- **Klien:** `BATAS_AI_VIDEO` 10 → 60 MB (± 14 menit pada 450 kbps, hingga ± 30 menit pada bitrate minimum); `UKURAN_LANGSUNG` dipisah dari `BATAS_AI_VIDEO` dan menjadi 30 MB (video ≤ 30 MB diunggah tanpa konversi); penolakan dini bila perkiraan hasil konversi > batas AI (bukan menunggu konversi selesai). Teks petunjuk di halaman siswa disesuaikan.
+- **Predikat AI:** poin perbaikan hasil AI kini ikut masuk **draf** nilai saat «Terapkan ke nilai» maupun mode massal (hanya mengisi kotak poin yang masih kosong; suntingan guru tidak ditimpa). Baris Predikat AI menampilkan catatan «Predikat diturunkan sistem» serta daftar kelengkapan dan poin perbaikan.
+- File LMS: `src/lib/videoTugas.ts`, `src/pages/siswa/VideoBukti.tsx`, `src/pages/TugasDetail.tsx`, `src/components/PengumpulanPanel.tsx`.
+- File SDM01Penilaian: `functions/nilaiTugasLmsAi.js`, `functions/uji/nilaiTugasLmsAi.uji.mjs`.
+- Antiregresi: §Tugas.Video.AiUkuran.v2.
+- Deploy: functions dulu, baru hosting LMS (urutan sama dengan entri 2026-12-03). Rules tidak berubah.
+- **Batas yang diketahui:** konversi video di HP berjalan real-time sepanjang durasi (video 10 menit ≈ 10 menit menunggu di HP siswa); video di atas 30 MB dikonversi dulu. Analisis video panjang lebih lama dan lebih mahal; foto pengumpulan tetap terkompres ≤ 300.000 karakter.
+
+## 2026-12-03 — Penilaian tugas AI v2: kritis, terkalibrasi, umpan balik spesifik
+
+- **Masalah:** AI cenderung memberi nilai bagus selama «semua syarat ada», tanpa memeriksa kelengkapan dan mutu isi foto/video; umpan balik berupa pujian generik. Penyebab: penalaran model dimatikan (`thinkingLevel: low`), skor ditulis sebelum alasan, tidak ada pemeriksaan butir, tidak ada kalibrasi, umpan balik dibatasi 2–3 kalimat tanpa syarat spesifik, foto diproses pada resolusi bawaan.
+- **Model & token:** fungsi penilaian tugas memakai daftar sendiri `MODEL_NILAI_TUGAS` = `gemini-4-argon` → `gemini-3.8-flash` → `gemini-3.7-flash` → cadangan lama (`MODEL_GEMINI` tidak diubah). Penalaran `high`, `mediaResolution: HIGH` (tulisan kecil pada foto dibaca, bukan ditebak), batas keluaran 32K token (token berpikir ikut terhitung). Model yang belum tersedia bagi kunci API (404/400) dilewati otomatis. Batas waktu fungsi 300 → 540 dtk (klien 295 → 535 dtk) dengan anggaran per permintaan agar cadangan model tetap sempat dipakai.
+- **Cara AI menilai (skor per kategori):** wajib menulis berurutan **temuan tiap bukti** (hitung jumlah, isi, kualitas, kesesuaian) → **kelengkapan** butir demi butir dari instruksi/petunjuk bukti (terpenuhi / sebagian / tidak terlihat / tidak ada) → per kategori: pengamatan, butir persyaratan, kekurangan, **level** → baru **skor** dalam rentang level. Prompt melarang skor puncak otomatis dan menuntut kekurangan spesifik.
+- **Kalibrasi server (deterministik, hanya menurunkan):** skor tidak boleh di atas rentang level pilihan AI sendiri; batas atas `100 − 50 × (1 − cakupan butir)`; bukti wajib yang belum dikirim menurunkan batas atas; butir/bukti wajib yang belum terpenuhi penuh → tidak boleh predikat tertinggi. Skor semula (`skorAi`) dan alasan (`penyesuaian`) dikirim ke guru. Butir wajib «tidak terlihat jelas» menandai kategori «perlu diperiksa».
+- **Predikat AI (tab Pengumpulan):** prompt, model, dan penalaran sama; predikat dikalibrasi oleh cakupan butir dan aturan «butir wajib kurang ≠ predikat tertinggi» (`predikatAi` + `penyesuaian` bila diturunkan). Mengembalikan kelengkapan, kekuatan, dan poin perbaikan.
+- **Umpan balik siswa:** pujian harus merujuk detail nyata pada bukti; saran = bagian yang kurang + langkah + contoh, bahasa anak SD. Kalimat generik dibuang server (`adalahGenerik`); butir wajib yang kurang dan bukti wajib yang belum dikirim otomatis menjadi poin «Lengkapi bagian …»; komentar generik diganti dari kekuatan + saran pertama.
+- **UI (dialog Usulan nilai AI):** menampilkan temuan per bukti, daftar kelengkapan dengan status, rincian per kategori (yang terlihat, butir persyaratan, kekurangan, level), catatan «Skor diturunkan sistem (AI semula X, kini Y)», dan «Hal yang sudah baik».
+- **Pemantauan biaya:** log fungsi memuat token masukan/keluaran/berpikir per analisis.
+- **Tidak berubah:** AI hanya mengusulkan (tidak menulis Firestore), otorisasi dua lapis, anti prompt-injection, batas media, alur kelompok, rules (`firestore.rules`/`storage.rules` tidak diubah).
+- **Batas yang diketahui:** foto pengumpulan tetap terkompres ≤ 300.000 karakter; hanya foto + video (dokumen/PDF belum bisa dianalisis); poin perbaikan mode Predikat belum otomatis masuk ke draf.
+- File LMS: `src/lib/nilaiTugasAi.ts`, `src/components/UsulanNilaiAiDialog.tsx`.
+- File SDM01Penilaian: `functions/nilaiTugasLmsAi.js`, `functions/uji/nilaiTugasLmsAi.uji.mjs`.
+- Antiregresi: §Tugas.NilaiAi.v2.
+- Deploy: **functions dulu** (`firebase deploy --only functions:nilaiTugasLmsAi,functions:predikatTugasLmsAi` di SDM01Penilaian), lalu hosting LMS (`npm run deploy`). Rules tidak berubah. Pastikan kunci Gemini berstatus berbayar (model Argon tidak tersedia di tier gratis); tanpa akses Argon, penilaian otomatis memakai model cadangan.
+
+## 2026-12-02d — Guru unggah kumpul: per bukti berlabel + video
+
+- **Masalah:** dialog «Unggah untuk siswa» hanya satu antrean foto, tidak mengarah ke bukti berlabel; video belum didukung.
+- **Perbaikan:** satu kartu per bukti (`buktiList`) dengan jenis Foto/Video, label, wajib, petunjuk; foto multi per bukti; video lewat `periksaVideo`/`kompresVideo` → `videoBaru`. Mode tanpa label tetap foto bebas. Dokumen/PDF: petunjuk scan/foto halaman ke slot foto (model pengumpulan hanya foto+video).
+- File: `src/components/GuruUnggahKumpulDialog.tsx`.
+- Antiregresi: §Tugas.GuruUnggahKumpul (butir per-bukti).
+- Deploy: hosting LMS saja (`npm run deploy`). Rules tidak berubah.
+
+## 2026-12-02c — Fix tombol Impor tugas nonaktif di dashboard
+
+- **Masalah:** tombol «Impor tugas» abu-abu (`disabled`) bila `daftarRuangKelas(profil)` kosong, padahal guru/admin masih bisa membuat tugas baru lewat cakupan penugasan/wali/master mapel.
+- **Perbaikan:** opsi kelas×mapel impor memakai `cakupanTugas` + `getDaftarMapel` (sama dengan form Tugas baru). Tombol header tidak lagi di-`disabled` hanya karena daftar ruang kosong.
+- File: `src/pages/TugasDashboard.tsx`.
+- Deploy: hosting LMS saja (`npm run deploy`).
+
+## 2026-12-02b — Guru unggah bukti pengumpulan atas nama siswa
+
+- **Tujuan:** siswa yang tidak punya gadget / terkendala perangkat tetap bisa dinilai lewat unggahan guru.
+- **UI:** tab Pengumpulan → tombol «Unggah untuk siswa» → dialog pilih siswa (roster kelas tugas), pilih foto, catatan opsional. Badge «Diunggah guru» di baris pengumpulan.
+- **Data:** meta `lms_pengumpulan` mendapat `diunggahOlehGuru`, `diunggahOlehUid`, `diunggahOlehNama`. Foto tetap di `lms_pengumpulan_foto` (data URL); video Storage diizinkan guru.
+- **Rules:** guru/admin dengan `lmsTulisMapelKelas` boleh create/update meta + foto atas nama siswa (tanpa syarat `aktif`/tenggat); tetap terkunci jika sudah dinilai (`lmsSudahDinilai`). Storage: guru boleh tulis path video pengumpulan.
+- **Tidak berubah:** alur siswa mengumpulkan sendiri, reset, nilai, AI predikat, kelompok (disarankan unggah sebagai ketua).
+- File LMS: `src/lib/pengumpulan.ts`, `src/components/GuruUnggahKumpulDialog.tsx` (baru), `src/components/PengumpulanPanel.tsx`, `src/styles/tugas.css`, `firestore.rules`, `storage.rules`.
+- Antiregresi: §Tugas.GuruUnggahKumpul.
+- Deploy: **rules dulu** (`npm run deploy:rules` di SDM01Penilaian — salin `firestore.rules` + `storage.rules` utuh), lalu hosting LMS (`npm run deploy`).
+
+## 2026-12-02 — Export / import template tugas (JSON)
+
+- **Tujuan:** guru dapat menyimpan penugasan lengkap (instruksi, bukti berlabel, rubrik/kategori, rentang predikat, pengaturan kesempatan/kelompok) sebagai file JSON, lalu mengimpornya ke kelas×mapel lain sebagai tugas **draf** baru.
+- **Ekspor:** tombol «Ekspor tugas (JSON)» di tab Pengaturan detail tugas (tugas yang sudah ada). File memuat metadata sumber + payload tanpa data siswa/pengumpulan/nilai.
+- **Template kosong:** tombol «Unduh template» di dashboard Tugas — contoh kaya (bukti, kategori, rentang predikat default KKM 70) + field `_panduan`.
+- **Impor:** tombol «Impor tugas» di dashboard → pilih kelas×mapel tujuan dari penugasan guru → pilih file JSON → `buatTugas` dengan `statusTugas: draf`. ID bukti & kategori digenerate ulang; mapping bukti↔kategori lewat **nama** kategori. TP dicoba dicocokkan ke master mapel target (nomor/nama).
+- **Lampiran:** hanya metadata yang ikut ekspor; berkas Storage **tidak** disalin — peringatan di UI agar guru unggah ulang di tab Isi tugas.
+- **Yang tidak berubah:** berbagi kelas paralel, status tiga tingkat, rules, pengumpulan, nilai, sinkron Penilaian.
+- File baru: `src/lib/exportImportTugas.ts`.
+- File diubah: `src/pages/TugasDetail.tsx`, `src/pages/TugasDashboard.tsx`, `src/styles/tugas.css`.
+- Antiregresi: §Tugas.ExportImport.
+- Deploy: hosting LMS saja (`npm run deploy`).
+
+## 2026-11-30n — Kuis mapel mengikuti mekanisme TKA: pembuatan soal (bacaan, rumus, AI) + pengerjaan siswa
+
+- **Tujuan:** kuis mata pelajaran memakai mekanisme yang sama dengan TKA pada pembuatan soal dan tampilan siswa. Pipeline bank soal → kuis tidak diubah; hanya cabang `adalahMapelTka` yang dibuka untuk mapel biasa.
+- **Pembuatan soal (semua mapel):**
+  - **Bahan bacaan & format lanjutan:** panel lipat di editor soal (kotak bacaan HTML + tabel, pratinjau, tombol rumus, label kolom B/S). Terbuka otomatis bila soal sudah berisi. Materi tetap dan domain penilaian tetap khusus TKA (mapel biasa tetap memakai TP).
+  - **Rumus `$…$` (KaTeX):** aktif bawaan untuk soal baru di mapel **Matematika** (dan semua TKA seperti sebelumnya); mapel lain lewat centang di editor. **Impor** dan **AI** kini menyalakan `rumus` otomatis bila teks memuat pola rumus, atau bila file berisi `rumus: true` — berlaku untuk semua format (sebelumnya hanya ekspor tka2026, sehingga JSON TKA berformat LMS menampilkan `$…$` mentah).
+  - **AI penulis soal (akun admin):** narasi/bacaan panjang masuk kotak bacaan, `teks` hanya pertanyaan singkat — untuk mapel biasa pada level stimulus **sedang/kaya** (level «ringan» tetap di teks soal). Prompt server memakai `stimulus` untuk semua mapel dan meminta notasi LaTeX di mapel Matematika.
+  - Template impor JSON mapel memuat contoh `stimulus` dan catatan rumus.
+- **Pengerjaan siswa (`/siswa/kuis`) disamakan dengan TKA:**
+  - **Layout:** dua kolom (bacaan/gambar di kiri, soal di kanan) bila soal punya bacaan atau gambar.
+  - **Alat bantu:** ragu-ragu, status «sebagian» (B/S dan menjodohkan), zoom huruf A−/A+, bar progres, navigasi panah keyboard.
+  - **Mengirim:** dialog **Tinjau & Kirim** (ringkasan terjawab/sebagian/kosong/ragu, ketuk nomor untuk kembali); penilaian SLM/STS/SAS diberi catatan tidak bisa diulang.
+  - **Timer:** berbasis tenggat (mulai + durasi); **tetap berjalan** saat siswa keluar; kirim otomatis sekali saat habis. Draf lama (hanya `sisaDetik`) dimigrasi tanpa kehilangan sisa waktu. Draf kedaluwarsa tanpa jawaban tidak dikirim (tidak membuat percobaan kosong bernilai 0).
+- **Tidak berubah:** jadwal/token tidak ditegakkan di kuis mapel (hanya TKA); batas percobaan; halaman TKA; skor di server.
+- File LMS: `src/components/soal/TkaFieldEditor.tsx`, `src/components/soal/AiSoalPanel.tsx`, `src/lib/importSoal.ts`, `src/lib/matematika.ts`, `src/lib/tkaAkses.ts`, `src/lib/soal.ts`, `src/pages/SoalEditor.tsx`, `src/pages/siswa/SiswaKuis.tsx`.
+- File SDM01Penilaian: `functions/generateSoalLmsAi.js`.
+- Antiregresi: §Soal.MapelSeperti TKA, §Siswa.KuisMapelSeperti TKA.
+- Deploy: **functions:generateSoalLmsAi** dulu (`firebase deploy --only functions:generateSoalLmsAi` di SDM01Penilaian), lalu hosting LMS (`npm run deploy`). Tanpa deploy function, AI mapel tetap berjalan tetapi bacaan belum dipisah ke kotak bacaan.
+
+## 2026-11-30m — Pilihan jawaban: HTML RTL Arab + auto-dir
+
+- **Masalah:** menempel HTML seperti `<span dir="rtl" lang="ar">مُدَرِّسٌ</span>` di pilihan jawaban (input teks biasa) tampil sebagai markup mentah di pratinjau/siswa; DOMPurify `bersihHtml` sebelumnya menolak `span` dan atribut `dir`/`lang`.
+- **Perbaikan:**
+  - `bersihHtml` mengizinkan tag `span` + atribut aman `dir` dan `lang` (selaras materi).
+  - `SoalTampil.TeksPolos`: bila teks opsi/pernyataan/pasangan berisi tag HTML → sanitasi + render; bila teks polos berisi skrip Arab → otomatis `dir="rtl"` + `lang="ar"`.
+  - Cetak kuis (`exportKuisCetak`): opsi memakai `teksPolos` agar markup tidak ikut ke lembar cetak (huruf Arab tetap ada).
+- File: `src/lib/html.ts`, `src/components/soal/SoalTampil.tsx`, `src/lib/exportKuisCetak.ts`.
+- Antiregresi: §Kuis.OpsiHtmlRtl.
+- Deploy: hosting LMS saja (`npm run deploy`).
+
+## 2026-11-30l — Analisis siswa/kelas: output PDF + tata letak mengikuti template
+
+- **Masalah:** ekspor analisis berbentuk Word (.doc via HTML) sulit dijaga stabil (lebar kolom, pemotongan halaman, font berbeda per aplikasi), judul TP ganda («TP 1 TP 6. …»), capaian TP selalu sama untuk semua TP, teks jawaban/pedoman terpotong «…», jawaban menjodohkan/BS sulit dibaca, peringkat tidak adil untuk nilai sama.
+- **Perubahan `exportAnalisisKuis.ts` (ditulis ulang):**
+  - Output **PDF** lewat jendela cetak browser (tombol «Cetak / Simpan PDF», A4, nama berkas PDF terisi otomatis dari judul). Tanpa library PDF baru.
+  - Tata letak mengikuti «Contoh template analisis ujian»: kop + kotak Paraf Guru, kartu Nilai/Skor/Peringkat/Status/Perlu dicek manual, **pilihan ganda dua kolom** (salah/kurang tepat di atas) dengan kolom **Rata-rata kelas**, isian & uraian dengan **catatan di bawah setiap butir** (juga yang benar), capaian per TP.
+  - **Capaian TP per butir:** TP tiap soal diturunkan dari paket asal (`sumberPaketId`, pola kisi-kisi); persen siswa dan kelas dihitung dari skor butir TP itu. Label «TP n» tidak lagi ganda. Bila butir tak bisa dipetakan dan TP >1, tampil satu baris «Total» + catatan (bukan angka sama untuk tiap TP).
+  - Peringkat **kompetisi** (nilai sama = peringkat sama).
+  - BS & menjodohkan: ringkas «1S 2B 3B» / «2 dari 3 cocok» di tabel + rincian pernyataan/pasangan yang belum tepat dengan teksnya.
+  - Jawaban uraian dan pedoman tidak lagi dipotong pendek (batas 700 / 280 karakter, sel membungkus).
+- **`HasilKuisPanel.tsx`:** tombol «Cetak analisis (PDF)» (per siswa) dan «Cetak analisis kelas (PDF)»; jendela dibuka sinkron saat klik. Tombol .doc dihapus (laporan AI `.doc` tidak berubah).
+- File: `src/lib/exportAnalisisKuis.ts`, `src/components/HasilKuisPanel.tsx`.
+- Antiregresi: §Kuis.ExportAnalisisPdf (baru, 30l; menggantikan butir 1, 4, 9 §Kuis.ExportAnalisis).
+- Deploy: hosting LMS saja (`npm run deploy`). Izinkan pop-up untuk situs LMS.
+
+## 2026-11-30k — Siswa: menu Pencapaian + riwayat nilai tugas (termasuk arsip)
+
+- **Menu sidebar siswa:** item **Pencapaian** (`/siswa/pencapaian`) — sebelumnya hanya dari kartu Beranda.
+- **Riwayat nilai tugas:** tab **Riwayat nilai** di halaman Tugas siswa.
+  - Sumber: `lms_nilai_tugas` milik siswa (bukan hanya tugas `aktif`).
+  - Meta judul/mapel dari `lms_tugas` via `getDoc` — termasuk tugas **selesai/arsip/aktif_guru**.
+  - Badge Arsip/Selesai; nilai + predikat + komentar; urut terbaru.
+- **Rules `lms_tugas`:** siswa kelas yang sama boleh baca dokumen bila `aktif` **atau** `selesai` **atau** `arsip` **atau** `statusTugas == aktif_guru` (bukan draf). Katalog list tetap `aktif == true`.
+- File: `src/pages/siswa/SiswaLayout.tsx`, `src/pages/siswa/SiswaTugas.tsx`, `src/lib/tugasSiswa.ts`, `firestore.rules`.
+- Antiregresi: §Siswa.PencapaianNav, §Siswa.TugasRiwayat.
+- Deploy: **rules dulu** (`npm run deploy:rules` di SDM01Penilaian), lalu hosting LMS.
+
+## 2026-11-30j — Input offline: Perbaiki dikte AI (Fase 1, teks saja)
+
+- **Tujuan:** naikkan kualitas teks hasil Web Speech tanpa STT audio — hanya **koreksi teks** Gemini (token kecil).
+- **Siapa:** sama gate AI lain — UID + email `arif.azwar79@gmail.com` (`bolehAnalisisKuisAi` / `bolehPemanggilAi`).
+- **Alur:** dikte/ketik isian·uraian → tombol **«Perbaiki dikte AI»** → CF `perbaikiDikteLmsAi` merapikan ejaan/istilah **tanpa mengubah makna**.
+- **Bukan** transkripsi audio; Web Speech tetap jalur mic untuk semua guru.
+- File LMS: `src/lib/perbaikiDikteAi.ts` (baru), `src/components/OfflineKuisPanel.tsx`.
+- File SDM01Penilaian: `functions/perbaikiDikteLmsAi.js` (baru), `functions/index.js` (export).
+- Antiregresi: §Offline.InputSuara / §Offline.DikteAi.
+- Deploy: **functions:perbaikiDikteLmsAi** dulu, lalu hosting LMS.
+
+## 2026-11-30h — Input offline: buka Permissions-Policy mikrofon
+
+- **Akar (console):** `Permissions policy violation: microphone is not allowed in this document`.
+- **Bukan** izin situs (toggle Microphone di UI Chrome sudah on). Header hosting memblokir fitur di tingkat dokumen:
+  - Lama: `Permissions-Policy: … microphone=() …` → mikrofon **dilarang total**.
+  - Baru: `microphone=(self)` → diizinkan untuk origin sendiri (LMS).
+- **File:** `firebase.json` (header hosting).
+- Kode panel suara (getUserMedia + continuous=false + interim) tetap dari 30g.
+- Antiregresi: §Offline.InputSuara (Permissions-Policy).
+- Deploy: hosting LMS (`npm run deploy`) — **wajib** agar header baru terkirim. Hard-refresh setelah deploy.
+
+## 2026-11-30g — Input offline: input suara stabil (izin mic + anti-flicker)
+
+- **Laporan:** setelah 30f, tombol mikrofon hanya *flicker* tanpa teks dan tanpa error di console.
+- **Akar:**
+  1. Web Speech sering `onend` cepat; restart di `setTimeout` tanpa user-gesture tidak andal.
+  2. Banyak Chrome (terutama Android) baru stabil setelah **`getUserMedia` izin eksplisit**.
+  3. `continuous=true` memperparah siklus start/end kosong → flicker.
+- **Perbaikan `OfflineKuisPanel.tsx`:**
+  - `mintaIzinMikrofon()` lewat `navigator.mediaDevices.getUserMedia({ audio })` sekali per tab, track dihentikan setelah izin.
+  - `continuous = false` + restart terkontrol setelah `onend` (satu frasa per sesi).
+  - Tampilkan **interim transcript** («Mendengar: …») agar ada umpan balik visual.
+  - Batas 4 restart kosong beruntun tanpa hasil → berhenti + pesan jelas (bukan flicker abadi).
+  - Error `audio-capture` / izin / network dipisah.
+- File: `src/components/OfflineKuisPanel.tsx`.
+- Antiregresi: §Offline.InputSuara (diperluas).
+- Deploy: hosting LMS saja (`npm run deploy`).
+
+## 2026-11-30f — Input offline: perbaikan input suara (mikrofon) isian/uraian
+
+- **Masalah:** tombol 🎤 di form input offline (isian/uraian) tampak ada tetapi sering tidak menghasilkan teks atau berhenti setelah satu frasa singkat.
+- **Akar:** Web Speech API (Chrome/Edge) sering memanggil `onend` setelah satu utterance / jeda singkat meski `continuous=true`. Kode sebelumnya membersihkan state di `onend` tanpa restart → sesi dengar mati sendiri.
+- **Perbaikan `OfflineKuisPanel.tsx`:**
+  - Ref `listeningTargetRef` menandai soal yang user minta terus didengar.
+  - Di `onend`, bila target masih aktif → buat instance recognition baru dan `start()` lagi (delay ~280 ms).
+  - Stop eksplisit (klik mikrofon lagi / ganti siswa / unmount) membatalkan target + timer restart.
+  - Pesan error lebih jelas: izin mikrofon, **network** (diksi Chrome butuh internet), dan error lain.
+  - Tips UI: dikte memakai layanan peramban (butuh internet).
+- **Catatan:** fitur ini **bukan** STT lokal offline-device; input «offline» = guru memasukkan hasil di luar sesi siswa online. Dikte id-ID di Chrome/Edge memakai layanan Google (butuh jaringan).
+- File: `src/components/OfflineKuisPanel.tsx` saja.
+- Antiregresi: §Offline.InputSuara.
+- Deploy: hosting LMS (`npm run deploy`).
+
+## 2026-11-30e — Analisis siswa: margin ketat + font min 11pt
+
+- Margin halaman lebih sempit (`@page` 8mm×7mm, body 4–5mm) agar kolom jawaban/kunci lebih lebar.
+- Font konten **minimal 11pt**; judul kop **12pt** (sebelumnya 8–9,5pt terlalu kecil di cetak).
+- `table-layout: fixed` + `colgroup` proporsi: No/Skor/Hasil sempit, Jawaban lebar.
+- File: `src/lib/exportAnalisisKuis.ts` saja.
+- Deploy: hosting LMS (`npm run deploy`).
+
+## 2026-11-30d — Analisis siswa: layout padat + catatan ramah siswa
+
+- **Masalah:** laporan analisis `.doc` boros kertas (semua objektif + baris catatan terpisah), jodoh menampilkan id mentah, BS terpotong jelek, catatan isian/uraian berbunyi «kunci yang menyebut…» (kurang cocok dibaca siswa).
+- **Perbaikan `exportAnalisisKuis.ts`:**
+  - Layout padat (margin/font lebih kecil): baris identitas + nilai satu baris; ringkas capaian; **objektif yang benar diringkas** (daftar nomor), tabel hanya untuk salah/kurang tepat/kosong.
+  - Isian/uraian: catatan menempel di sel jawaban (bukan baris ekstra); **hanya butir belum penuh skor**.
+  - Jodoh: teks kiri → kanan (bukan id); kunci pasangan ditampilkan.
+  - BS: `(1) cuplikan: B/S` dan kunci ringkas `(1) B; (2) S`.
+  - Catatan otomatis berbahasa siswa («Jawabanmu … Yang diharapkan: …»).
+- **CF `analisisKuisLmsAi`:** prompt alasan per butir diarahkan ramah siswa (bila Bantu nilai AI dipakai, alasan ikut ke laporan).
+- File: `src/lib/exportAnalisisKuis.ts`; functions: `analisisKuisLmsAi.js` (SDM01Penilaian).
+- Antiregresi: §Kuis.ExportAnalisis (diperluas).
+- Deploy: hosting LMS; opsional `functions:analisisKuisLmsAi` untuk catatan AI yang lebih baik.
+
+## 2026-11-30c — Bantu nilai AI offline: ketahanan + pesan error jelas
+
+- **Latar:** laporan «Bantu nilai AI» offline tidak jalan; konsol menampilkan `daftarTugas kelasList … permissions` (itu **bukan** jalur AI — query tugas dengan fallback, kini `console.debug`).
+- **Perbaikan OfflineKuisPanel:**
+  - Bantu AI mengambil `jawabanId` dari state **atau** dokumen tersimpan siswa terpilih (`ringkasJawaban`) bila state kosong.
+  - Tolak awal bila kuis tanpa isian/uraian, dengan pesan jelas.
+  - Pesan error membedakan permission AI (UID+email), GEMINI_API_KEY, dokumen tidak ditemukan, dan error umum.
+- **Modul `urutanCetakSoal.ts`:** helper urutan cetak dipisah dari `exportKuisCetak.ts` (hindari ketergantungan panel offline ke modul cetak besar). Dipakai ulang oleh export cetak & analisis.
+- File: `src/lib/urutanCetakSoal.ts` (baru), `src/lib/exportKuisCetak.ts`, `src/lib/exportAnalisisKuis.ts`, `src/components/OfflineKuisPanel.tsx`, `src/lib/tugas.ts`.
+- Antiregresi: §Offline.AiNilai.
+- Deploy: hosting LMS saja (CF AI tidak diubah).
+
+## 2026-11-30b — Input offline: urutan soal = lembar cetak PDF
+
+- **Masalah:** urutan soal di form input offline mengikuti array `kuis.soal` (urutan pemilihan di Atur kuis), sementara lembar cetak PDF/Word mengelompokkan **objektif → isian → uraian** dengan nomor 1…n. Guru kesulitan mencocokkan jawaban siswa di kertas dengan form offline.
+- **Perbaikan:**
+  - `exportKuisCetak.ts`: ekspor helper `urutanCetakSoal()` (satu sumber kebenaran nomor & urutan cetak).
+  - `OfflineKuisPanel`: daftar soal + nomor badge memakai `urutanCetakSoal` (sama dengan PDF).
+  - `exportAnalisisKuis.ts`: nomor pada laporan analisis juga mengikuti nomor cetak.
+- File: `src/lib/exportKuisCetak.ts`, `src/components/OfflineKuisPanel.tsx`, `src/lib/exportAnalisisKuis.ts`.
+- Antiregresi: §Kuis.OfflineUrutanCetak (lanjutan §Kuis.CetakNomor).
+- Deploy: hosting LMS saja.
+
+## 2026-11-30 — Ekspor analisis hasil kuis per siswa (template sumatif)
+
+- **Fitur:** unduh laporan analisis rinci hasil kuis (online maupun offline / input guru) dalam format Word-compatible `.doc`, meniru template analisis ujian sekolah.
+- **Isi laporan per siswa:**
+  - Kop: SD Muhammadiyah 01 Kukusan, judul asesmen (STS/SAS/SLM/Latihan + semester/tahun), mapel, kelas.
+  - Identitas: nama, NIS (siswaId bila ada), kotak paraf guru.
+  - Kartu ringkas: **Nilai** (/100), **Skor** (poin), **Peringkat** (dari siswa yang mengerjakan), **Status** (Tuntas / Belum tuntas, KKM 70), **Perlu dicek manual**.
+  - Rincian objektif (PG/PGK/BS/jodoh): No, Jawab, Kunci, Skor, Hasil, Rata-rata kelas — baris salah/kurang tepat diurutkan ke atas.
+  - Rincian isian & uraian: jawaban siswa, kunci/pedoman, skor, status, rata-rata kelas + catatan otomatis (atau dari analisis AI bila sudah dijalankan).
+  - Capaian per tujuan pembelajaran (dari `tpIds` / `tpNamaList` kuis; bila multi-TP tanpa pemetaan soal→TP, capaian memakai skor keseluruhan).
+- **UI (`HasilKuisPanel`):**
+  - Tombol **«Unduh analisis (.doc)»** di detail pengerjaan satu siswa.
+  - Tombol **«Unduh analisis kelas (.doc)»** di bilah daftar nilai (semua siswa, page-break antar siswa).
+- File baru: `src/lib/exportAnalisisKuis.ts`.
+- File diubah: `src/components/HasilKuisPanel.tsx`.
+- Tidak mengubah rules / Cloud Functions / storage.
+- Antiregresi: §Kuis.ExportAnalisis.
+- Deploy: hosting LMS saja.
+
+## 2026-11-29 — Materi & bank soal tanpa TP (guru kelas)
+
+- **Masalah:** banyak guru bidang studi belum mengisi Tujuan Pembelajaran di aplikasi Penilaian, sehingga daftar TP kosong. Tombol buat materi di LMS dinonaktifkan dan simpan menolak tanpa TP — guru kelas tidak bisa menyiapkan bahan belajar siswa.
+- **Perbaikan materi:**
+  - TP **opsional** di ruang mapel biasa (bukan hanya Lomba/TKA). Tombol + File / YouTube / Tautan / Halaman / HTML selalu aktif meski daftar TP kosong.
+  - Form simpan tidak lagi mewajibkan minimal satu TP. Label: «Tujuan Pembelajaran (opsional)».
+  - Materi tanpa `tpId` dikelompokkan di daftar sebagai **«Tanpa Tujuan Pembelajaran»**.
+  - Editor halaman (`MateriHalamanEditor`): `metaLengkap` = judul saja; simpan tanpa TP diizinkan; pesan daftar TP kosong menjelaskan materi tetap bisa disimpan.
+- **Bank soal:** sudah mendukung «Tanpa TP» (buat paket, template impor/ekspor, filter). Tidak diubah di rilis ini; tetap dipakai bila soal gabungan / belum terikat TP.
+- **Data & rules:** field `tpId` / `tpIds` tetap opsional di model; tidak ada perubahan `firestore.rules`.
+- File: `src/components/MateriPanel.tsx`, `src/components/materi/MateriHalamanEditor.tsx`, `CHANGELOG.md`, `ANTIREGRESI.md`.
+- Antiregresi: §Materi.TanpaTp.
+- Deploy: hosting LMS saja.
+
+## 2026-11-29k6 — Kompresi video tugas menarget ≤ 10 MB (agar AI bisa menilai)
+
+- **Masalah:** penilaian AI (Cloud Function) menolak / gagal pada video bukti **> 10 MB**. Kompresi lama (±480p, 0,7 Mbps → ±6 MB/menit) + `UKURAN_LANGSUNG` 30 MB membuat banyak video lolos tanpa diperkecil atau tetap terlalu besar untuk AI.
+- **Perbaikan (`src/lib/videoTugas.ts`):**
+  - `BATAS_AI_VIDEO = 10 MB`; `UKURAN_LANGSUNG` disetel sama → file > 10 MB **wajib** dikompres.
+  - Resolusi sisi pendek **360p** (bukan 480p); FPS 20; audio 48 kbps.
+  - **Bitrate video adaptif** (`bitrateVideoUntukDurasi`): dihitung agar target ≈ 9,2 MB untuk durasi video, di-clamp 180–450 kbps.
+  - Setelah kompres, jika masih > 10 MB → pesan jelas agar siswa merekam lebih singkat (bukan hanya batas storage 100 MB).
+- Storage.rules tidak diubah (batas unggah tetap 100 MB).
+- Antiregresi: §Tugas.Video.AiUkuran.
+- Deploy: hosting LMS saja.
+
+## 2026-11-29k5 — Kompresi audio web sebelum unggah stimulus/opsi
+
+- **Masalah:** berkas WAV/M4A/MP3 besar dari HP memperlambat unggah dan pemutaran siswa.
+- **Perbaikan:** sebelum unggah, `kompresAudioWeb` (di `stimulusMedia.ts`) mengubah audio menjadi **mono Opus/WebM ±48 kbps** bila ukuran > 400 KB. Encode ±2,5× real-time agar guru tidak menunggu lama.
+- Bila perangkat tidak mendukung MediaRecorder/Opus, decode gagal, atau hasil lebih besar dari asli → unggah berkas asli (tanpa gagal).
+- Progress unggah: 0–40 % kompresi, 40–100 % transfer Storage.
+- Berlaku untuk stimulus multi-audio **dan** audio opsi/menjodohkan (semua lewat `unggahStimulusAudio`).
+- File: `src/lib/stimulusMedia.ts`. Tidak ubah storage.rules (`audio/webm` sudah diizinkan).
+- Antiregresi: §Soal.Audio.Kompres.
+- Deploy: hosting LMS saja.
+
+## 2026-11-29k4 — Audio pada pilihan jawaban (PG/PGK) & menjodohkan
+
+- **Opsi PG/PGK:** field opsional `audioUrl` per opsi — unggah atau URL HTTPS di editor (`AudioOpsiPicker`).
+- **Menjodohkan:** `kiriAudioUrl` / `kananAudioUrl` per pasangan (umum untuk soal menyimak ↔ makna).
+- Siswa: pemutar audio di pilihan dan di sisi kiri menjodohkan; audio sisi kanan muncul setelah pasangan dipilih (dan pada kunci bila salah).
+- Storage path sama stimulus (`lms/stimulus/{uid}/…`); tidak ubah rules.
+- Regresi: soal tanpa field audio = tampilan lama.
+- File: `src/types/soal.ts`, `src/components/soal/AudioOpsiPicker.tsx` (baru), `JawabanEditor.tsx`, `SoalTampil.tsx`, `src/styles/soal.css`.
+- Antiregresi: §Soal.OpsiAudio.
+- Deploy: hosting LMS saja.
+
+## 2026-11-29k3 — Pratinjau paket soal bisa digulir (multi-audio)
+
+- **Bug:** dialog «Pratinjau tampilan siswa» hanya menampilkan soal awal; isi di bawah terpotong, tidak bisa discroll (terutama desktop).
+- **Sebab:** `.soal-modal-badan` memakai `overflow: hidden` (dirancang untuk lightbox pilih soal dengan gulir internal), sehingga daftar `SoalTampil` di pratinjau ter-clip.
+- **Perbaikan:** badan modal `overflow-y: auto`; kelas `soal-modal-badan--pratinjau` pada `PratinjauSoal`. Picker soal (`.pilih-soal`) tetap gulir internal.
+- File: `src/styles/soal.css`, `src/components/soal/PratinjauSoal.tsx`.
+- Antiregresi: §Soal.Pratinjau.Gulir.
+
+## 2026-11-29k2 — Perbaikan tombol multi-audio stimulus
+
+- **Bug:** tombol «+ Tambah audio» tidak membuka pemilih berkas dan tidak menambah slot (string kosong langsung dibuang oleh `daftarAudioStimulus` / `tulisAudioStimulus`).
+- **Perbaikan:** state draf lokal `audioDraf` (boleh kosong); «+ Tambah audio» membuka file picker dan mengunggah sebagai audio baru; «+ Slot URL» untuk tempel URL tanpa unggah.
+- File: `src/components/soal/SoalEditorKartu.tsx`.
+- Antiregresi: §Soal.StimulusMedia.MultiAudio (diperluas).
+
+## 2026-11-29k — Multi-audio stimulus pada bank soal
+
+- Satu soal boleh punya **hingga 5 audio** stimulus (sebelumnya 1).
+- Field baru opsional `stimulusAudioUrls: string[]`. Field lama `stimulusAudioUrl` tetap diisi item pertama agar soal/paket lama dan pembaca lama tetap valid.
+- Editor: daftar slot audio + «+ Tambah audio», unggah/URL/hapus per slot.
+- Siswa: semua audio ditampilkan berurutan di panel stimulus (`StimulusSoal`).
+- Regresi: soal dengan 0/1 audio (hanya `stimulusAudioUrl` atau tanpa field) tampil sama seperti sebelumnya.
+- File: `src/types/soal.ts`, `src/lib/stimulusMedia.ts`, `src/lib/soal.ts` (`ubahTipe` bawa media), `src/components/soal/StimulusSoal.tsx`, `src/components/soal/SoalEditorKartu.tsx`, `src/styles/soal.css`.
+- Antiregresi: §Soal.StimulusMedia.MultiAudio.
+- Deploy: hosting LMS saja (tidak ubah rules / storage path).
+
+## 2026-11-29j — Unggah file video/audio stimulus bank soal
+
+- Editor kartu soal: selain tempel URL, guru bisa **unggah berkas** video (MP4/WebM ≤ 50 MB) atau audio (MP3/M4A/OGG/WAV ≤ 20 MB).
+- File disimpan di Storage `lms/stimulus/{uid}/…`; download URL HTTPS ditulis ke field yang sama (`stimulusVideoUrl` / `stimulusAudioUrl`) — tidak mengubah skema soal.
+- Siswa memutar lewat elemen native / YouTube seperti sebelumnya; soal lama tanpa media / hanya URL tetap valid.
+- Rules Storage: path baru, baca publik (token download), tulis staf (uid path = auth.uid).
+- File: `src/lib/stimulusMedia.ts`, `src/components/soal/SoalEditorKartu.tsx`, `src/styles/soal.css`, `storage.rules`.
+- Antiregresi: §Soal.StimulusMedia.Upload.
+- Deploy: hosting LMS + **storage** (`firebase deploy --only storage`).
+
+## 2026-11-29i — Stimulus media (video/audio) + indikator kisi-kisi
+
+- Field opsional per soal: `stimulusVideoUrl`, `stimulusAudioUrl` (hanya HTTPS: YouTube / mp4 / webm / mp3 / m4a / ogg / wav).
+- Editor kartu: blok «Media stimulus»; siswa: embed YouTube (`youtube-nocookie`) atau `<video>` / `<audio>`.
+- Indikator soal: baris penuh di kaki kartu (bukan inline longgar) + tombol **Buat usulan** (lokal dari teks/stimulus, tanpa CF Gemini — semua guru).
+- Regresi: soal lama tanpa media = perilaku lama; stimulus teks + gambar + KaTeX TKA tetap.
+- File: `src/types/soal.ts`, `src/lib/stimulusMedia.ts`, `src/components/soal/StimulusSoal.tsx`, `SoalTampil.tsx`, `SoalEditorKartu.tsx`, `src/styles/soal.css`.
+- Antiregresi: §Soal.StimulusMedia.
+
+
+## 2026-11-29h — Template & impor multi-TP (materi + bank soal)
+
+- **Materi halaman:** unduh template memakai **semua** TP terpilih; metadata JSON memuat `tpIds` + `tujuanPembelajaran`. Impor mengisi multi-TP ke meta bila masih kosong.
+- **Bank soal:** unduh/impor mendukung multi-TP (centang TP tambahan). `validasiMetadataMultiTp`; paket menyimpan `tpIds` (primary = nomor terkecil).
+- **Regresi dicegah:** satu TP, «Tanpa TP», dan TKA tetap lewat jalur lama (`validasiMetadata` / `validasiMetadataTanpaTp` / `validasiMetadataTka`). File lama tanpa `tpIds` tetap valid.
+- File: `src/lib/importSoal.ts`, `src/lib/importMateriHalaman.ts`, `src/lib/soal.ts`, `src/types/soal.ts`, `src/components/BankSoalPanel.tsx`, `src/components/materi/MateriHalamanEditor.tsx`.
+- Antiregresi: §Import.MultiTp.
+
+
+## 2026-11-29g — Salin bank: target hanya penugasan mapel (bukan wali)
+
+- Target «Salin ke kelas» memakai `kelasBolehSalinMapel`: rombel paralel + **penugasan mapel yang sama**.
+- Wali kelas tanpa penugasan mapel tersebut **tidak** mendapat target salin (berbeda dari `kelasBolehShare` untuk bagikan baca).
+- Kebocoran kuis lintas mapel di tab Kuis **bukan** akibat fitur salin; diperbaiki di 2026-11-29f (`§Kuis.MapelKetat`).
+- File: `src/lib/kelasLms.ts`, `src/components/BankSoalPanel.tsx`.
+
+
+## 2026-11-29f — Kuis ruang mapel tidak boleh menampilkan kuis mapel lain
+
+- **Bug:** di ruang mapel (contoh Bahasa Arab 5A) tab Kuis menampilkan kuis mapel lain di kelas yang sama (mis. SLM PJOK, SAS PPKn) milik guru yang sama.
+- **Sebab:** `KuisPanel` menggabungkan `daftarKuisDibuatOleh()` dengan toleransi «mapel beda di kelas sama» (kecuali TKA).
+- **Perbaikan:** filter **mapel wajib sama** untuk mapel biasa maupun TKA saat menggabungkan hasil query dan daftar «milik saya».
+- **File:** `src/components/KuisPanel.tsx`.
+- Antiregresi: §Kuis.MapelKetat.
+
+
+## 2026-11-29e — Salin bank soal ke kelas paralel se-tingkat
+
+- **Fitur:** di Bank Soal ruang mapel (non-TKA, non-Lomba), tombol **«Salin ke kelas»** pada kartu paket.
+- **Siapa:** guru bidang studi yang mengampu mapel yang sama di rombel paralel (sumber `kelasBolehShare` / penugasan). Tidak tampil bila tidak ada kelas tujuan.
+- **Perilaku:** menyalin seluruh soal dengan id baru (`salinSoal`); paket tujuan berstatus **draf**; `tpId` tidak disalin (TP terikat kelas); `tpNomor`/`tpNama` ikut sebagai petunjuk; judul ditambah sufiks kelas tujuan bila perlu.
+- **File:** `src/lib/soal.ts` (`salinPaketKeKelas`), `src/components/BankSoalPanel.tsx`.
+- Antiregresi: §Bank.SalinKelas.
+
+
+## 2026-11-29d — Cegah layar putih saat mengerjakan kuis (HP)
+
+- **Masalah:** saat siswa mengerjakan kuis/latihan mandiri di smartphone, layar tiba-tiba putih (React unmount penuh).
+- **Sebab tipikal:** error render di `SoalTampil` (data soal korup, `kunci`/opsi/pasangan absen, `soal` undefined saat `idx` di luar rentang) tidak tertangkap → seluruh pohon gagal.
+- **Perbaikan:**
+  - Komponen baru `SoalErrorBoundary` membungkus `SoalTampil` (kuis guru + latihan mandiri): error satu soal → pesan lokal, jawaban nomor lain tetap.
+  - `SoalTampil` lebih defensif: guard soal kosong, filter opsi/pasangan/pernyataan invalid, label tipe fallback.
+  - `SiswaKuis` (mode kerja): clamp `idx`, cek `soal.id` sebelum render.
+  - `SiswaLatihanMandiri`: boundary + guard yang sudah ada.
+- **File:** `src/components/SoalErrorBoundary.tsx` (baru), `src/components/soal/SoalTampil.tsx`, `src/pages/siswa/SiswaKuis.tsx`, `src/pages/siswa/SiswaLatihanMandiri.tsx`.
+- Antiregresi: §Latihan.Mandiri.WhiteScreen; §73 dilengkapi.
+
+## 2026-11-29c — SoalTampil aman tanpa kunci (latihan mandiri)
+
+- **Masalah:** setelah «Buat latihan» sukses, layar putih / stuck. Console: `Cannot read properties of undefined (reading 'includes')`.
+- **Sebab:** latihan mandiri mengirim soal **tanpa `kunci`** (keamanan server). `SoalTampil` untuk PGK selalu memanggil `soal.kunci.includes(...)` meski bukan mode diperiksa.
+- **Perbaikan:** `kunci`/`opsi`/`pasangan`/`pernyataan` boleh absen — pakai array kosong, jangan `.includes` pada `undefined`.
+- **File:** `src/components/soal/SoalTampil.tsx`.
+- Antiregresi: §Latihan.Mandiri butir kunci-klien; §73.6.
+
+## 2026-11-29b — Latihan mandiri: draf lokal, UI tab, nav HP
+
+- **Safeguard:** progress latihan disimpan di `localStorage` (`lms_latihan_mandiri_v1_{siswaId}`). Reload / gagal kirim **tidak** menghapus sesi; gagal generate tetap di form. Keluar: «Simpan & keluar» atau «Buang latihan».
+- **UI tab Kuis:** dua kartu besar «Kuis dari guru» | «Latihan mandiri» (bukan chip kecil yang mudah terlewat).
+- **Nav nomor HP:** strip horizontal scroll; class CSS diselaraskan ke `sw-kuis-nav-btn` (sebelumnya class salah → tidak ter-style).
+- **File:** `src/pages/siswa/SiswaLatihanMandiri.tsx`, `src/pages/siswa/SiswaKuis.tsx`.
+- Antiregresi: §Latihan.Mandiri.Draf.
+
+
+## 2026-11-29 — Portal: Riwayat Kuis (Tahap 2, rules)
+
+- Rules diselaraskan untuk portal ortu (sesi NISN): `lms_latihan_mandiri` **allow read: if true**; `lms_jawaban` menambah cabang baca terbuka (hanya skor ditampilkan di UI portal).
+- UI portal: lihat paket `portal-riwayat-kuis` / repo portal-orangtua.
+- Deploy rules ulang bila Tahap 1 sudah deploy dengan rules `anakSaya` saja.
+
+## 2026-11-29 — Latihan mandiri siswa dari bank soal (Tahap 1)
+
+- **Fitur:** di halaman Kuis siswa ada tab **«Dari guru»** | **«Latihan mandiri»**. Siswa memilih mapel → paket bank berstatus `siap` (meta saja, tanpa melihat isi soal) → jumlah soal **15 / 20 / 25** → bentuk **pg / pgk / bs / jodoh** → sistem menyusun soal acak lewat Cloud Function.
+- **Keamanan:** klien tidak membaca `lms_paket_soal`. CF `latihanMandiriLms` (aksi `daftar` | `generate` | `selesai`) mengambil sampel di server, menyimpan kunci di `lms_latihan_sesi` (TTL 2 jam), mengirim soal **tanpa kunci & tanpa pembahasan**, menilai di server, menulis `lms_latihan_mandiri`, menghapus sesi.
+- **Cakupan:** hanya paket kelas siswa, non-TKA, non-Lomba; minimal 15 soal auto di paket. Hasil hanya skor total (tidak ada kunci/pembahasan per soal). Kuis tidak disimpan sebagai `lms_kuis`.
+- **Portal ortu (Tahap 2):** UI `riwayat-kuis.html` di repo portal-orangtua; rules baca terbuka (sesi NISN).
+- **File LMS:** `src/types/latihanMandiri.ts`, `src/lib/latihanMandiri.ts`, `src/pages/siswa/SiswaLatihanMandiri.tsx`, `src/pages/siswa/SiswaKuis.tsx` (tab).
+- **File functions (SDM01Penilaian):** `functions/latihanMandiriLms.js` + export di `index.js`.
+- **Rules:** `lms_latihan_sesi` (deny klien), `lms_latihan_mandiri` (read: siswa sendiri / ortu anak / guru / admin; tulis hanya CF).
+- **Deploy:** (1) `firestore.rules` dulu, (2) `functions:latihanMandiriLms`, (3) hosting LMS.
+- Antiregresi: §Latihan.Mandiri.
+
+## 2026-11-28 — Materi halaman: editor Visual = tampilan baca, Visual ↔ HTML bebas bolak-balik
+
+- **Bug 1 — tampilan saat menulis ≠ tampilan setelah disimpan:** di editor Visual daftar poin tanpa bullet, huruf lebih kecil, jarak paragraf/judul lain, tabel & kunci jawaban lipat tidak tampak, dan rumus `$…$` tampil mentah. Setelah simpan, pembaca menampilkannya berbeda sehingga guru harus bolak-balik simpan → lihat → edit.
+- **Bug 2 — tombol «Visual» tidak bisa dipilih setelah membuka «HTML / tabel»:** tombol dikunci (`disabled`) selama blok memuat `table`, `details`, `hr`, `code`, `pre`, `mark`, atau `dl`; karena sebagian besar materi memuat salah satunya, guru terjebak di mode HTML.
+- **Sebab:**
+  1. Area ketik editor memakai kelas sendiri (`.mh-rich-area`, 0,9 rem, margin & list tanpa `list-style`) sedangkan pembaca memakai `.mh-blok--teks` + `.soal-rich-view`.
+  2. Editor Visual (Tiptap StarterKit) tidak punya tabel/lipat/garis/kode/sorot, dan membuang `dir`/`lang` (ayat Arab) serta `<s>`; solusi sebelumnya hanya mengunci tombol Visual.
+  3. Pratinjau di mode HTML tidak merender rumus KaTeX.
+- **Perbaikan:**
+  - Area ketik Visual kini memakai kelas **yang sama dengan pembaca** (`mh-blok mh-blok--teks soal-rich-view`) → tipografi, daftar, kutipan, tabel, `mark`, kode, teks Arab identik. CSS khusus editor hanya bingkai/placeholder/tombol lipat/sel terpilih (`.mh-rich-baca`).
+  - Editor Visual materi kini mendukung **tabel** (sisip 3×3, tambah/hapus baris & kolom, judul kolom, gabung/pisah sel, hapus tabel), **bagian lipat** (kunci jawaban), garis pemisah, blok kode & kode sebaris, sorot, coret, H4, serta mempertahankan `dir`/`lang`.
+  - Tombol «Visual» **tidak pernah dikunci lagi**. Hanya blok dengan `dl/dt/dd` (daftar definisi) atau `caption` (keterangan tabel) — yang belum bisa dipertahankan Visual — meminta konfirmasi sebelum pindah ke Visual, dan dibuka di mode HTML saat pertama dimuat.
+  - Komponen baru `MateriTeksPratinjau`: pratinjau identik pembaca (termasuk rumus KaTeX) di mode HTML, dan muncul di bawah editor Visual bila blok berisi `$…$`.
+  - Paragraf kosong otomatis di akhir (Tiptap menambahkannya setelah tabel/lipat) tidak ikut tersimpan.
+- Dependensi baru: `@tiptap/extension-details`, `@tiptap/extension-highlight` (versi 3.32.2, sama dengan Tiptap lain) → `package.json` + `package-lock.json` ikut berubah; jalankan `npm install` / `npm ci` sebelum build.
+- Catatan: commit sebelumnya (`lms-fix-materi-visual-html`) hanya menambah pratinjau di mode HTML dan melonggarkan kunci untuk `h4`/`blockquote`; entri ini menggantikan pendekatan kunci tersebut.
+- File: `src/components/materi/MateriRichEditor.tsx`, `src/components/materi/materiTiptap.ts` (baru), `src/components/materi/MateriTeksPratinjau.tsx` (baru), `src/components/materi/MateriHalamanEditor.tsx`, `src/lib/html.ts`, `src/styles/materi-halaman.css`, `package.json`, `package-lock.json`.
+- Tidak ada perubahan `firestore.rules`, Cloud Function, maupun data tersimpan. Deploy: hosting LMS saja. Editor pengumuman tidak berubah (masih memakai mode ringkas dan kuncinya sendiri).
+- Antiregresi: §Materi.VisualHtml.
+
+## 2026-11-28 — Fix video pengumpulan gagal dibuka di OPPO/Android (HEVC)
+
+- **Gejala:** siswa (HP OPPO) memilih video bukti → pesan merah «Video ini tidak bisa dibuka di perangkatmu. Coba rekam ulang, atau kumpulkan dengan foto.» Padahal video bisa diputar di galeri HP.
+- **Sebab:** elemen `<video>` di peramban/WebView sering gagal memuat metadata video rekaman kamera dengan kodek HEVC/H.265 («Efisiensi Tinggi» / High efficiency — default di banyak OPPO/Realme/Vivo). Timeout 15 dtk juga kadang terlalu singkat untuk berkas galeri.
+- **Perbaikan** (`src/lib/videoTugas.ts`):
+  1. Deteksi HEVC lewat byte (`hvc1`/`hev1`) **sebelum** memuat elemen video, agar pesan galat spesifik.
+  2. Elemen video disiapkan dengan `playsInline` + `webkit-playsinline` + `muted` + `load()` eksplisit.
+  3. Timeout metadata dinaikkan 15 → 25 detik.
+  4. Pesan galat menjelaskan «kualitas standar (bukan Efisiensi Tinggi)», saran buka di Chrome, plus baris `(rincian: …; peramban; OS)` agar bisa dilacak dari foto layar (§Kirim.Diagnostik).
+  5. Petunjuk di kartu video siswa (`VideoBukti.tsx`) menambahkan saran yang sama.
+- **Bukan perbaikan kodek:** jika browser HP sama sekali tidak bisa mendekode HEVC, konversi MediaRecorder juga gagal. Solusi praktis untuk ananda: rekam ulang dengan kualitas standar, atau kumpulkan foto.
+- File: `src/lib/videoTugas.ts`, `src/pages/siswa/VideoBukti.tsx`.
+- Deploy: hosting LMS saja. Tidak ubah rules/storage/functions.
+- Antiregresi: §Tugas.Video.Opens.
+
+## 2026-11-28 — Materi halaman: dukungan font Arab (Amiri Quran / Noto Naskh) + atribut dir/lang
+
+- **Masalah:** ayat Al-Qur'an di blok teks materi tampil tanpa harakat lengkap / ligatur yang benar, dan arah RTL tidak dihormati. Contoh: halaman uji Al-Islam «Puasa» (QS Al-Baqarah 2:183) terlihat datar meski JSON sudah menyertakan `dir="rtl" lang="ar"` dan `font-family: 'Amiri Quran'…`.
+- **Sebab:**
+  1. `bersihHtmlMateri` hanya mengizinkan atribut `colspan|rowspan|scope` → `dir`, `lang`, dan seluruh `style` dibuang (kebijakan §Materi.HtmlBlok / §9).
+  2. Tidak ada font Arab yang dimuat di aplikasi (hanya Inter & Nunito Latin).
+- **Perbaikan:**
+  - `ALLOWED_ATTR` ditambah `dir` dan `lang` (tetap **tanpa** `style`/`class`/`on*`).
+  - Font **Amiri Quran** + **Noto Naskh Arabic** dimuat lewat Google Fonts di `index.html`.
+  - Aturan CSS di `materi-halaman.css`: elemen `[dir="rtl"]` / `[lang="ar"]` otomatis memakai font Quran, ukuran lega, rata tengah, dan `unicode-bidi: isolate`. Berlaku juga di `.soal-rich-view` (stimulus/soal) dan di dalam tabel/blockquote.
+- **Cara pakai di JSON/import:**
+  ```html
+  <p dir="rtl" lang="ar">يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ …</p>
+  ```
+  Tidak perlu lagi menuliskan `style="font-family:…"` (akan dibuang sanitizer).
+- File: `src/lib/html.ts`, `src/styles/materi-halaman.css`, `index.html`.
+- Deploy: hosting LMS saja. Tidak ada perubahan `firestore.rules` / Cloud Function.
+- Antiregresi: §Materi.Arab.
+
+## 2026-11-28 — Pengumuman AI: ringkas, spesifik, tanpa kalimat klise
+
+- **Masalah:** hasil «Tulis dengan AI» terasa generik: pembuka «Tidak terasa kita sudah semakin dekat…», «pendampingan hangat… semakin bersemangat dan percaya diri», «kerja sama yang tulus selama ini», dan butir materi dijelaskan ulang padahal tidak diminta.
+- **Sebab:** prompt meminta «hangat, mengalir» tanpa batas isi, tanpa larangan frasa klise, dan memuat contoh (sumatif IPAS 5A, pencernaan & pernapasan) yang ikut disalin model.
+- **Perbaikan:** prompt ditulis ulang — hanya memakai fakta dari guru, panjang mengikuti informasi (±50–130 kata), inti di kalimat pertama setelah salam, judul spesifik, daftar klise terlarang, penutup satu kalimat, tabel diizinkan untuk jadwal, contoh diganti topik netral yang ditandai «jangan ditiru». Suhu model 0,85 → 0,6.
+- File (repo **SDM01Penilaian**): `functions/generatePengumumanLmsAi.js`. Repo LMS: `CHANGELOG.md`, `ANTIREGRESI.md`.
+- **Deploy:** `firebase deploy --only functions:generatePengumumanLmsAi` dari SDM01Penilaian. Perbaikan tampilan editor (entri sebelumnya) membutuhkan deploy hosting LMS terpisah.
+- Antiregresi: §Pengumuman.AiGaya.
+
+## 2026-11-28 — Pengumuman ruang kelas: tampilan rapi, editor Visual + HTML (gaya TKA/materi)
+
+- **Bug (tampilan editor & kartu):** isi pengumuman tampil serba tebal, bullet/nomor tidak terlihat (daftar hanya menjorok), dan paragraf terlihat berantakan.
+- **Sebab:**
+  1. Editor dibungkus `<label class="pg-label">` yang bertebal 650 → seluruh isi editor mewarisi tebal itu.
+  2. Tailwind preflight memberi `list-style: none` pada `ul`/`ol`; `.pg-isi` dan `.mh-rich-area` tidak mengembalikan `list-style`.
+  3. Editor memakai `MateriRichEditor` apa adanya (tanpa mode HTML), sehingga tabel/bagian lipat tidak bisa disunting, dan `normalisasiHtmlPengumuman` dijalankan pada SETIAP simpan/tampil sehingga paragraf tebal yang disengaja berubah menjadi poin.
+- **Perbaikan:**
+  - Editor baru `PengumumanEditor`: mode **Visual** (Tiptap) dan mode **HTML / tabel** (sumber + tombol sisip Judul, Poin, Urut, Tabel, Lipat, Garis + pratinjau tampilan siswa), mengikuti pola editor materi/TKA. Mode HTML otomatis dipakai bila isi memuat tabel, kunci lipat, hr, kode, dsb.
+  - Satu komponen tampilan `PengumumanIsi` dipakai guru & siswa: sanitasi lalu rumus KaTeX `$…$`.
+  - Satu set aturan CSS dipakai bersama oleh kartu dan area editor visual (bullet disc/decimal, heading, tabel, `details`, `hr`, `mark`, kode, `dl`) sehingga yang terlihat di editor = yang dilihat siswa.
+  - Pipeline baru `lib/pengumumanHtml.ts`: HTML ditulis guru hanya disanitasi (tidak ditulis ulang); heuristik «paragraf tebal → poin» hanya untuk keluaran AI. Isi > 50.000 karakter ditolak dengan pesan jelas (sebelumnya dipotong di tengah tag).
+- File: `src/components/PengumumanEditor.tsx` (baru), `src/components/PengumumanIsi.tsx` (baru), `src/lib/pengumumanHtml.ts` (baru), `src/components/PengumumanPanel.tsx`, `src/lib/pengumuman.ts`, `src/pages/siswa/SiswaPengumumanStrip.tsx`, `src/styles/pengumuman.css`.
+- Tidak ada perubahan `firestore.rules`, Cloud Function, maupun `lib/html.ts`. Deploy: hosting LMS saja.
+- Antiregresi: §Pengumuman.Tampilan.
+
+## 2026-11-27 — Pengumuman ruang kelas + generate AI (ayah/bunda · ananda)
+
+- **Fitur baru:** tab Pengumuman di ruang kelas (kelas × mapel) aktif — bukan lagi placeholder.
+- **Isi:** judul + HTML kaya (paragraf, heading, daftar, penekanan) lewat editor TipTap (`MateriRichEditor`), disanitasi `bersihHtmlMateri`.
+- **Status:** draf / aktif (siswa hanya melihat aktif), opsi sematkan (pin) di atas daftar.
+- **Siswa:** strip pengumuman aktif di beranda (maks 5, pin di atas).
+- **AI (hanya `arif.azwar79@gmail.com` / UID yang sama dengan generate soal):** tombol «Tulis dengan AI» → Cloud Function `generatePengumumanLmsAi` menyusun pengumuman Islami hangat (sebutan ayah/bunda & ananda) dari informasi guru.
+- **Data:** koleksi `lms_pengumuman`. **Rules:** `firestore.rules` (deploy dulu). **CF:** `generatePengumumanLmsAi` di SDM01Penilaian.
+- File LMS: `src/types/pengumuman.ts`, `src/lib/pengumuman.ts`, `src/lib/generatePengumumanAi.ts`, `src/components/PengumumanPanel.tsx`, `src/styles/pengumuman.css`, `src/pages/KelasDetail.tsx`, `src/pages/siswa/SiswaPengumumanStrip.tsx`, `src/pages/siswa/SiswaBeranda.tsx`, `firestore.rules`.
+- File functions: `functions/generatePengumumanLmsAi.js`, `functions/index.js`.
+- Antiregresi: §Pengumuman.
+- **Deploy:** (1) `firestore:rules` (+ index komposit bila konsol meminta: `kelas+mapel+createdAt`, `kelas+aktif+createdAt`); (2) `functions:generatePengumumanLmsAi`; (3) hosting LMS.
+
+## 2026-11-27 — Dashboard tugas: angka «Terkumpul» tetap tampil saat Aktif guru / Selesai / Arsip
+
+- **Bug:** setelah tugas ditandai selesai, status diubah ke «Aktif guru», atau diarsipkan, kotak «Terkumpul» di kartu dashboard menjadi 0, padahal data pengumpulan dan daftar nilai masih ada.
+- **Sebab:** dashboard hanya memanggil `hitungTerkumpulTugasCache` untuk tugas berstatus `aktif_siswa`; selain itu memakai field `jumlahPengumpulan` yang selalu 0 (tidak pernah dinaikkan).
+- **Perbaikan:** hitung untuk `aktif_siswa`, `aktif_guru`, `selesai`, dan **arsip**. Hanya draf murni yang tetap 0.
+- File: `src/pages/TugasDashboard.tsx`, `src/lib/terkumpulTugas.ts`.
+- Antiregresi: §Tugas.Terkumpul butir 4 diperbarui.
+
+## 2026-11-26 — Baru: guru dapat membagikan nilai dan status tugas ke portal orang tua
+
+## 2026-11-27 — Bagikan tugas ke ortu: tenggat + status pengumpulan
+
+- Saat guru menekan «Bagikan ke orang tua», snapshot `lms_tugas_hasil_ortu` kini juga membawa:
+  - `tenggat` (Timestamp | null) dari dokumen tugas
+  - `statusKumpul` (`belum_kumpul` | `sudah_kumpul`) dari peta pengumpulan di halaman detail
+- Portal orang tua memakai field ini untuk menampilkan tenggat relatif dan membedakan «Belum dikumpulkan» vs «Menunggu penilaian».
+- File: `src/lib/riwayatTugasOrtu.ts`, `src/pages/TugasDetail.tsx`.
+- **Rules:** `firestore.rules` (repo SDM01Penilaian) — `hasOnly` + validasi field baru. Deploy rules dulu.
+- Antiregresi: §Tugas.Ortu diperluas (tenggat & statusKumpul).
+
 
 ### Latar
-- 7KAIH sebagian besar terjadi di luar sekolah, tanpa instrumen dan indikator resmi. Solusi: orang tua mengisi kuesioner singkat sekali per semester lewat portal-orangtua (tanpa menyebut nama program), jawabannya menjadi **usulan** level 1–4 per kebiasaan, wali kelas **wajib** meninjau dan mengonfirmasi ke `g7kaih`. Foto bukti opsional (JPEG, tanpa video), dihapus setelah rapor semester selesai.
-- Tahap A = sisi SDM01Penilaian (file ini). Tahap B = halaman di portal-orangtua (belum dikerjakan; portal belum bisa mengisi sampai Tahap B rilis).
-
-### Perubahan
-- `functions/loginOrtuPortal.js` (BARU) + `functions/aturanOrtuPortal.js` (BARU) + `functions/index.js` (lengkap, tambah export): Cloud Function `loginOrtuPortal` memverifikasi NISN di server (kunci 5 salah → 10 menit, `ortu_login_gagal/{siswaId}`) lalu menerbitkan custom token claim `ortuPortal`, `siswaId`, `kelas`, `nama` (uid `ortu_portal_{siswaId}`). Memakai aturan yang sama dengan `loginSiswaLms`.
-- `firestore.rules` (lengkap): `isLoggedIn()` kini juga menolak token `ortuPortal`; fungsi `isOrtuPortal()`; koleksi baru `kuesioner_rumah_gerbang` (wali kelas buka/tutup, baca publik) dan `kuesioner_rumah` (orang tua hanya dokumen anaknya, hanya saat gerbang dibuka, kunci jawaban 28 butir, nilai 0–3, cerita ≤ 500, foto ≤ 14; wali kelas hanya boleh mengubah `foto`, `fotoDihapusAt`, `ditinjauAt`, `ditinjauOleh`, `updatedAt`; tidak ada delete).
-- `storage.rules` (lengkap): `isLoggedIn()` menolak token `ortuPortal`; jalur `kuesioner_rumah/{ta}/{semester}/{kelas}/{siswaId}/{kebiasaanId}_{1|2}.jpg` (JPEG < 1,5 MB; orang tua tulis/hapus folder anaknya saat gerbang dibuka; baca: pemilik, admin, wali kelas; hapus massal: wali kelas/admin).
-- `src/types/kuesionerRumah.ts` (BARU): bank 28 pertanyaan (7 kebiasaan × 4, tiap kebiasaan punya butir negatif), skala frekuensi, tipe dokumen. `VERSI_BANK_KUESIONER = 1`.
-- `src/lib/kuesionerRumahRumus.ts` (BARU, murni): skor per butir (butir negatif dibalik), usulan level = rata-rata dibulatkan, < 2 butir terjawab → «belum teramati» (null, bukan level 1), penanda pola jawaban seragam (≥ 10 butir, semua sama), helper ID/path/validasi path foto.
-- `src/lib/kuesionerRumah.ts` (BARU): gerbang, muat isian per kelas, tandai ditinjau, URL foto, hapus foto periode.
-- `src/pages/akademik/KuesionerRumahPanel.tsx` (BARU) dan `src/pages/akademik/Kokurikuler.tsx` (lengkap): panel «Isian orang tua» di tab 7KAIH; tombol usulan hanya mengisi sel yang belum tersimpan, tetap harus menekan «Simpan 7KAIH». Bentuk dokumen `g7kaih` TIDAK berubah.
-- `scripts/cek-kuesioner-rumah.mjs` (BARU): uji rumus, bank, kesesuaian kunci dengan rules, validasi path foto, aturan login, penguncian.
-- `docs/DATA_MODEL.md` (lengkap): koleksi baru.
-
-### Deploy (urutan)
-1. `firebase deploy --only functions:loginOrtuPortal,firestore:rules,storage` (butuh peran Service Account Token Creator, sudah ada untuk `loginSiswaLms`, ANTIREGRESI §32).
-2. Hosting SDM01Penilaian.
-3. Tahap B (portal-orangtua) menyusul.
-
-### Belum diuji
-- Rules belum diuji di Firebase Emulator; uji manual: wali kelas buka gerbang, orang tua menulis dokumen anaknya (sukses) dan anak lain (ditolak), gerbang ditutup (ditolak), unggah foto > 1,5 MB (ditolak).
-
----
-
-## 2026-12-07 — Leger tab Rapor: rincian perhitungan per mapel + rapikan margin tabel (basis: package.json 0.1.0)
-
-### Latar
-- Laporan: di Leger Rapor kelas 5A nilai SAS «belum masuk» (Leger SAS menampilkan 98 untuk satu mapel, nilai rapor mapel itu tetap 94 = SLM). Tabel rapor juga menempel ke tepi kiri/kanan kartu.
-- Penyebab SAS tidak ikut: bila cakupan SAS mapel belum diatur (`asesmen_cakupan` jenis `sas` kosong), nilai SAS yang tercatat tidak dipakai di rapor (aturan sengaja, dijaga `cek-rapor-sas.mjs`). Leger tab SAS memakai semua TP semester saat cakupan kosong, sehingga angka SAS tampil di sana tetapi tidak di Rapor. Ini bukan salah hitung; yang kurang adalah petunjuk bagi wali kelas.
-
-### Perubahan
-- `src/lib/asesmenRumus.ts` (lengkap): tambah `rincianNilaiTp` + tipe `RincianTp` (uraian per TP: SLM, n, STS dipakai/tidak, SLM efektif, SAS tercatat dan dipakai/tidak, bobot, nilai TP); `SumberSas` diekspor; nilai SAS/STS tidak berhingga (NaN) diperlakukan kosong. **Rumus tidak berubah** (`nilaiAkhirPerTp`, `hitungSasMapel`, `nilaiSasMapel` identik hasilnya).
-- `src/pages/akademik/Leger.tsx` (lengkap): di tab Rapor angka nilai mapel dapat diklik → jendela rincian per TP (menandai «belum masuk cakupan SAS» bila ada SAS tercatat di luar cakupan). Margin tabel: kolom No dan Peringkat diberi jarak dari tepi kartu, kolom Nama sticky `left-12`.
-- Tidak mengubah rules, functions, Rapor, NilaiStsSas.
-
-### Deploy
-- Hanya hosting (`npm run build` + deploy hosting).
-
----
-
-## 2026-12-07 — Leger: tab Rapor (nilai akhir) di kanan SAS
-
-### Latar
-- Di leger nilai, wali kelas hanya melihat SLM / STS / SAS. Tab **SAS** menampilkan nilai asesmen SAS murni, **bukan** nilai yang dicetak di Rapor SAS.
-- Nilai rapor (akhir) = gabungan SLM + STS efektif + SAS per TP (`hitungNilaiAkhirTP` / `nilaiSasMapel`), lalu rata tertimbang bobot TP semester — sama dengan `hitungSasMapel` di `raporSas.ts`.
-
-### Keputusan (ANTIREGRESI §Nilai.Rumus.SlmSts75 butir 6)
-- Tab **SAS** tetap murni (tidak disamakan).
-- Tab baru **Rapor** di kanan SAS menampilkan nilai akhir rapor per mapel + total + rata-rata + peringkat.
-
-### Perubahan
-- `src/pages/akademik/Leger.tsx` (lengkap):
-  - `JenisLeger` = `slm | sts | sas | rapor`; query `?jenis=rapor`.
-  - Tab items: SLM | STS | SAS | **Rapor**.
-  - Muat data rapor: `getNilaiTPKelas` + `getNilaiAsesmenKelas(sts)` + `getNilaiAsesmenKelas(sas)` + `getCakupanTP(jenis=sas)` — selaras `muatSumberSas`.
-  - Hitung per mapel via `nilaiSasMapel` dari `asesmenRumus.ts` (satu sumber dengan cetak rapor).
-  - Subjudul dan keterangan header tabel menjelaskan perbedaan SAS vs Rapor.
-- Tidak mengubah rumus, rules, atau halaman Rapor/NilaiStsSas.
-
-### Deploy
-- Hanya hosting (`npm run build` + deploy hosting). Tidak perlu rules/functions.
-
----
-
-## 2026-12-04 — Rumus nilai TP: STS jadi tambahan penugasan SLM, bobot bawaan SLM 75% / SAS 25%, SAS maksimal 40% (basis: package.json 0.1.0)
-
-### Latar
-- STS (sumatif tengah semester) tidak ada dalam Kurikulum Merdeka; di aplikasi ini STS adalah **SLM yang dilaksanakan serentak** atas kebijakan sekolah. Fungsinya hanya konfirmasi dan penguatan SLM, bukan komponen dengan bobot sendiri.
-- Nilai rapor diperoleh dari **SLM dan SAS**. SLM adalah dasar karena bersumber dari banyak penugasan selama pembelajaran. SAS (satu penugasan) tidak boleh mengalahkan SLM: tidak semua TP di-SAS-kan dan tes tertulis yang soalnya belum teruji validitasnya kurang tepat sebagai penentu utama.
+Riwayat hasil tugas siswa belum bisa dilihat orang tua. Portal orang tua tidak memakai akun Firebase Auth (login kelas → nama anak → NISN), jadi portal tidak boleh membaca koleksi tugas mentah LMS. Dipakai pola yang sama dengan rapor STS dan Try Out TKA: guru menekan tombol, LMS menulis salinan, portal hanya membaca salinan itu.
 
 ### Yang berubah
-- **STS lebih tinggi dari SLM → ditambahkan sebagai SATU penugasan SLM lagi** ke rata-rata SLM TP itu (bobot setara rata-rata bobot penugasan SLM). Rumus: `SLM efektif = (SLM × n + STS) / (n + 1)`, n = jumlah penugasan SLM. Sebelumnya STS yang lebih tinggi **menggantikan** SLM sepenuhnya. STS yang sama atau lebih rendah tidak dipakai (tetap).
-- **n** diambil dari `slmKomponen` (SLM sinkron LMS) selama `slm` masih sama dengan rata-rata berbobot komponen (toleransi 0,1). SLM yang diketik/ditimpa guru (beda dari rata-rata komponen) atau tanpa rincian dihitung **1 penugasan**.
-- **Bobot bawaan nilai TP: SLM 75% + SAS 25%** (sebelumnya 60/40). Berlaku di rumus, form Setup TP, impor JSON/Excel/templat, salin TP antar kelas, dan prompt/penyaring `generateAi`.
-- **Batas SAS maksimal 40% (dipaksa)**; SLM = 100 − SAS (jadi SLM selalu ≥ 60%). Dipaksa di: rumus (`bobotSlmSasEfektif`, data lama/impor yang melanggar tetap terhitung benar), `saveTP`/`importTPBatch`/`salinTPKeKelas`, validasi form Setup TP, impor, dan penyaring hasil AI.
-- **SLM kosong → nilai TP kosong** (tidak berubah, kini sengaja): setiap guru wajib mengisi SLM; STS/SAS tanpa SLM tidak menghasilkan nilai. Tidak ada pengalihan STS menjadi SLM.
-- Halaman Nilai STS & SAS: petunjuk «Akhir» memakai rumus yang sama dengan Rapor SAS.
-- Rapor STS (laporan tengah semester) **tidak berubah**: tetap STS murni dengan bobot `tpBobot` cakupan.
-- Berkas contoh `docs/tp-import-kelas5-faseC.json`: 137 TP diubah dari 60/40 ke 75/25 agar impor ulang tidak mengembalikan bobot lama.
+- Di Tugas → Input nilai → Daftar nilai ada tombol **Bagikan ke orang tua** dan **Tarik dari orang tua**, di samping «Sinkron ke Penilaian».
+- Yang terlihat orang tua **hanya nilai dan status** per tugas. Catatan guru, poin perbaikan, riwayat percobaan, nilai per rubrik, dan bukti siswa tidak ikut.
+- Nilai yang dibagikan = nilai yang **dipakai** (kebijakan terbaik/terakhir), bukan percobaan terakhir.
+- Status: «Sudah dinilai», «Perlu perbaikan» (guru sedang membuka percobaan berikutnya), «Belum ada nilai».
+- Yang dibagikan hanya baris yang **sudah tersimpan**; draf yang belum disimpan tidak ikut. Sebelum membagikan, guru melihat ringkasan (berapa siswa bernilai, berapa belum ada nilai).
+- Bila nilai berubah, guru menekan **Bagikan ke orang tua** lagi (publikasi ulang menimpa salinan lama). «Tarik» menyembunyikan tugas dari portal tanpa menghapus data.
+- Data: koleksi baru `lms_tugas_hasil_ortu/{tugasId_siswaId}`. Tidak ada perubahan pada `lms_nilai_tugas`, `lms_pengumpulan`, maupun alur penilaian dan sinkron.
 
-### Berkas
-- `src/lib/akademikRumus.ts` (konstanta `BOBOT_SLM_DEFAULT`/`BOBOT_SAS_DEFAULT`/`BOBOT_SAS_MAKS`, `bobotSlmSasEfektif`, `jumlahSumberSlm`, `hitungSlmEfektif`, `hitungNilaiAkhirTP` + parameter `jumlahSumber`), `src/lib/asesmenRumus.ts`, `src/lib/akademik.ts`, `src/lib/tpImport.ts`, `src/types/akademik.ts` (komentar), `src/pages/akademik/SetupTp.tsx`, `src/pages/akademik/NilaiStsSas.tsx`, `functions/generateAi.js`.
-- Skrip baru: `scripts/migrasi-bobot-tp.mjs` (hitung dan migrasi bobot TP lama; dry-run bawaan, cadangan nilai lama, pulihkan) dan `scripts/cek-migrasi-bobot-tp.mjs`.
-- Uji diperbarui: `scripts/cek-rumus-akademik.mjs`, `scripts/cek-rapor-sas.mjs`, `scripts/cek-generate-ai.mjs`, dan satu uji di `scripts/cek-laporan-cetak.mjs` (nilai SAS dengan bobot bawaan 75/25).
+### Deploy
+1. `firestore.rules` (versi lengkap; salinan identik di SDM01Penilaian): `firebase deploy --only firestore:rules`. **Deploy rules lebih dulu**, sebelum tombol dipakai.
+2. Hosting LMS.
+3. Portal orang tua: lihat CHANGELOG portal-orangtua (halaman `riwayat-tugas.html`).
 
-### Yang perlu diketahui
-- **Data lama tidak berubah sendiri.** TP yang sudah tersimpan 60/40 tetap 60/40 sampai dimigrasi. Jalankan `node scripts/migrasi-bobot-tp.mjs --key=<kunci>` (dry-run: hanya menghitung), cek angkanya, lalu ulangi dengan `--apply`. Keputusan: semua TP dimigrasi ke 75/25 setelah jumlah yang terdampak diperiksa.
-- Rapor SAS dihitung dari data saat dibuka atau dicetak (`raporSas.ts`), jadi angka dapat bergeser setelah perubahan rumus dan migrasi bobot; rapor yang sudah dicetak di kertas tidak ikut berubah. Rapor STS tidak terpengaruh.
-- `functions/generateAi.js` berubah: perlu `firebase deploy --only functions` agar prompt dan penyaring TP bawaan AI (`generateTpAi`) memakai 75/25. Tanpa deploy, AI masih menyarankan 60/40 (tetap sah karena SAS = 40 adalah batas).
-- `firestore.rules` tidak diubah.
-- Fitur penyesuaian nilai minimal (batas bawah 65) **dibatalkan**; tidak ada kode untuk itu.
+### File
+- `src/lib/riwayatTugasOrtu.ts` (baru), `src/pages/TugasDetail.tsx`, `firestore.rules`
+- CHANGELOG.md, ANTIREGRESI.md §Tugas.Ortu
 
-## 2026-11-26 — firestore.rules: koleksi `lms_tugas_hasil_ortu` (nilai dan status tugas untuk portal orang tua)
+## 2026-11-26 — Perbaikan: nilai kelompok yang buktinya dikirim anggota (mewakili ketua) tidak lagi terpecah
 
-- Menambah blok `match /lms_tugas_hasil_ortu/{id}` di bagian LMS. Hanya penambahan; tidak ada aturan lain yang diubah.
-- Baca terbuka (portal orang tua tanpa Auth). Tulis: guru penugasan mapel×kelas atau admin; isi dibatasi nilai dan status (`hasOnly`).
-- `firestore.rules` identik dengan repo nitoe/lms. Detail fitur dan antiregresi: CHANGELOG/ANTIREGRESI nitoe/lms §Tugas.Ortu.
-- Deploy: `firebase deploy --only firestore:rules`.
+### Gejala
+Pada kelompok yang ketuanya tidak mengunggah bukti sedangkan satu anggota mengunggahnya (mewakili ketua), nilai di «Menilai per siswa» dan di «Daftar nilai» sering tidak sejalan: nilai yang diisi lewat baris anggota pengirim hanya masuk ke dirinya sendiri, ketua dan anggota lain tetap kosong atau berbeda, dan «Simpan kelompok» tidak ikut menyimpan pengirim. Tidak terjadi pada kelompok yang ketuanya mengunggah sendiri.
+
+### Penyebab
+Seluruh penyebaran nilai kelompok (draf, «Samakan», «Simpan kelompok», Predikat AI, usulan AI satuan) hanya mengenal **ketua** sebagai sumber. Padahal pada kelompok seperti ini bukti yang tampil di layar penilaian milik anggota pengirim, sehingga guru wajar mengisi nilai lewat barisnya. Setiap suntingan pada baris anggota diperlakukan «penyesuaian manual»: ia otomatis terlepas dari ketua, nilainya tidak menyebar, dan suntingan berikutnya pada ketua tidak lagi sampai kepadanya. Teks layar bahkan menyebutnya «ikut nilai ketua» sambil mengabaikannya.
+
+### Perbaikan
+- Istilah baru **penentu nilai kelompok** = ketua + anggota yang mewakili ketua (bila ada). Mengisi nilai pada salah satunya = mengisi nilai kelompok: tersebar ke penentu lain dan ke anggota yang belum disesuaikan, dan penentu tidak pernah «terlepas».
+- «Simpan kelompok» dan «Samakan anggota» tersedia juga dari baris anggota pengirim (tabel dan Menilai per siswa); «Simpan kelompok» menyimpan ketua, wakil, dan pengikut sekaligus.
+- Predikat AI dan «Terapkan» usulan AI dari baris wakil kini menyebar ke seluruh kelompok.
+- Tidak berubah: kelompok yang ketuanya mengunggah, anggota yang mengirim mandiri, kasus ambigu (lebih dari satu pengirim), anggota yang sengaja disesuaikan tetap terlepas, dan nilai tersimpan yang berbeda tidak ditimpa otomatis.
+- Aturan penyebaran dipindah ke modul murni `src/lib/nilaiKelompok.ts` (ada skenario uji). Tidak ada perubahan data, `firestore.rules`, maupun Cloud Function.
+
+### Deploy
+Hosting LMS saja.
+
+### File
+- `src/lib/nilaiKelompok.ts` (baru), `src/lib/draftNilaiTugas.ts`, `src/pages/TugasDetail.tsx`, `src/components/PenilaianTerpadu.tsx`
+- CHANGELOG.md, ANTIREGRESI.md §Tugas.Kelompok.Penentu
+
+## 2026-11-26 — Perbaikan: baris «Daftar nilai» tidak lagi macet di «Belum disimpan»
+
+### Gejala
+Di Tugas → Input nilai → Daftar nilai, setelah guru menekan «Simpan» pada satu siswa, nilai memang tersimpan, tetapi status baris tetap «Belum disimpan» (baris tetap kuning), tombol «Simpan» tetap aktif dan tidak berubah menjadi «✓ Tersimpan». Tombol hanya sebentar berubah «…» lalu kembali «Simpan», sehingga terlihat berkedip. Paling sering pada siswa yang sudah punya poin perbaikan (mis. hasil «Nilai bukti dengan AI» atau poin yang diisi di Menilai per siswa) dan pada anggota kelompok yang «Ikut nilai ketua».
+
+### Penyebab
+Sejak poin perbaikan ditambahkan, penentu status baris membandingkan **poin di draf** dengan **poin di server**. Draf hasil muat/muat ulang dan draf salinan ketua tidak membawa poin (tersimpan sebagai «tidak disentuh»), sedangkan snapshot server membawa poin yang sudah tersimpan. Hasilnya draf selalu dianggap «berbeda»: menyimpan tidak menyentuh poin, jadi perbedaan itu tidak pernah hilang. Ada pula dua pembangun draf yang berbeda (`muatNilai` dan `draftDariServer`) sehingga selisih ini tak terlihat.
+
+### Perbaikan
+- Poin hanya dibandingkan bila draf memang membawa poin. Draf tanpa poin = «poin tidak diubah», tidak lagi dianggap berbeda dari server.
+- Satu pembangun draf untuk muat data dan penentu status (`src/lib/draftNilaiTugas.ts`, modul murni tanpa Firebase/React, ada skenario ujinya).
+- Poin yang sudah tersimpan kini ikut terisi di kotak «Poin perbaikan» setelah muat ulang (sebelumnya tampak kosong walau sudah tersimpan). Siswa tanpa poin tetap tidak menulis `poinPerbaikan: []` saat nilai disimpan.
+- Tidak ada perubahan data, `firestore.rules`, maupun Cloud Function.
+
+### Deploy
+Hosting LMS saja.
+
+### File
+- `src/lib/draftNilaiTugas.ts` (baru), `src/pages/TugasDetail.tsx`
+- CHANGELOG.md, ANTIREGRESI.md §Tugas.StatusSimpan
+
+## 2026-11-26 — Multi-foto per bukti berlabel (siswa)
+
+### Latar
+Siswa tidak bisa menambahkan lebih dari satu foto per kartu bukti berlabel. Desain lama sengaja 1 kartu = 1 foto; multi-pilih hanya mengisi kartu yang diklik dan sisanya masuk antrian manual. Untuk tugas yang meminta beberapa sudut foto pada satu bukti (mis. «Foto hasil dari depan & samping»), siswa kesulitan.
+
+### Perilaku baru
+- Setiap kartu bukti boleh berisi **beberapa foto** (ditampilkan sebagai grid thumbnail di dalam kartu).
+- Total seluruh foto di tugas tetap **maksimal 10** (slot 1–10 tidak berubah).
+- Foto pertama tetap di slot primer bukti (kompatibel data lama). Foto tambahan memakai slot kosong; ownership dicatat di field baru opsional `buktiSlots` pada dokumen `lms_pengumpulan`.
+- AI penilaian dan tampilan guru membaca semua foto yang terdaftar di `buktiSlots[buktiId]` (fallback ke 1 foto per `bukti.slot` bila field tidak ada).
+- Dokumen pengumpulan lama tanpa `buktiSlots` tetap terbaca normal.
+- **Android Files / beberapa HP:** atribut `multiple` sering diabaikan bila pemilih lewat app Files (bukan Google Photos). Tombol di kartu tetap bertuliskan «Tambah foto» setelah foto pertama, sehingga siswa bisa membuka pemilih berulang kali (satu per satu) tanpa merasa «sudah diganti». Petunjuk singkat ditampilkan di atas daftar bukti.
+
+### Deploy
+1. `firestore.rules` (identik di LMS **dan** SDM01Penilaian): `firebase deploy --only firestore:rules`
+2. Hosting LMS.
+3. (Opsional tapi disarankan) Cloud Function `nilaiTugasLmsAi` agar AI ikut membaca multi-foto.
+
+### File
+- `src/lib/pengumpulan.ts`, `src/pages/siswa/PengumpulanSiswa.tsx`
+- `firestore.rules` (kedua repo)
+- CHANGELOG.md, ANTIREGRESI.md §Tugas.MultiFotoBukti
+
+## 2026-11-26 — Tugas bisa dikerjakan berulang + poin perbaikan terlihat siswa (Tahap A)
+
+### Latar
+- Tugas hanya bisa dikerjakan sekali: begitu guru menyimpan nilai, `firestore.rules` mengunci pengumpulan, dan kirim ulang menimpa dokumen lama (tanpa riwayat). Padahal sebagian tugas memang dirancang untuk diperbaiki berkali-kali agar siswa mencapai hasil maksimal, dan kesediaan memperbaiki adalah tolok ukur kesungguhan.
+
+### Perilaku baru
+- **Pengaturan tugas → «Kesempatan mengerjakan»**: satu kali saja (default; perilaku lama), sampai 2–5 kali mengerjakan, atau tanpa batas. Juga «Nilai yang dipakai»: nilai terbaik (default) atau percobaan terakhir. Tugas kelompok selalu satu kali (belum didukung).
+- **Siswa melihat aturannya** di penugasan: «Aturan mengerjakan», lencana «Percobaan ke-N dari M», dan di katalog lencana «Boleh diperbaiki».
+- **Poin perbaikan** (guru, di Menilai per siswa): satu poin per baris, terlihat siswa di kartu «Yang bisa kamu perbaiki». Kolom isian memberi contoh bahasa ramah anak SD beserta contohnya.
+- **«Minta perbaikan»** (guru): membuka percobaan berikutnya. Syarat: nilai sudah tersimpan, ada minimal satu poin perbaikan, dan kesempatan belum habis. Selama terbuka siswa bisa mengirim ulang; setelah guru menilai kiriman baru, perbaikan tertutup lagi dan guru bisa membukanya lagi.
+- **Riwayat**: nilai, predikat, komentar, dan poin tiap percobaan tersimpan (maks 20); siswa melihat «Perjalanan nilaimu», guru melihat «Percobaan ke-N dari M · riwayat 1→70, 2→85» dan petunjuk «Siswa sudah mengirim perbaikan — silakan dinilai».
+- **Nilai rapor**: `lms_nilai_tugas.nilai` = nilai yang dipakai (terbaik/terakhir), sehingga sinkron ke Penilaian tidak berubah dan Cloud Function tidak perlu di-deploy ulang.
+- **Perbaikan terkait:** cache foto «Menilai per siswa» kini ikut waktu kirim, jadi foto perbaikan tidak tertukar dengan foto lama.
+
+### Belum (rencana Tahap B)
+- Foto percobaan sebelumnya belum disimpan (hanya nilai, komentar, dan poin). Draf poin perbaikan oleh AI (harus disetujui guru dan berbahasa anak SD dengan contoh), penanda «sudah diperbaiki» per poin, dan indikator kesungguhan. Tugas kelompok.
+
+### Deploy
+- **`firestore.rules` berubah (identik di repo LMS dan SDM01Penilaian):** `firebase deploy --only firestore:rules`, lalu hosting LMS. Tidak ada perubahan Cloud Function.
+- File LMS: `firestore.rules`, `src/types/tugas.ts`, `src/lib/kesempatanTugas.ts` (baru), `src/lib/tugas.ts`, `src/lib/tugasSiswa.ts`, `src/lib/nilaiTugas.ts`, `src/pages/TugasDetail.tsx`, `src/components/PenilaianTerpadu.tsx`, `src/pages/siswa/SiswaTugas.tsx`. File Penilaian: `firestore.rules`.
+- Antiregresi: §Tugas.Kesempatan.
 
 ## 2026-11-25 — Bukti video: batas hanya dari ukuran, tidak lagi 1 menit
 

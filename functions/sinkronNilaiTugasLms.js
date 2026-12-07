@@ -6,6 +6,10 @@
  * - sts → nilai_sts.nilai (nilai tugas ini; last-write bila overwrite)
  * - sas → nilai_sas.nilai
  *
+ * Tugas yang PINDAH JENIS (mis. SLM → SAS) dibersihkan saat disinkron ulang: komponen tugas dicabut dari
+ * nilai_tp.slm, nilai_sts/nilai_sas lama turunan tugas ini di koleksi yang salah dihapus, dan untuk STS/SAS
+ * TP dimasukkan ke asesmen_cakupan (ANTIREGRESI §Sinkron.UbahJenis).
+ *
  * Sumber skor tugas: lms_nilai_tugas.nilai (0–100). TP dari lms_tugas.tpList.
  * Deploy: firebase deploy --only functions:sinkronNilaiTugasLms
  */
@@ -13,8 +17,11 @@ import { onCall, HttpsError } from 'firebase-functions/v2/https'
 import { getFirestore, FieldValue } from 'firebase-admin/firestore'
 import { logger } from 'firebase-functions'
 import {
+  bersihkanAsesmenLama,
+  bersihkanKomponenSlm,
   capPeriodeSlm,
   kumpulkanSkorSlm,
+  pastikanCakupanAsesmen,
   petakanRombelTujuan,
   resolveTpIds,
   tingkatanDariKelas,
@@ -158,6 +165,8 @@ export const sinkronNilaiTugasLms = onCall(
     })
     const rombel = []
     let agregatMeta = null
+    const bersih = { slmDiperbarui: 0, slmDihapus: 0, slmDilewatiManual: 0, asesmenDihapus: 0 }
+    const cakupan = { tpDitambah: 0, dokDibuat: 0 }
 
     for (const tj of tujuan) {
       const kelasT = tj.kelas
@@ -256,7 +265,52 @@ export const sinkronNilaiTugasLms = onCall(
           if (ops > 0) await batch.commit()
         }
       }
-      rombel.push({ kelas: kelasT, nTp: tpListT.length, ditulis: ditulis - ditulisAwal })
+      const ditulisRombel = ditulis - ditulisAwal
+
+      // STS/SAS: TP harus masuk asesmen_cakupan, kalau tidak Penilaian tidak menampilkan/menghitungnya.
+      if (jenis !== 'slm' && ditulisRombel > 0) {
+        const c = await pastikanCakupanAsesmen(db, {
+          jenis,
+          tpList: tpListT,
+          mapelUtama,
+          kelas: kelasT,
+          semester,
+          tahunAjaran,
+          uid,
+        })
+        cakupan.tpDitambah += c.tpDitambah
+        cakupan.dokDibuat += c.dokDibuat
+      }
+
+      // Bersihkan sisa jenis lama tugas ini (SLM ↔ STS/SAS, atau TP yang dilepas).
+      if (jenis !== 'slm') {
+        const b = await bersihkanKomponenSlm(db, {
+          sumberJenis: 'tugas',
+          sumberId: tugasId,
+          tpList: tpListT,
+          mapelUtama,
+          kelas: kelasT,
+          semester,
+          tahunAjaran,
+          uid,
+          muatHasil: () => kumpulkanSkorSlm(db, { kelas: kelasT, tpTargets: tpListT, semester, tahunAjaran }),
+        })
+        bersih.slmDiperbarui += b.diperbarui
+        bersih.slmDihapus += b.dihapus
+        bersih.slmDilewatiManual += b.dilewatiManual
+      }
+      const tpPerKelas = new Map([[kelasT, new Set(tpListT.map((t) => String(t.id)))]])
+      const a = await bersihkanAsesmenLama(db, {
+        sumberField: 'sumberTugasId',
+        sumberId: tugasId,
+        koleksiSaatIni: koleksi,
+        tpPerKelas,
+        semester,
+        tahunAjaran,
+      })
+      bersih.asesmenDihapus += a.dihapus
+
+      rombel.push({ kelas: kelasT, nTp: tpListT.length, ditulis: ditulisRombel })
     }
 
     if (jenis === 'slm') await capPeriodeSlm(tugasSnap.ref, tugas, semester, tahunAjaran)
@@ -273,6 +327,8 @@ export const sinkronNilaiTugasLms = onCall(
       rombel,
       rombelTanpaTp: tanpaTp,
       rombelTidakBerhak: tidakBerhak,
+      dibersihkan: bersih,
+      cakupan,
     }
     if (agregatMeta) {
       ringkas.agregat = {
@@ -289,7 +345,7 @@ export const sinkronNilaiTugasLms = onCall(
       updatedAt: FieldValue.serverTimestamp(),
     })
 
-    logger.info('sinkronNilaiTugasLms', { tugasId, jenis, ditulis, dilewati, uid, agregatMeta })
+    logger.info('sinkronNilaiTugasLms', { tugasId, jenis, ditulis, dilewati, uid, agregatMeta, bersih, cakupan })
 
     return {
       ok: true,

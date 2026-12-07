@@ -14,6 +14,11 @@
  * - Periode: dokumen yang sudah dicap `periodeSlm` (semester+tahun ajaran saat disinkron)
  *   tidak dihitung pada periode lain. Dokumen tanpa cap tetap dihitung (perilaku lama).
  * - Kuis: satu jawaban terbaru per siswa. Rincian komponen disimpan (slmKomponen).
+ *
+ * v3 (ANTIREGRESI §Sinkron.UbahJenis): sumber yang PINDAH JENIS (SLM → STS/SAS atau sebaliknya) tidak
+ * boleh meninggalkan nilai lama. `bersihkanKomponenSlm` mencabut komponen sumber itu dari nilai_tp.slm,
+ * `bersihkanAsesmenLama` menghapus nilai_sts/nilai_sas turunan sumber itu di koleksi yang salah, dan
+ * `pastikanCakupanAsesmen` memasukkan TP ke asesmen_cakupan (tanpa itu STS/SAS tidak dihitung rapor).
  */
 import { logger } from 'firebase-functions'
 import { FieldValue } from 'firebase-admin/firestore'
@@ -568,4 +573,201 @@ export async function capPeriodeSlm(ref, data, semester, tahunAjaran) {
   } catch (e) {
     logger.warn('capPeriodeSlm gagal', e)
   }
+}
+
+
+/* ==========================================================================
+   v3 — sumber pindah jenis / TP belum masuk cakupan (ANTIREGRESI §Sinkron.UbahJenis)
+   ========================================================================== */
+
+/**
+ * nilai_tp.slm masih «turunan LMS»? Sama dengan jumlahSumberSlm() di Penilaian: slm cocok dengan rata-rata
+ * berbobot slmKomponen (toleransi 0,1). Bila tidak cocok, guru menimpa nilai itu secara manual → jangan disentuh.
+ */
+export function slmMasihTurunanLms(dok) {
+  const komp = Array.isArray(dok?.slmKomponen) ? dok.slmKomponen : []
+  if (!komp.length) return false
+  const slm = parseFloat(String(dok.slm))
+  if (!Number.isFinite(slm)) return false
+  const bb = (k) => (typeof k.bobot === 'number' && k.bobot > 0 ? k.bobot : 1)
+  const tot = komp.reduce((a, k) => a + bb(k), 0)
+  if (tot <= 0) return false
+  const rata = komp.reduce((a, k) => a + Number(k.nilai) * bb(k), 0) / tot
+  return Math.abs(slm - rata) <= 0.1
+}
+
+/**
+ * Cabut komponen SATU sumber (tugas/kuis) dari nilai_tp.slm untuk TP-TP yang diberikan, lalu hitung ulang dari
+ * hasil agregasi terbaru (sumber itu sudah tidak SLM, jadi otomatis tidak ikut). Tidak ada komponen tersisa →
+ * dokumen dihapus (cara yang sama dengan Penilaian saat SLM dikosongkan). Dokumen yang SLM-nya sudah ditimpa
+ * guru (tidak lagi sama dengan rata-rata komponen) tidak diubah dan dilaporkan di `dilewatiManual`.
+ *
+ * @param {{sumberJenis: 'tugas'|'kuis', sumberId: string, tpList: {id: string, mapel?: string}[], mapelUtama: string,
+ *   kelas: string, semester: string, tahunAjaran: string, uid: string, muatHasil: () => Promise<object>}} p
+ */
+export async function bersihkanKomponenSlm(db, p) {
+  const kelasU = String(p.kelas).toUpperCase()
+  const tingkatan = tingkatanDariKelas(kelasU)
+  let diperbarui = 0
+  let dihapus = 0
+  let dilewatiManual = 0
+  let hasil = null
+  for (const tp of p.tpList) {
+    const mapel = tp.mapel || p.mapelUtama
+    const snap = await db
+      .collection('nilai_tp')
+      .where('tpId', '==', tp.id)
+      .where('mapel', '==', mapel)
+      .where('kelas', '==', kelasU)
+      .where('semester', '==', p.semester)
+      .where('tahunAjaran', '==', p.tahunAjaran)
+      .get()
+    let batch = db.batch()
+    let ops = 0
+    for (const d of snap.docs) {
+      const data = d.data()
+      const komp = Array.isArray(data.slmKomponen) ? data.slmKomponen : []
+      if (!komp.some((k) => k && k.jenis === p.sumberJenis && String(k.id) === String(p.sumberId))) continue
+      if (!slmMasihTurunanLms(data)) {
+        dilewatiManual++
+        continue
+      }
+      if (!hasil) hasil = await p.muatHasil()
+      const siswaId = String(data.siswaId || '')
+      const sisa = hasil.komponen.get(siswaId)?.get(String(tp.id)) || []
+      if (!sisa.length) {
+        batch.delete(d.ref)
+        dihapus++
+      } else {
+        const arr = hasil.skor.get(siswaId)?.get(String(tp.id)) || []
+        batch.update(d.ref, {
+          slm: nilaiBerbobot(sisa) ?? rataSkor(arr),
+          slmAgregat: {
+            metode: sisa.some((x) => x.bobot !== sisa[0].bobot) ? 'berbobot' : 'rata',
+            nTugas: sisa.filter((x) => x.jenis === 'tugas').length,
+            nKuis: sisa.filter((x) => x.jenis === 'kuis').length,
+            nKomponen: sisa.length,
+          },
+          slmKomponen: sisa.map((x) => ({ jenis: x.jenis, id: x.id, judul: x.judul, nilai: x.nilai, bobot: x.bobot })),
+          updatedAt: FieldValue.serverTimestamp(),
+          updatedBy: p.uid,
+        })
+        diperbarui++
+      }
+      ops++
+      if (ops >= 400) {
+        await batch.commit()
+        batch = db.batch()
+        ops = 0
+      }
+    }
+    if (ops > 0) await batch.commit()
+  }
+  return { diperbarui, dihapus, dilewatiManual, tingkatan }
+}
+
+/**
+ * Hapus nilai_sts / nilai_sas turunan SATU sumber yang kini salah tempat:
+ * - koleksi BERBEDA dari jenis sumber saat ini (mis. tugas dulu SAS, kini SLM atau STS), atau
+ * - koleksi yang sama tetapi TP-nya tidak lagi dilampirkan pada sumber (TP dilepas).
+ * Hanya dokumen bertanda `sumberField == sumberId` pada periode (semester + tahun ajaran) dan rombel tujuan ini.
+ * Dokumen yang ditulis sumber lain (last-write) atau diisi manual tidak punya tanda itu dan tidak disentuh.
+ *
+ * @param {{sumberField: 'sumberTugasId'|'sumberKuisId', sumberId: string, koleksiSaatIni: string,
+ *   tpPerKelas: Map<string, Set<string>>, semester: string, tahunAjaran: string}} p
+ */
+export async function bersihkanAsesmenLama(db, p) {
+  let dihapus = 0
+  for (const koleksi of ['nilai_sts', 'nilai_sas']) {
+    const snap = await db.collection(koleksi).where(p.sumberField, '==', p.sumberId).get()
+    let batch = db.batch()
+    let ops = 0
+    for (const d of snap.docs) {
+      const x = d.data()
+      if (String(x.semester) !== String(p.semester) || String(x.tahunAjaran) !== String(p.tahunAjaran)) continue
+      const kelasDok = String(x.kelas || '').toUpperCase()
+      const tpTujuan = p.tpPerKelas.get(kelasDok)
+      if (!tpTujuan) continue // rombel di luar tujuan sinkron ini
+      const salahKoleksi = koleksi !== p.koleksiSaatIni
+      const tpDilepas = !salahKoleksi && !tpTujuan.has(String(x.tpId))
+      if (!salahKoleksi && !tpDilepas) continue
+      batch.delete(d.ref)
+      dihapus++
+      ops++
+      if (ops >= 400) {
+        await batch.commit()
+        batch = db.batch()
+        ops = 0
+      }
+    }
+    if (ops > 0) await batch.commit()
+  }
+  return { dihapus }
+}
+
+/**
+ * Pastikan TP ada di asesmen_cakupan (mapel × kelas × semester × tahun ajaran × jenis). Penilaian hanya
+ * menghitung nilai STS/SAS untuk TP yang ada di cakupan (rapor, leger, dan halaman Nilai STS & SAS), jadi nilai
+ * yang disinkronkan tanpa cakupan «masuk» tetapi tidak terlihat/terhitung. TP ditambahkan ke dokumen yang ada
+ * (bobot relatif 1 untuk TP baru, bobot lama dipertahankan) atau dokumen baru dibuat. Tidak pernah mengurangi cakupan.
+ */
+export async function pastikanCakupanAsesmen(db, { jenis, tpList, mapelUtama, kelas, semester, tahunAjaran, uid }) {
+  const kelasU = String(kelas).toUpperCase()
+  const tingkatan = tingkatanDariKelas(kelasU)
+  const perMapel = new Map()
+  for (const tp of tpList) {
+    const m = String(tp.mapel || mapelUtama || '').trim()
+    if (!m) continue
+    if (!perMapel.has(m)) perMapel.set(m, [])
+    if (!perMapel.get(m).includes(String(tp.id))) perMapel.get(m).push(String(tp.id))
+  }
+  let tpDitambah = 0
+  let dokDibuat = 0
+  for (const [mapel, ids] of perMapel) {
+    const snap = await db
+      .collection('asesmen_cakupan')
+      .where('kelas', '==', kelasU)
+      .where('semester', '==', semester)
+      .where('tahunAjaran', '==', tahunAjaran)
+      .where('jenis', '==', jenis)
+      .get()
+    const ada = snap.docs.find((d) => String(d.data().mapel || '').trim() === mapel)
+    if (ada) {
+      const data = ada.data()
+      const lama = Array.isArray(data.tpIds) ? data.tpIds.map(String) : []
+      const baru = ids.filter((id) => !lama.includes(id))
+      if (!baru.length) continue
+      const bobot = {}
+      for (const id of lama) {
+        const n = Number(data.tpBobot?.[id])
+        bobot[id] = Number.isFinite(n) && n > 0 ? n : 1
+      }
+      for (const id of baru) bobot[id] = 1
+      await ada.ref.update({
+        tpIds: [...lama, ...baru],
+        tpBobot: bobot,
+        updatedAt: FieldValue.serverTimestamp(),
+        updatedBy: uid,
+      })
+      tpDitambah += baru.length
+    } else {
+      const bobot = {}
+      for (const id of ids) bobot[id] = 1
+      await db.collection('asesmen_cakupan').add({
+        mapel,
+        kelas: kelasU,
+        tingkatan,
+        semester,
+        tahunAjaran,
+        jenis,
+        tpIds: ids,
+        tpBobot: bobot,
+        createdAt: FieldValue.serverTimestamp(),
+        createdBy: uid,
+      })
+      tpDitambah += ids.length
+      dokDibuat++
+    }
+  }
+  return { tpDitambah, dokDibuat }
 }
