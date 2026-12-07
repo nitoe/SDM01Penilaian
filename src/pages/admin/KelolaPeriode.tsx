@@ -205,7 +205,7 @@ export default function KelolaPeriode({ profile }: { profile: AppUser }) {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 pb-16">
+    <div className="space-y-5 pb-16">
       <PageHeader
         back={{ to: '/admin', label: 'Administrasi' }}
         title="Kelola Periode Akademik"

@@ -5,6 +5,7 @@
 - Console menampilkan `ERR_QUIC_PROTOCOL_ERROR.QUIC_TOO_MANY_RTOS` dan `ERR_CONNECTION_TIMED_OUT` pada channel Write/Listen Firestore — gagal transport, bukan permission rules.
 
 ### Perubahan
+- `src/pages/admin/KelolaPeriode.tsx`: hapus `mx-auto max-w-3xl` pada wrapper halaman agar lebar penuh seperti halaman admin lain (Data Sekolah, Kelola Akun, Data Siswa); tidak lagi menyisakan ruang kosong kiri-kanan.
 - `src/lib/firebase.ts`: `experimentalAutoDetectLongPolling: true` agar SDK beralih long-polling bila WebChannel/QUIC bermasalah di jaringan pengguna.
 - `src/lib/periode.ts`:
   - Retry terbatas (3×, backoff) pada write/baca yang gagal karena jaringan.

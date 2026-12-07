@@ -2031,3 +2031,6 @@ Gejala: tugas SLM diubah menjadi SAS di LMS; nilai SLM lama tetap ada di Penilai
 4. **Rules:** `periode_akademik` write = `isAdmin()`; `config/akademik` write = `isAdmin()`. Timeout transport ≠ permission denied; jangan «memperbaiki» dengan melebarkan rules.
 5. **Uji regresi admin:** buka `/admin/periode`, edit periode default, ubah satu field tanggal rapor STS atau tanggal rapor kelas, Simpan — harus sukses atau menampilkan pesan parsial yang jelas; daftar periode memuat ulang nilai baru.
 
+## KelolaPeriode.Layout (2026-12-08)
+
+1. Wrapper halaman **Kelola Periode Akademik** memakai `className="space-y-5 pb-16"` (sama Data Sekolah / Kelola Akun / Data Siswa). **Jangan** mengembalikan `mx-auto max-w-3xl` — itu membuat kolom sempit di tengah dengan ruang kosong kiri-kanan pada layar lebar.
