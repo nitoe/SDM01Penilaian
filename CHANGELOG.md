@@ -1,3 +1,23 @@
+## 2026-12-07 — Ekstrakurikuler: hapus input dari Kelengkapan Rapor + tab Rekap kelas + rapikan filter
+
+### Keputusan
+- **Satu pintu input ekskul:** hanya menu Akademik → Ekstrakurikuler (pengampu / wali). Tab Ekstrakurikuler di Kelengkapan Rapor SAS dihapus agar tidak dobel dan membingungkan.
+- Rapor SAS tetap membaca `ekstrakurikuler_siswa` (tidak berubah).
+- **Rekap kelas** ditambahkan di menu Ekstrakurikuler agar wali/pengampu melihat kelengkapan seluruh siswa sebelum cetak rapor.
+
+### Perubahan
+- `src/pages/akademik/KelengkapanRapor.tsx` (lengkap): tab hanya Ketidakhadiran & Keputusan | Kokurikuler; hapus state/load/UI ekskul; filter kelas tidak berdempetan.
+- `src/pages/akademik/InputEkskul.tsx` (lengkap):
+  - Tab **Input nilai** | **Rekap kelas**.
+  - Filter Kegiatan / Kelas / Periode memakai grid `gap-4` (tidak berdempetan).
+  - Form input & daftar nilai: jarak antar kontrol diperlebar.
+  - Rekap: tabel No · Nama · Kegiatan · Predikat · Deskripsi · Aksi; chip ringkasan (siswa terisi / total isian); filter kegiatan opsional («Semua kegiatan»).
+
+### Deploy
+- Hanya hosting. Tidak perlu rules/functions.
+
+---
+
 ## 2026-12-07 — Leger tab Rapor: rincian perhitungan per mapel + rapikan margin tabel (basis: package.json 0.1.0)
 
 ### Latar

@@ -1983,3 +1983,11 @@ Jangan memaksa satu kolom sempit di desktop.
 5. QR dibuat oleh `src/lib/qrKode.ts` (tanpa dependensi; jangan menambah paket QR hanya untuk ini). Batas 106 byte UTF-8 (versi 1–6, level M); teks lebih panjang → `buatMatriksQr` melempar galat dan cetak jatuh ke keterangan «tersedia di LMS» (`kotakQr` mengembalikan kosong). Bila batas ini perlu dinaikkan, tambah tabel versi (data/EC/blok) dan pola alignment untuk versi ≥ 7 (termasuk bit informasi versi) — jangan mengubah sebagian.
 6. QR hanya untuk tautan publik yang aman dicetak: YouTube (`youtu.be/{id}`) dan audio dari tautan luar tanpa `storagePath`. URL file Storage (bertoken) TIDAK dicetak dan TIDAK dijadikan QR.
 7. **Tes (wajib bila `qrKode.ts` diubah):** buat matriks untuk beberapa teks (pendek, ±43, ±90, 106 byte, UTF-8) pada ke-8 mask, render ke gambar dengan zona tenang 4 modul, lalu pindai dengan pemindai QR sungguhan (mis. jsQR); hasilnya harus sama persis dengan teks. Tes manual: cetak PDF materi berisi video YouTube, pindai dari layar/kertas dengan HP.
+
+## §Ekskul.SatuPintu — input hanya di menu Ekstrakurikuler (2026-12-07)
+
+1. **Input & hapus nilai** `ekstrakurikuler_siswa` hanya lewat `InputEkskul` (route `/akademik/ekskul`). Jangan mengembalikan tab/form ekskul di `KelengkapanRapor`.
+2. **Kelengkapan Rapor SAS** hanya absensi + kokurikuler (+ keputusan semester 2). Rapor cetak tetap membaca `getEkskulSiswaKelas` / `ekskulUntukRapor`.
+3. **Rekap kelas** ada di tab Rekap pada halaman yang sama (`InputEkskul`); jangan membuat halaman rekap terpisah tanpa alasan.
+4. Filter UI (Kegiatan / Kelas / Periode) memakai grid dengan `gap` cukup agar tidak berdempetan di desktop maupun mobile.
+
