@@ -130,8 +130,32 @@ export default function KelolaPeriode({ profile }: { profile: AppUser }) {
       await muat()
     } catch (err) {
       console.error(err)
-      setGalat('Gagal menyimpan periode.')
-      setGalatDetail(err instanceof Error ? err.message : String(err))
+      const detail = err instanceof Error ? err.message : String(err)
+      // Pesan dari simpanPeriode sudah menjelaskan bila write utama berhasil
+      // tetapi sinkron config gagal — tampilkan apa adanya.
+      const partialOk = /sudah tersimpan/i.test(detail)
+      setGalat(
+        partialOk
+          ? 'Periode tersimpan sebagian (lihat detail).'
+          : /timeout|QUIC|UNAVAILABLE|network|offline|deadline/i.test(detail)
+            ? 'Gagal menyimpan karena masalah koneksi ke Firestore.'
+            : 'Gagal menyimpan periode.',
+      )
+      setGalatDetail(
+        partialOk
+          ? detail
+          : /timeout|QUIC|UNAVAILABLE|network|offline|deadline/i.test(detail)
+            ? `${detail}\n\nCoba: (1) muat ulang halaman, (2) pastikan Wi-Fi/data stabil, (3) simpan ulang. Jika sering muncul, coba jaringan lain atau nonaktifkan VPN/ad-blocker sementara.`
+            : detail,
+      )
+      // Jika write utama sudah berhasil, muat ulang daftar agar UI selaras
+      if (partialOk) {
+        try {
+          await muat()
+        } catch {
+          /* abaikan */
+        }
+      }
     } finally {
       setBusy(false)
     }

@@ -26,8 +26,16 @@ export const auth = getAuth(app)
 // ignoreUndefinedProperties: normalizeSiswa() menghasilkan field `undefined` untuk kolom
 // yang kosong. Tanpa opsi ini setDoc/set melempar "Unsupported field value: undefined".
 // initializeFirestore hanya boleh dipanggil sekali per app (HMR → pakai getFirestore).
+//
+// experimentalAutoDetectLongPolling: di beberapa jaringan (termasuk yang memblokir/
+// mengganggu QUIC/HTTP3) channel WebChannel Firestore gagal dengan
+// ERR_QUIC_PROTOCOL_ERROR / CONNECTION_TIMED_OUT. Auto-detect beralih ke long-polling
+// bila WebChannel bermasalah, tanpa memaksa long-polling di jaringan yang stabil.
 export const db = isNewApp
-  ? initializeFirestore(app, { ignoreUndefinedProperties: true })
+  ? initializeFirestore(app, {
+      ignoreUndefinedProperties: true,
+      experimentalAutoDetectLongPolling: true,
+    })
   : getFirestore(app)
 export const storage = getStorage(app)
 export { firebaseConfig }

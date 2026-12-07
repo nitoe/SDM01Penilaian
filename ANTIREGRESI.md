@@ -2022,3 +2022,12 @@ Gejala: tugas SLM diubah menjadi SAS di LMS; nilai SLM lama tetap ada di Penilai
 6. **Batas yang diketahui:** TP yang dilepas dari tugas SLM tidak dibersihkan; tugas diubah ke «latihan» tidak bisa dibersihkan (function menolak latihan); dua tugas SAS pada TP sama saling menimpa (last-write).
 7. **Uji:** `node functions/uji/sinkronUbahJenis.uji.mjs` (wajib bila `agregasiSlmLms.js` atau kedua function sinkron diubah). Function utuh belum dijalankan di Firebase asli; setelah deploy, uji manual: tugas SLM → sinkron → ubah ke SAS → sinkron → nilai SLM tugas itu hilang dari Penilaian, SAS tampil di Nilai STS & SAS dan TP tercentang di materi diujikan.
 8. **Urutan deploy:** functions DAHULU, baru hosting LMS.
+
+## Periode.Simpan.TitiMangsa (2026-12-08)
+
+1. **Simpan tanggal rapor (titi mangsa) di Kelola Periode wajib berhasil menulis dokumen `periode_akademik/{id}` lebih dulu.** Sinkron ke `config/akademik` dan batch matikan default lain adalah langkah sekunder. Kegagalan sekunder tidak boleh mengesankan bahwa tanggal periode tidak tersimpan — UI harus menjelaskan status parsial.
+2. **Jangan hapus `experimentalAutoDetectLongPolling` di `firebase.ts` tanpa alasan kuat.** Opsi ini meredam gagal WebChannel/QUIC (`ERR_QUIC_PROTOCOL_ERROR`, `CONNECTION_TIMED_OUT`) di jaringan yang tidak stabil terhadap HTTP/3.
+3. **Saat mengedit periode yang sudah default, jangan wajib batch-update seluruh koleksi** hanya untuk memperbarui titi mangsa — cukup `setDoc` dokumen itu + sinkron config.
+4. **Rules:** `periode_akademik` write = `isAdmin()`; `config/akademik` write = `isAdmin()`. Timeout transport ≠ permission denied; jangan «memperbaiki» dengan melebarkan rules.
+5. **Uji regresi admin:** buka `/admin/periode`, edit periode default, ubah satu field tanggal rapor STS atau tanggal rapor kelas, Simpan — harus sukses atau menampilkan pesan parsial yang jelas; daftar periode memuat ulang nilai baru.
+

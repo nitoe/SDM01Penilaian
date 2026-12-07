@@ -1,3 +1,26 @@
+## 2026-12-08 — Fix simpan Periode Akademik (titi mangsa rapor) + ketahanan koneksi Firestore
+
+### Latar
+- Admin gagal menyimpan perubahan tanggal titi mangsa rapor di **Kelola Periode Akademik** (edit semester aktif).
+- Console menampilkan `ERR_QUIC_PROTOCOL_ERROR.QUIC_TOO_MANY_RTOS` dan `ERR_CONNECTION_TIMED_OUT` pada channel Write/Listen Firestore — gagal transport, bukan permission rules.
+
+### Perubahan
+- `src/lib/firebase.ts`: `experimentalAutoDetectLongPolling: true` agar SDK beralih long-polling bila WebChannel/QUIC bermasalah di jaringan pengguna.
+- `src/lib/periode.ts`:
+  - Retry terbatas (3×, backoff) pada write/baca yang gagal karena jaringan.
+  - `simpanPeriode`: tulis dokumen periode dulu; sinkron default lain + `config/akademik` dipisah. Jika langkah sinkron gagal setelah write utama sukses, error menjelaskan bahwa tanggal periode sudah tersimpan.
+  - Skip batch «matikan default lain» bila dokumen yang disimpan sudah `isDefault` (kurangi write saat hanya mengubah titi mangsa).
+  - `sinkronConfigDariPeriode` menulis ulang field tanggal legacy (termasuk null) agar pengosongan/perubahan titi mangsa ikut ke path legacy.
+- `src/pages/admin/KelolaPeriode.tsx`: pesan galat membedakan timeout/QUIC vs kegagalan parsial; muat ulang daftar bila write utama sudah berhasil.
+
+### Deploy
+- Hanya hosting (tidak ada perubahan rules/functions). `npm run build` lalu deploy hosting.
+
+### Catatan
+- Jika timeout masih muncul setelah deploy: muat ulang halaman, coba jaringan lain / nonaktifkan VPN sebentar, lalu simpan ulang. Rules `periode_akademik` dan `config/akademik` sudah mengizinkan write admin.
+
+---
+
 ## 2026-12-08 — Kelengkapan Rapor: tab Pelengkap Rapor (cover, identitas siswa, petunjuk, keterangan pindah), kokurikuler dikeluarkan, narasi «Rapor SAS» diperbaiki (basis: package.json 0.1.0)
 
 ### Latar
