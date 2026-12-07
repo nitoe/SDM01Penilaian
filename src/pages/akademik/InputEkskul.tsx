@@ -37,6 +37,7 @@ import {
 } from '../../types/raporData'
 import { Notice, Spinner, btnGhost, btnPrimary, inputCls, selectCls, useToast } from './shared'
 
+type TabUtama = 'kerja' | 'pengaturan'
 type ModeHalaman = 'peserta' | 'nilai' | 'template' | 'rekap'
 
 type BarisNilai = {
@@ -64,9 +65,13 @@ type BarisNilai = {
 export default function InputEkskul({ profile }: { profile: AppUser }) {
   const admin = isAdminRole(profile.role)
   const periodeAk = usePeriodeAkademik()
-  const { wali } = kelasSaya(profile)
   const toast = useToast()
 
+  // Stabilkan wali: kelasSaya() selalu return array baru → loop useCallback/useEffect
+  const waliKey = (profile.waliKelas ?? []).join('|')
+  const wali = useMemo(() => kelasSaya(profile).wali, [waliKey]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const [tabUtama, setTabUtama] = useState<TabUtama>('kerja')
   const [mode, setMode] = useState<ModeHalaman>('peserta')
   const [master, setMaster] = useState<Ekstrakurikuler[] | null>(null)
   const [pengajuanSaya, setPengajuanSaya] = useState<string[]>([])
@@ -110,16 +115,16 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
   const isPengampuKegiatan = Boolean(ekskulAktif && (ekskulAktif.pengampuUids ?? []).includes(profile.uid))
 
   const kelasBolehFilter = useMemo(() => {
-    if (admin || isPengampu) return [...SEMUA_KELAS]
+    if (admin || isPengampu) return SEMUA_KELAS as unknown as string[]
     return wali
   }, [admin, isPengampu, wali])
 
   useEffect(() => {
-    if (!kelasFilter && kelasBolehFilter[0]) setKelasFilter(kelasBolehFilter[0])
-    else if (kelasFilter && !kelasBolehFilter.includes(kelasFilter as (typeof SEMUA_KELAS)[number])) {
-      setKelasFilter(kelasBolehFilter[0] || '')
-    }
-  }, [kelasBolehFilter, kelasFilter])
+    setKelasFilter((prev) => {
+      if (prev && kelasBolehFilter.includes(prev)) return prev
+      return kelasBolehFilter[0] || ''
+    })
+  }, [kelasBolehFilter])
 
   const muatMaster = useCallback(async () => {
     try {
@@ -190,11 +195,10 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
     }
   }, [isPengampu, admin])
 
-  const muatPeserta = useCallback(async () => {
+  const muatPesertaDocs = useCallback(async () => {
     if (!periode || !ekskulId) {
       setPesertaDocs([])
-      setBaris([])
-      setCentangPeserta({})
+      setGalatNilai('')
       return
     }
     setMemuat(true)
@@ -204,64 +208,54 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
       if (isPengampuKegiatan || admin) {
         docs = await getEkskulSiswaByEkskul(ekskulId, periode)
       } else {
-        // Wali non-pengampu: hanya kelas yang diwalikan
         const perKelas = await Promise.all(
           wali.map((k) => getEkskulSiswaKelas(k, periode, ekskulId)),
         )
         docs = perKelas.flat()
       }
       setPesertaDocs(docs)
-
-      const namaMap = new Map<string, string>()
-      for (const s of semuaSiswa ?? []) namaMap.set(s.id, s.nama)
-      for (const s of siswaKelas ?? []) namaMap.set(s.id, s.nama)
-
-      setBaris(
-        docs
-          .map((d) => {
-            const pred = levelKePredikat(d.level as LevelEkskul)
-            const belum = d.level === 4 || !String(d.deskripsi ?? '').trim()
-            return {
-              siswaId: d.siswaId,
-              nama: namaMap.get(d.siswaId) || d.nama || d.siswaId,
-              kelas: d.kelas,
-              docId: d.id,
-              predikat: (belum ? '' : pred || '') as PredikatEkskul | '',
-              deskripsi: d.deskripsi || '',
-              dirty: false,
-            }
-          })
-          .sort((a, b) => a.kelas.localeCompare(b.kelas, 'id') || a.nama.localeCompare(b.nama, 'id')),
-      )
-
-      // Centang peserta untuk kelas filter aktif
-      const setIds = new Set(docs.map((d) => d.siswaId))
-      const c: Record<string, boolean> = {}
-      for (const s of siswaKelas ?? []) c[s.id] = setIds.has(s.id)
-      setCentangPeserta(c)
     } catch (err) {
       console.error(err)
       setPesertaDocs([])
-      setBaris([])
       setGalatNilai(
         'Gagal memuat peserta. Pastikan Anda pengampu kegiatan ini atau wali kelas, dan rules/index sudah di-deploy.',
       )
     } finally {
       setMemuat(false)
     }
-  }, [
-    periode,
-    ekskulId,
-    isPengampuKegiatan,
-    admin,
-    wali,
-    semuaSiswa,
-    siswaKelas,
-  ])
+  }, [periode, ekskulId, isPengampuKegiatan, admin, wali])
 
   useEffect(() => {
-    void muatPeserta()
-  }, [muatPeserta])
+    void muatPesertaDocs()
+  }, [muatPesertaDocs])
+
+  useEffect(() => {
+    const namaMap = new Map<string, string>()
+    for (const s of semuaSiswa ?? []) namaMap.set(s.id, s.nama)
+    for (const s of siswaKelas ?? []) namaMap.set(s.id, s.nama)
+    setBaris(
+      pesertaDocs
+        .map((d) => {
+          const pred = levelKePredikat(d.level as LevelEkskul)
+          const belum = d.level === 4 || !String(d.deskripsi ?? '').trim()
+          return {
+            siswaId: d.siswaId,
+            nama: namaMap.get(d.siswaId) || d.nama || d.siswaId,
+            kelas: d.kelas,
+            docId: d.id,
+            predikat: (belum ? '' : pred || '') as PredikatEkskul | '',
+            deskripsi: d.deskripsi || '',
+            dirty: false,
+          }
+        })
+        .sort((a, b) => a.kelas.localeCompare(b.kelas, 'id') || a.nama.localeCompare(b.nama, 'id')),
+    )
+    const setIds = new Set(pesertaDocs.map((d) => d.siswaId))
+    const c: Record<string, boolean> = {}
+    for (const s of siswaKelas ?? []) c[s.id] = setIds.has(s.id)
+    setCentangPeserta(c)
+  }, [pesertaDocs, siswaKelas, semuaSiswa])
+
 
   /** Sinkron template draft saat kegiatan berubah. */
   useEffect(() => {
@@ -362,7 +356,7 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
           ? `Peserta disimpan (+${toSave.length} / −${toDelete.length}).`
           : 'Tidak ada perubahan peserta.',
       )
-      await muatPeserta()
+      await muatPesertaDocs()
     } catch (err) {
       console.error(err)
       toast.show('Gagal menyimpan peserta. Periksa hak akses (pengampu/wali).', true)
@@ -411,7 +405,7 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
         })),
       )
       toast.show(`${dirty.length} nilai tersimpan.`)
-      await muatPeserta()
+      await muatPesertaDocs()
     } catch (err) {
       console.error(err)
       toast.show('Gagal menyimpan nilai.', true)
@@ -448,15 +442,19 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
     return master.filter((m) => m.aktif && !(m.pengampuUids ?? []).includes(profile.uid))
   }, [master, profile.uid])
 
-  const tabItems: TabItem[] = useMemo(() => {
-    const base: TabItem[] = [
-      { id: 'peserta', label: 'Peserta' },
-      { id: 'nilai', label: 'Nilai' },
-      { id: 'template', label: 'Template capaian' },
-      { id: 'rekap', label: 'Rekap' },
-    ]
-    return base
-  }, [])
+  const tabUtamaItems: TabItem[] = [
+    { id: 'kerja', label: 'Kerja' },
+    { id: 'pengaturan', label: 'Pengaturan' },
+  ]
+  const tabItems: TabItem[] = [
+    { id: 'peserta', label: 'Peserta' },
+    { id: 'nilai', label: 'Nilai' },
+    { id: 'rekap', label: 'Rekap' },
+  ]
+  const tabAturItems: TabItem[] = [
+    { id: 'pengampu', label: 'Ajukan pengampu' },
+    { id: 'template', label: 'Template capaian' },
+  ]
 
   const nDirty = baris.filter((b) => b.dirty).length
   const nSudahNilai = baris.filter((b) => b.predikat && b.deskripsi.trim()).length
@@ -471,18 +469,41 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
         title="Ekstrakurikuler"
         subtitle={
           admin
-            ? 'Pantauan peserta dan nilai. Template capaian dapat diubah admin atau pengampu.'
-            : isPengampu || isWali
-              ? 'Daftarkan peserta kegiatan → isi nilai di tabel (lintas kelas untuk pengampu) → atur template capaian C/B/A.'
-              : 'Ajukan diri sebagai pengampu. Setelah admin menyetujui, daftarkan peserta dan isi nilai.'
+            ? 'Tab Kerja: peserta & nilai. Tab Pengaturan: pengampu & template.'
+            : 'Tab Kerja untuk peserta/nilai harian. Tab Pengaturan (ajukan pengampu, template) jarang dipakai.'
         }
       />
 
       {galat && <Notice tone="error">{galat}</Notice>}
       {master === null && <Spinner />}
 
-      {!admin && master && bisaDiajukan.length > 0 && (
-        <section className="card-soft space-y-3 p-4">
+      {master && (
+        <Tabs
+          items={tabUtamaItems}
+          aktif={tabUtama}
+          onUbah={(id) => {
+            const next = id as TabUtama
+            setTabUtama(next)
+            if (next === 'kerja' && mode === 'template') setMode('peserta')
+            if (next === 'pengaturan' && mode !== 'template') setMode('peserta')
+          }}
+          ariaLabel="Ekstrakurikuler"
+        >
+          {tabUtama === 'pengaturan' && (
+            <div className="space-y-4">
+              <Tabs
+                items={tabAturItems}
+                aktif={mode === 'template' ? 'template' : 'pengampu'}
+                onUbah={(id) => setMode(id === 'template' ? 'template' : 'peserta')}
+                ariaLabel="Pengaturan"
+              >
+                {(mode !== 'template') && (
+                  <div className="space-y-4">
+                    <p className="text-[12.5px] text-muted">
+                      Ajukan diri sebagai pengampu. Setelah disetujui admin, kelola peserta di tab Kerja.
+                    </p>
+      {!admin && bisaDiajukan.length > 0 && (
+        <div className="space-y-3">
           <div>
             <h3 className="text-[14px] font-semibold text-slate-900">Ajukan sebagai pengampu</h3>
             <p className="mt-0.5 text-[12px] text-muted">
@@ -533,10 +554,92 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
               )
             })}
           </div>
-        </section>
-      )}
+        </div>
+                )}
 
-      {bisaKelola && master && (
+
+                    {isPengampu && (
+                      <div className="card-soft p-4">
+                        <p className="text-[12px] font-semibold text-slate-800">Anda pengampu</p>
+                        <ul className="mt-2 list-inside list-disc text-[12.5px] text-slate-700">
+                          {ampu.map((e) => (
+                            <li key={e.id}>{e.nama}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {!admin && bisaDiajukan.length === 0 && !isPengampu && (
+                      <Notice>Tidak ada kegiatan untuk diajukan, atau master belum diisi admin.</Notice>
+                    )}
+                  </div>
+                )}
+                {mode === 'template' && (
+                  <div className="space-y-4">
+                    <p className="text-[12.5px] text-muted">
+                      Template deskripsi capaian per predikat (C / B / A). Dipakai otomatis saat mengisi nilai.
+                    </p>
+                    <label className="block max-w-md">
+                      <span className="mb-1.5 block text-[11px] font-medium text-slate-600">Kegiatan</span>
+                      <select
+                        className={`${selectCls} w-full`}
+                        value={ekskulId}
+                        onChange={(e) => setEkskulId(e.target.value)}
+                      >
+                        <option value="">— Pilih kegiatan —</option>
+                        {daftarPilih.map((m) => (
+                          <option key={m.id} value={m.id}>{m.nama}</option>
+                        ))}
+                      </select>
+                    </label>
+                    {!ekskulId && <Notice tone="warn">Pilih kegiatan untuk melihat atau mengubah template.</Notice>}
+                    {ekskulAktif && (
+                      <>
+                        {!isPengampuKegiatan && !admin && (
+                          <Notice tone="warn">
+                            Anda bukan pengampu «{ekskulAktif.nama}». Template hanya bisa dilihat.
+                          </Notice>
+                        )}
+                        <div className="card-soft space-y-4 p-4">
+                          {PREDIKAT_EKSKUL.map((p) => (
+                            <label key={p} className="block">
+                              <span className="mb-1.5 block text-[12px] font-semibold text-slate-700">
+                                Predikat {p} · {EKS_LEVEL_LABEL[predikatKeLevel(p) - 1]}
+                              </span>
+                              <textarea
+                                rows={2}
+                                maxLength={BATAS_EKSKUL_DESKRIPSI}
+                                className={`${inputCls} w-full`}
+                                value={templateDraft[p]}
+                                disabled={!admin && !isPengampuKegiatan}
+                                onChange={(e) =>
+                                  setTemplateDraft((d) => ({ ...d, [p]: e.target.value }))
+                                }
+                                placeholder={`Deskripsi capaian predikat ${p}…`}
+                              />
+                            </label>
+                          ))}
+                        </div>
+                        {(admin || isPengampuKegiatan) && (
+                          <button
+                            type="button"
+                            className={btnPrimary}
+                            disabled={sibuk}
+                            onClick={() => void simpanTemplate()}
+                          >
+                            {sibuk ? 'Menyimpan…' : 'Simpan template capaian'}
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
+              </Tabs>
+            </div>
+          )}
+
+          {tabUtama === 'kerja' && (
+            <div className="space-y-4">
+{bisaKelola && (
         <>
           <div className="card-soft grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3">
             <label className="block min-w-0">
@@ -784,52 +887,6 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
               )}
 
               {/* ── TEMPLATE ── */}
-              {mode === 'template' && (
-                <div className="space-y-4">
-                  <p className="text-[12.5px] text-muted">
-                    Template deskripsi capaian per predikat (C / B / A). Dipakai otomatis saat mengisi
-                    nilai. Pengampu kegiatan ini dan admin dapat mengubahnya.
-                  </p>
-                  {!isPengampuKegiatan && !admin && (
-                    <Notice tone="warn">
-                      Anda bukan pengampu «{ekskulAktif?.nama}». Template hanya bisa dilihat; minta
-                      pengampu atau admin untuk mengubahnya.
-                    </Notice>
-                  )}
-                  <div className="card-soft space-y-4 p-4">
-                    {PREDIKAT_EKSKUL.map((p) => (
-                      <label key={p} className="block">
-                        <span className="mb-1.5 block text-[12px] font-semibold text-slate-700">
-                          Predikat {p} · {EKS_LEVEL_LABEL[predikatKeLevel(p) - 1]}
-                        </span>
-                        <textarea
-                          rows={2}
-                          maxLength={BATAS_EKSKUL_DESKRIPSI}
-                          className={`${inputCls} w-full`}
-                          value={templateDraft[p]}
-                          disabled={admin ? false : !isPengampuKegiatan}
-                          onChange={(e) =>
-                            setTemplateDraft((d) => ({ ...d, [p]: e.target.value }))
-                          }
-                          placeholder={`Contoh deskripsi capaian untuk predikat ${p}…`}
-                        />
-                      </label>
-                    ))}
-                  </div>
-                  {(admin || isPengampuKegiatan) && (
-                    <button
-                      type="button"
-                      className={btnPrimary}
-                      disabled={sibuk}
-                      onClick={() => void simpanTemplate()}
-                    >
-                      {sibuk ? 'Menyimpan…' : 'Simpan template capaian'}
-                    </button>
-                  )}
-                </div>
-              )}
-
-              {/* ── REKAP ── */}
               {mode === 'rekap' && (
                 <div className="space-y-4">
                   {memuat && <Spinner />}
@@ -893,6 +950,12 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
             </Tabs>
           )}
         </>
+      )}
+
+
+            </div>
+          )}
+        </Tabs>
       )}
 
       {toast.node}

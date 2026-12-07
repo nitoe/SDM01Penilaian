@@ -1,3 +1,22 @@
+## 2026-12-07 — Ekskul: perbaiki loop render + layout tab Kerja/Pengaturan
+
+### Loop
+- Penyebab: `kelasSaya()` mengembalikan array baru setiap render → `wali` berubah → `muatPeserta` dibuat ulang → `useEffect` setState → loop.
+- Perbaikan: `wali` distabilkan dengan `waliKey`; muat peserta hanya bergantung `ekskulId`/periode/`wali` stabil; baris nilai diturunkan di effect terpisah tanpa fetch ulang.
+
+### Layout
+- Tab atas **Kerja** | **Pengaturan**.
+- Kerja: Peserta | Nilai | Rekap (+ pilih kegiatan) — alur harian.
+- Pengaturan: Ajukan pengampu | Template capaian — jarang, tidak memakan ruang di halaman utama.
+
+### Berkas
+- `src/pages/akademik/InputEkskul.tsx` (lengkap)
+
+### Deploy
+- Hosting saja (jika rules/index dari patch sebelumnya belum di-deploy, ikutkan).
+
+---
+
 ## 2026-12-07 — Ekskul: peserta lintas kelas, tabel nilai, template capaian untuk pengampu
 
 ### Tujuan
