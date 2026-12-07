@@ -2005,3 +2005,9 @@ Jangan memaksa satu kolom sempit di desktop.
 3. **Template capaian** boleh diubah pengampu kegiatan (`isPengampuEkskul` + affectedKeys hanya `deskripsiCapaian`/`updatedAt`). Jangan membuka write penuh master ke non-admin.
 4. Rapor: `ekskulUntukRapor` mensyaratkan level 1–3 **dan** deskripsi non-kosong.
 
+## §Ekskul.WaliTemplate — wali ubah deskripsi capaian (2026-12-07)
+
+1. Wali kelas (`isWaliKelasManapun`) boleh `update` master `ekstrakurikuler` **hanya** field `deskripsiCapaian` + `updatedAt` — sama seperti pengampu.
+2. Jangan buka write penuh master ekskul ke wali (nama, pengampuUids, aktif tetap admin).
+3. UI: tombol Simpan template aktif untuk admin | pengampu kegiatan | wali; bukan hanya pengampu.
+

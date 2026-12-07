@@ -113,6 +113,8 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
 
   const ekskulAktif = daftarPilih.find((e) => e.id === ekskulId) ?? null
   const isPengampuKegiatan = Boolean(ekskulAktif && (ekskulAktif.pengampuUids ?? []).includes(profile.uid))
+  /** Admin, pengampu kegiatan, atau wali kelas — pengampu eksternal sering tanpa akun app. */
+  const bisaUbahTemplate = admin || isPengampuKegiatan || isWali
 
   const kelasBolehFilter = useMemo(() => {
     if (admin || isPengampu) return SEMUA_KELAS as unknown as string[]
@@ -416,8 +418,8 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
 
   async function simpanTemplate() {
     if (!ekskulAktif) return
-    if (!admin && !isPengampuKegiatan) {
-      toast.show('Hanya pengampu kegiatan ini atau admin yang dapat mengubah template.', true)
+    if (!bisaUbahTemplate) {
+      toast.show('Hanya pengampu, wali kelas, atau admin yang dapat mengubah template capaian.', true)
       return
     }
     setSibuk(true)
@@ -576,7 +578,9 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
                 {mode === 'template' && (
                   <div className="space-y-4">
                     <p className="text-[12.5px] text-muted">
-                      Template deskripsi capaian per predikat (C / B / A). Dipakai otomatis saat mengisi nilai.
+                      Template deskripsi capaian / KKTP ekskul per predikat (C / B / A). Dipakai otomatis
+                      saat mengisi nilai. Dapat diubah pengampu, <strong>wali kelas</strong>, atau admin
+                      (pengampu eksternal sering tanpa akun aplikasi).
                     </p>
                     <label className="block max-w-md">
                       <span className="mb-1.5 block text-[11px] font-medium text-slate-600">Kegiatan</span>
@@ -594,9 +598,10 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
                     {!ekskulId && <Notice tone="warn">Pilih kegiatan untuk melihat atau mengubah template.</Notice>}
                     {ekskulAktif && (
                       <>
-                        {!isPengampuKegiatan && !admin && (
-                          <Notice tone="warn">
-                            Anda bukan pengampu «{ekskulAktif.nama}». Template hanya bisa dilihat.
+                        {isWali && !isPengampuKegiatan && !admin && (
+                          <Notice>
+                            Anda dapat mengubah deskripsi capaian (KKTP ekskul) sebagai wali kelas —
+                            berguna bila pengampu kegiatan tidak memiliki akun aplikasi.
                           </Notice>
                         )}
                         <div className="card-soft space-y-4 p-4">
@@ -610,7 +615,7 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
                                 maxLength={BATAS_EKSKUL_DESKRIPSI}
                                 className={`${inputCls} w-full`}
                                 value={templateDraft[p]}
-                                disabled={!admin && !isPengampuKegiatan}
+                                disabled={!bisaUbahTemplate}
                                 onChange={(e) =>
                                   setTemplateDraft((d) => ({ ...d, [p]: e.target.value }))
                                 }
@@ -619,7 +624,7 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
                             </label>
                           ))}
                         </div>
-                        {(admin || isPengampuKegiatan) && (
+                        {bisaUbahTemplate && (
                           <button
                             type="button"
                             className={btnPrimary}

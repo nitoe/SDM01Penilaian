@@ -1,3 +1,30 @@
+## 2026-12-07 — Wali kelas boleh ubah deskripsi capaian (KKTP) ekskul
+
+### Alasan
+Pengampu ekstrakurikuler sering dari luar sekolah dan tidak punya akun aplikasi penilaian.
+Wali kelas perlu bisa mengisi/mengubah template deskripsi capaian (C/B/A) agar rapor tetap lengkap.
+
+### Rules
+- Helper `isWaliKelasManapun()` (ada ≥1 kelas di `waliKelas`).
+- `ekstrakurikuler/{id}` update: admin **atau** (pengampu **atau** wali) dengan affectedKeys hanya `deskripsiCapaian` + `updatedAt`.
+
+### UI
+- Tab Pengaturan → Template capaian: textarea + Simpan aktif untuk wali kelas.
+- Notice khusus bila wali mengedit tanpa status pengampu.
+
+### Deploy
+```
+firebase deploy --only firestore:rules
+npm run build && firebase deploy --only hosting
+```
+
+### Berkas
+- `firestore.rules`
+- `src/pages/akademik/InputEkskul.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+---
+
 ## 2026-12-07 — Ekskul: perbaiki loop render + layout tab Kerja/Pengaturan
 
 ### Loop

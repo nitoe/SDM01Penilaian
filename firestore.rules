@@ -248,6 +248,17 @@ service cloud.firestore {
         && request.auth.uid in get(/databases/$(database)/documents/ekstrakurikuler/$(ekskulId)).data.get('pengampuUids', []);
     }
 
+    // Wali kelas mana pun (ada minimal 1 kelas di waliKelas). Untuk master data
+    // yang boleh diisi wali karena pengampu ekskul sering eksternal (tanpa akun app).
+    function isWaliKelasManapun() {
+      return akunAktif()
+        && myRole() in ['guru_akademik', 'guru']
+        && daftarAda('waliKelas')
+        && myProfile().waliKelas is list
+        && myProfile().waliKelas.size() > 0;
+    }
+
+
     // ---- users/{uid} -----------------------------------------------------
     // Guru/admin dibuat admin (Console atau halaman admin). Pendaftaran mandiri
     // HANYA sebagai orang tua berstatus pending, dengan daftar field terbatas.
@@ -436,9 +447,11 @@ service cloud.firestore {
     match /ekstrakurikuler/{id} {
       allow read: if isGuru();
       allow create, delete: if isAdmin();
-      // Admin penuh; pengampu hanya boleh mengubah template deskripsi capaian (C/B/A).
+      // Admin penuh.
+      // Pengampu ATAU wali kelas (pengampu sering eksternal tanpa akun) boleh ubah
+      // hanya template deskripsi capaian / KKTP ekskul (C/B/A).
       allow update: if isAdmin()
-                    || (isPengampuEkskul(id)
+                    || ((isPengampuEkskul(id) || isWaliKelasManapun())
                         && request.resource.data.diff(resource.data).affectedKeys()
                              .hasOnly(['deskripsiCapaian', 'updatedAt']));
     }
