@@ -1,5 +1,6 @@
 import { getFunctions, httpsCallable } from 'firebase/functions'
 import { app, auth } from './firebase'
+import { aiTampil } from './pengaturanAi'
 import type { TipeTp } from '../types/akademik'
 
 /** Hanya akun ini yang boleh memanggil generate TP/KKTP. UID dan email harus cocok keduanya. */
@@ -14,9 +15,12 @@ export type ProviderAi = 'gemini' | 'openai'
  * Penentu tampilan fitur AI. Hanya kosmetik: yang benar-benar menjaga API key adalah Cloud Function
  * (`bolehPemanggilAi` di functions/generateAi.js). Dicek terhadap sesi Firebase Auth yang aktif,
  * bukan hanya argumen, sehingga data profil Firestore tidak bisa membuat fitur ini muncul.
+ * Juga menghormati saklar `aiTampil()` (Pengaturan akun / Profil Saya) agar fitur bisa disembunyikan
+ * saat sosialisasi tanpa menghapus kemampuan akun pemilik (§Pengaturan.SaklarAi).
  */
 export function bolehGenerateAi(uid: string | undefined): boolean {
   if (!uid || uid !== UID_GENERATE_AI) return false
+  if (!aiTampil()) return false // saklar Pengaturan (§Pengaturan.SaklarAi)
   const sesi = auth.currentUser
   if (!sesi || sesi.uid !== UID_GENERATE_AI) return false
   return (sesi.email ?? '').trim().toLowerCase() === EMAIL_GENERATE_AI

@@ -1,3 +1,14 @@
+## §Pengaturan.SaklarAi — Sembunyikan bantuan AI (kosmetik, akun pemilik) (2026-12-08)
+
+1. **Hanya menyembunyikan tampilan.** Saklar di Profil Saya (`pengaturanAi.ts`) tidak menghapus fitur, tidak mengubah data Firestore, dan tidak melonggarkan Cloud Function. Server tetap `bolehPemanggilAi` (UID + email).
+2. **Satu pintu klien.** Semua tombol/panel AI lewat `bolehGenerateAi` → wajib memanggil `aiTampil()`. Jangan membuat gerbang tandingan yang mengabaikan saklar.
+3. **Hanya pemilik AI** (`UID_PEMILIK_AI` + `EMAIL_PEMILIK_AI`, sama `UID_GENERATE_AI` / `EMAIL_GENERATE_AI`) yang melihat dan mengubah saklar. Akun lain tidak boleh mendapat UI saklar.
+4. **Penyimpanan lokal.** Kunci `penilaian.pengaturan.aiTampil.v1`; nilai `'0'` = disembunyikan. Bawaan tampil (kunci tidak ada). Jangan memindah ke Firestore tanpa keputusan eksplisit (perlu rules + sinkron antar perangkat).
+5. **Tidak boleh impor melingkar:** `pengaturanAi.ts` tidak mengimpor `generateAi.ts` (atau gerbang AI lain).
+6. Pola sama LMS (`lms` §Pengaturan.SaklarAi): beda hanya nama kunci localStorage dan lokasi UI (Profil Saya, bukan rute `/pengaturan` terpisah).
+
+---
+
 ## §Stem.NilaiAi — Isi AI Proyek STEM: Gemini saja, input langsung atau dari bukti foto (2026-12-08)
 
 1. **Hanya Gemini.** `generateNilaiProyekAi` dan `nilaiProyekStemAi` terikat HANYA `GEMINI_API_KEY` (opsi sendiri, bukan `opsiAi`). Jangan mengembalikan tombol/penyedia OpenAI di `ProyekStemDetail.tsx` dan jangan memakai `opsiAi` untuk dua fungsi ini (secret OpenAI yang hilang akan menggagalkan deploy).

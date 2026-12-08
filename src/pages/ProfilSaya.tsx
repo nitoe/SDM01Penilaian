@@ -3,6 +3,7 @@ import { doc, updateDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase'
 import { pesanGalatUbahPassword, ubahPasswordSendiri } from '../lib/auth'
 import { hapusTtdSendiri, unggahTtdSendiri } from '../lib/tandaTangan'
+import { adalahPemilikAi, useAiTampil } from '../lib/pengaturanAi'
 import type { AppUser } from '../types/user'
 import { namaDenganGelar } from '../types/user'
 import { PageHeader } from '../components/ui'
@@ -35,6 +36,8 @@ export default function ProfilSaya({ profile }: Props) {
   const inputTtdRef = useRef<HTMLInputElement>(null)
 
   const staf = profile.role !== 'orangtua'
+  const pemilikAi = adalahPemilikAi({ uid: profile.uid, email: profile.email })
+  const [aiTampilState, setAiTampilState] = useAiTampil()
 
   async function handleSaveProfil(e: FormEvent) {
     e.preventDefault()
@@ -231,6 +234,60 @@ export default function ProfilSaya({ profile }: Props) {
             />
             {msgTtd && <p className="text-[12px] font-medium text-muh-800">{msgTtd}</p>}
             {errTtd && <p className="text-[12px] font-medium text-red-700">{errTtd}</p>}
+          </section>
+        )}
+
+        {pemilikAi && (
+          <section className="card-soft space-y-3 p-4 sm:p-5 lg:col-span-2" aria-label="Fitur bantuan AI">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="min-w-0 flex-1 space-y-2">
+                <h3 className="text-[14px] font-semibold text-slate-900" id="peng-ai-judul">
+                  Tampilkan fitur bantuan AI
+                </h3>
+                <p className="text-[12px] leading-snug text-muted">
+                  Bila dimatikan, semua tombol dan panel AI disembunyikan dari tampilan (generate TP
+                  &amp; KKTP, rancang Proyek STEM, isi nilai proyek dari predikat/bukti). Tampilan
+                  menjadi sama dengan akun guru lain, misalnya saat sosialisasi. Data dan hasil AI
+                  yang sudah tersimpan tidak berubah, dan fitur kembali muncul begitu saklar
+                  dinyalakan. Pengaturan ini hanya memengaruhi perangkat dan peramban yang sedang
+                  dipakai.
+                </p>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium ${
+                    aiTampilState
+                      ? 'bg-muh-50 text-muh-800 ring-1 ring-muh-200'
+                      : 'bg-slate-100 text-slate-600 ring-1 ring-slate-200'
+                  }`}
+                  role="status"
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${aiTampilState ? 'bg-muh-600' : 'bg-slate-400'}`}
+                    aria-hidden
+                  />
+                  {aiTampilState ? 'Fitur AI sedang tampil' : 'Fitur AI sedang disembunyikan'}
+                </span>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={aiTampilState}
+                aria-labelledby="peng-ai-judul"
+                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-muh-500 ${
+                  aiTampilState ? 'bg-muh-600' : 'bg-slate-300'
+                }`}
+                onClick={() => setAiTampilState(!aiTampilState)}
+              >
+                <span
+                  className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
+                    aiTampilState ? 'left-5' : 'left-0.5'
+                  }`}
+                />
+              </button>
+            </div>
+            <p className="text-[11px] text-muted">
+              Halaman yang sudah terbuka di tab lain baru mengikuti setelah dimuat ulang. Cloud
+              Function tetap menolak pemanggilan dari akun lain.
+            </p>
           </section>
         )}
 

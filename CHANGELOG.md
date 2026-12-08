@@ -1,3 +1,22 @@
+## 2026-12-08i — Saklar sembunyikan bantuan AI (akun pemilik saja, seperti LMS) (basis: package.json 0.1.0)
+
+### Latar
+- Saat sosialisasi aplikasi penilaian kepada guru lain, tombol/panel AI (generate TP/KKTP, rancang STEM, isi nilai proyek) masih terlihat pada akun `arif.azwar79@gmail.com` dan membingungkan peserta. LMS sudah punya saklar «Tampilkan fitur bantuan AI» di Pengaturan; Penilaian belum.
+
+### Perubahan
+- **Baru** `src/lib/pengaturanAi.ts`: saklar lokal (`localStorage` kunci `penilaian.pengaturan.aiTampil.v1`, bawaan tampil). Hanya menyembunyikan tampilan; tidak mengubah data, rules, atau Cloud Function. Hook `useAiTampil` + `adalahPemilikAi` (UID + email sama gerbang AI).
+- `src/lib/generateAi.ts`: `bolehGenerateAi` memanggil `aiTampil()` — satu pintu untuk Setup TP, Kokurikuler STEM, dan Proyek STEM Detail. Server tetap menolak akun lain.
+- `src/pages/ProfilSaya.tsx`: bagian «Tampilkan fitur bantuan AI» hanya untuk pemilik AI (saklar + status). Akun lain tidak melihat bagian ini.
+
+### Catatan
+- Menyembunyikan ≠ menghapus. Nyalakan lagi di Profil Saya → fitur kembali. Per perangkat/peramban; tab lain perlu muat ulang.
+- Tidak ada perubahan rules/functions. Deploy hosting saja.
+
+### Antiregresi
+- §Pengaturan.SaklarAi
+
+---
+
 ## 2026-12-08h — Proyek STEM: Isi AI hanya Gemini + penilaian dari bukti foto (mesin tugas LMS v3) (basis: package.json 0.1.0)
 
 ### Latar
