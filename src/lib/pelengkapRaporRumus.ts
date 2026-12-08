@@ -30,6 +30,19 @@ export function tanggalIndonesia(iso?: string | null): string {
 }
 
 /**
+ * Tanggal hari pertama masuk sekolah (YYYY-MM-DD) untuk pengesahan Identitas Peserta Didik.
+ * Urutan: nilai yang diatur admin (`tanggalMasukSekolah`, harus YYYY-MM-DD) → otomatis 15 Juli tahun awal
+ * tahun ajaran aktif ("2026/2027" → 2026-07-15) → '' (dicetak titik-titik).
+ * Otomatis ini ikut berganti saat tahun ajaran diganti, sehingga admin cukup mengatur bila tanggalnya berbeda.
+ */
+export function tanggalMasukSekolahEfektif(c: { tanggalMasukSekolah?: unknown; tahunAjaran?: unknown }): string {
+  const atur = typeof c.tanggalMasukSekolah === 'string' ? c.tanggalMasukSekolah.trim() : ''
+  if (/^\d{4}-\d{2}-\d{2}$/.test(atur)) return atur
+  const m = /^\s*(\d{4})\s*\/\s*\d{4}\s*$/.exec(String(c.tahunAjaran ?? ''))
+  return m ? `${m[1]}-07-15` : ''
+}
+
+/**
  * Penulisan kota di atas tanda tangan Identitas Peserta Didik: "Kota Depok". Bila sudah diawali
  * "Kota"/"Kab."/"Kabupaten" dipakai apa adanya; kosong → "Kota Depok" (bawaan sekolah).
  */

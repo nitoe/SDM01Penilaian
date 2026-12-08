@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { getConfigAkademik, simpanProfilSekolah } from '../../lib/akademik'
+import { tanggalIndonesia, tanggalMasukSekolahEfektif } from '../../lib/pelengkapRaporRumus'
 import { hapusStempel, hapusTtdKepsek, unggahStempel, unggahTtdKepsek } from '../../lib/tandaTangan'
 import type { Semester } from '../../types/akademik'
 import type { AppUser } from '../../types/user'
@@ -234,7 +235,7 @@ export default function TahunAjaran({ profile }: { profile: AppUser }) {
             </div>
             <Field
               label="Tanggal hari pertama masuk sekolah"
-              hint="Dicetak sebagai tanggal pengesahan di halaman biodata Identitas Peserta Didik (kota rapor + tanggal ini), bukan titi mangsa rapor. Contoh: 15 Juli 2026. Ubah setiap awal tahun ajaran. Kosong = titik-titik untuk diisi tangan."
+              hint={`Dicetak sebagai tanggal pengesahan di halaman biodata Identitas Peserta Didik (kota rapor + tanggal ini), bukan titi mangsa rapor. Dibiarkan kosong = otomatis ${tanggalIndonesia(tanggalMasukSekolahEfektif({ tahunAjaran: legacyTahun })) || '(isi tahun ajaran dulu)'} mengikuti tahun ajaran aktif. Isi hanya bila tanggal masuk sekolah berbeda; hapus isian untuk kembali ke otomatis. Hanya admin yang dapat mengubah.`}
             >
               <input type="date" className={inputCls} value={tglMasukSekolah} onChange={(e) => setTglMasukSekolah(e.target.value)} />
             </Field>

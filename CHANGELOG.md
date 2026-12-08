@@ -1,3 +1,20 @@
+## 2026-12-08e — Identitas Peserta Didik: tanggal masuk sekolah otomatis mengikuti tahun ajaran, admin dapat menimpa (basis: package.json 0.1.0)
+
+### Latar
+- Tanggal pengesahan Identitas Peserta Didik (hari pertama masuk sekolah, mis. 15 Juli 2026) sebelumnya tercetak titik-titik sampai admin mengisinya, dan harus diisi ulang setiap tahun ajaran.
+
+### Perubahan
+- `src/lib/pelengkapRaporRumus.ts`: fungsi baru `tanggalMasukSekolahEfektif`. Urutan: nilai `tanggalMasukSekolah` yang diatur admin (format YYYY-MM-DD) → otomatis 15 Juli tahun awal tahun ajaran aktif («2026/2027» → 15 Juli 2026) → kosong (titik-titik).
+- `src/lib/pelengkapRaporHtml.ts`: tanggal di atas tanda tangan memakai `tanggalMasukSekolahEfektif`.
+- `src/pages/admin/TahunAjaran.tsx` (Data Sekolah): keterangan kolom «Tanggal hari pertama masuk sekolah» menampilkan tanggal otomatis yang berlaku. Dikosongkan = otomatis; diisi = menimpa. Halaman tetap hanya untuk role admin.
+- `scripts/cek-pelengkap-rapor.mjs`: 3 uji baru (total 18, lulus). `tsc -b` bersih.
+- Hak ubah: tidak ada perubahan rules. `config/akademik` sudah `allow write: if isAdmin()` dan rute `/admin/tahun-ajaran` sudah menolak non-admin.
+
+### Deploy
+- Hanya hosting. Tidak perlu mengisi apa pun untuk tahun ajaran 2026/2027 (otomatis 15 Juli 2026).
+
+---
+
 ## 2026-12-08d — Kuesioner «Kegiatan Anak di Rumah»: dokumen gerbang tidak menyimpan uid staf (basis: package.json 0.1.0)
 
 ### Latar

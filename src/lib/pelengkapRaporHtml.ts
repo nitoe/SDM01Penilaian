@@ -6,6 +6,7 @@ import {
   alamatLengkap,
   kotaTandaTangan,
   labelJenisKelamin,
+  tanggalMasukSekolahEfektif,
   semesterTahunDariTanggal,
   tanggalIndonesia,
   type IdentitasRapor,
@@ -165,8 +166,9 @@ export function htmlIdentitas(d: DataPelengkap): string {
   const nis = d.siswa.nis || d.siswa.id
   const tempatTanggal = [d.siswa.tempatLahir || '', tanggalIndonesia(d.siswa.tanggalLahir)].filter(Boolean).join(', ')
   const kota = kotaTandaTangan(c.kotaRapor)
-  // Tanggal pengesahan = hari pertama masuk sekolah (Data Sekolah), BUKAN titi mangsa rapor.
-  const tglTtd = tanggalIndonesia(teksConfig(c, 'tanggalMasukSekolah')) || TITIK
+  // Tanggal pengesahan = hari pertama masuk sekolah (diatur admin di Data Sekolah, bawaan otomatis 15 Juli
+  // tahun ajaran), BUKAN titi mangsa rapor.
+  const tglTtd = tanggalIndonesia(tanggalMasukSekolahEfektif(c)) || TITIK
 
   const halaman1 = `
 <div class="id-page">

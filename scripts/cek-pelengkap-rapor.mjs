@@ -2,6 +2,7 @@
 import {
   alamatLengkap,
   kotaTandaTangan,
+  tanggalMasukSekolahEfektif,
   labelJenisKelamin,
   riwayatSiswa,
   semesterTahunDariTanggal,
@@ -29,6 +30,9 @@ uji('semester dari tanggal: Agustus → Ganjil 2026/2027', JSON.stringify(semest
 uji('semester dari tanggal: Februari → Genap 2026/2027', JSON.stringify(semesterTahunDariTanggal('2027-02-10')) === JSON.stringify({ semester: 'Genap', tahunAjaran: '2026/2027' }))
 uji('semester dari tanggal tidak valid → null', semesterTahunDariTanggal('x') === null)
 
+uji('tanggal masuk sekolah: diatur admin dipakai', tanggalMasukSekolahEfektif({ tanggalMasukSekolah: '2026-07-20', tahunAjaran: '2026/2027' }) === '2026-07-20')
+uji('tanggal masuk sekolah: kosong → 15 Juli tahun awal', tanggalMasukSekolahEfektif({ tanggalMasukSekolah: '', tahunAjaran: '2026/2027' }) === '2026-07-15' && tanggalMasukSekolahEfektif({ tahunAjaran: '2027/2028' }) === '2027-07-15')
+uji('tanggal masuk sekolah: format rusak / tahun ajaran tak dikenal → kosong atau otomatis', tanggalMasukSekolahEfektif({ tanggalMasukSekolah: '15/07/2026', tahunAjaran: '2026/2027' }) === '2026-07-15' && tanggalMasukSekolahEfektif({ tahunAjaran: 'abc' }) === '')
 uji('kota tanda tangan: Depok → Kota Depok', kotaTandaTangan('Depok') === 'Kota Depok')
 uji('kota tanda tangan: sudah berawalan Kota / kosong', kotaTandaTangan('Kota Depok') === 'Kota Depok' && kotaTandaTangan('') === 'Kota Depok' && kotaTandaTangan(undefined) === 'Kota Depok')
 uji('kota tanda tangan: Kabupaten tidak ditambah Kota', kotaTandaTangan('Kab. Bogor') === 'Kab. Bogor')
