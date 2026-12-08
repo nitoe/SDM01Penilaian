@@ -6,7 +6,9 @@
 4. **Petunjuk Penggunaan** (`PETUNJUK_PARAGRAF`/`PETUNJUK_BUTIR`) disalin persis dari sumber v2, termasuk nomor 11 yang tidak ada dan kalimat nomor 9 yang terpotong. Jangan «diperbaiki» tanpa izin pemilik; indeks 10 sengaja `null`.
 5. **Keterangan Pindah Sekolah** dari `pengajuan_mutasi` berstatus `disetujui` (wali kelas hanya bisa membaca pengajuan kelasnya; arsip `siswa_mutasi` hanya admin). Semester/tahun ajaran diturunkan dari tanggal (Jul–Des = Ganjil Y/Y+1; Jan–Jun = Genap Y-1/Y). Tiga slot per halaman seperti form asli; bila riwayat > 3 dicetak 3 terbaru. Slot kosong tetap dicetak.
 6. **Identitas Peserta Didik tepat 3 halaman** (biodata, data sekolah, petunjuk); ukuran font/margin sudah dirapatkan agar muat. Setelah mengubah CSS atau teks, cetak contoh dan pastikan tetap 3 halaman. Cover memakai `@page` margin 0.
-7. Data sekolah tambahan (NSS, kelurahan, kecamatan, kotaSekolah, provinsi, kodePos, website, email, tanggalTtdIdentitas) opsional; kosong = tercetak kosong (tanggal tanda tangan kosong = titik-titik). `kotaSekolah` ≠ `kotaRapor` (kota di tanda tangan).
+7. Data sekolah tambahan (NSS, kelurahan, kecamatan, kotaSekolah, provinsi, kodePos, website, email, tanggalMasukSekolah) opsional; kosong = tercetak kosong (tanggal pengesahan kosong = titik-titik). `kotaSekolah` ≠ `kotaRapor` (kota di tanda tangan).
+8. **Tanggal di atas tanda tangan Identitas Peserta Didik = `tanggalMasukSekolah` (hari pertama masuk sekolah, mis. 15 Juli 2026), bukan titi mangsa rapor.** Jangan membaca `tanggalTtdIdentitas` (deprecated, nilainya bisa berisi titi mangsa lama) dan jangan mengambil tanggal dari Periode Akademik. Kota ditulis lewat `kotaTandaTangan` («Kota Depok»).
+9. **Tata letak blok bawah halaman 1**: kolom foto lebar 220pt (= nomor 20 + label 190 + titik dua 10) agar tanda tangan mulai tepat di kolom isian; foto 3 x 4 cm; nama kepala sekolah dan NBM tebal. Jika lebar `.id-num`/`.id-label`/`.id-colon` diubah, ubah juga `.id-photo-col`. Setelah mengubahnya, cetak contoh dan pastikan identitas tetap 3 halaman (§6).
 
 ---
 

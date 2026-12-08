@@ -219,7 +219,7 @@ export default function PelengkapRaporPanel({
       {profilBelumLengkap && (
         <Notice tone="warn">
           Data sekolah belum lengkap (NPSN, alamat, kelurahan, kecamatan, kota, provinsi, kode pos, e-mail, nama dan NBM
-          kepala sekolah, tanggal tanda tangan identitas). Bagian itu akan tercetak kosong di Identitas Peserta Didik.
+          kepala sekolah). Bagian itu akan tercetak kosong di Identitas Peserta Didik.
           Admin mengisinya di Administrasi → Data Sekolah.
         </Notice>
       )}

@@ -1,6 +1,7 @@
 // Uji rumus murni Pelengkap Rapor. Jalankan: node --experimental-strip-types scripts/cek-pelengkap-rapor.mjs
 import {
   alamatLengkap,
+  kotaTandaTangan,
   labelJenisKelamin,
   riwayatSiswa,
   semesterTahunDariTanggal,
@@ -27,6 +28,10 @@ uji('alamat kosong → kosong', alamatLengkap({}) === '')
 uji('semester dari tanggal: Agustus → Ganjil 2026/2027', JSON.stringify(semesterTahunDariTanggal('2026-08-03')) === JSON.stringify({ semester: 'Ganjil', tahunAjaran: '2026/2027' }))
 uji('semester dari tanggal: Februari → Genap 2026/2027', JSON.stringify(semesterTahunDariTanggal('2027-02-10')) === JSON.stringify({ semester: 'Genap', tahunAjaran: '2026/2027' }))
 uji('semester dari tanggal tidak valid → null', semesterTahunDariTanggal('x') === null)
+
+uji('kota tanda tangan: Depok → Kota Depok', kotaTandaTangan('Depok') === 'Kota Depok')
+uji('kota tanda tangan: sudah berawalan Kota / kosong', kotaTandaTangan('Kota Depok') === 'Kota Depok' && kotaTandaTangan('') === 'Kota Depok' && kotaTandaTangan(undefined) === 'Kota Depok')
+uji('kota tanda tangan: Kabupaten tidak ditambah Kota', kotaTandaTangan('Kab. Bogor') === 'Kab. Bogor')
 
 const p = (o) => ({ id: 'x', arah: 'keluar', status: 'disetujui', tanggal: '2026-09-01', alasan: '', kelas: '5A', siswaId: 's1', siswaNama: 'Ani', diajukanOleh: 'u', diajukanNama: 'W', ...o })
 const daftar = [

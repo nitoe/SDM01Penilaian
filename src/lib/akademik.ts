@@ -174,6 +174,9 @@ export async function simpanProfilSekolah(p: {
   kodePos?: string
   website?: string
   email?: string
+  /** Tanggal hari pertama masuk sekolah (YYYY-MM-DD); tanggal pengesahan Identitas Peserta Didik. */
+  tanggalMasukSekolah?: string
+  /** @deprecated Diganti `tanggalMasukSekolah`; tidak dikirim lagi dari Data Sekolah. */
   tanggalTtdIdentitas?: string
 }): Promise<void> {
   const data: Record<string, unknown> = {
@@ -199,6 +202,7 @@ export async function simpanProfilSekolah(p: {
     'kodePos',
     'website',
     'email',
+    'tanggalMasukSekolah',
     'tanggalTtdIdentitas',
   ] as const
   for (const k of TAMBAHAN) {

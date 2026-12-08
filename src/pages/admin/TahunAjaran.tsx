@@ -28,7 +28,7 @@ export default function TahunAjaran({ profile }: { profile: AppUser }) {
   const [kodePos, setKodePos] = useState('')
   const [website, setWebsite] = useState('')
   const [email, setEmail] = useState('')
-  const [tglTtdIdentitas, setTglTtdIdentitas] = useState('')
+  const [tglMasukSekolah, setTglMasukSekolah] = useState('')
   /** Disimpan apa adanya agar simpanProfilSekolah tidak mengosongkan field konteks periode. */
   const [legacyTahun, setLegacyTahun] = useState('2026/2027')
   const [legacySemester, setLegacySemester] = useState<Semester>('1')
@@ -67,7 +67,7 @@ export default function TahunAjaran({ profile }: { profile: AppUser }) {
         if (c.kodePos) setKodePos(c.kodePos)
         if (c.website) setWebsite(c.website)
         if (c.email) setEmail(c.email)
-        if (c.tanggalTtdIdentitas) setTglTtdIdentitas(c.tanggalTtdIdentitas)
+        if (typeof c.tanggalMasukSekolah === 'string' && c.tanggalMasukSekolah) setTglMasukSekolah(c.tanggalMasukSekolah)
         if (typeof c.ttdKepsekUrl === 'string' && c.ttdKepsekUrl) setTtdKepsekUrl(c.ttdKepsekUrl)
         if (typeof c.stempelUrl === 'string' && c.stempelUrl) setStempelUrl(c.stempelUrl)
         if (c.tahunAjaran) setLegacyTahun(c.tahunAjaran)
@@ -120,7 +120,7 @@ export default function TahunAjaran({ profile }: { profile: AppUser }) {
         kodePos,
         website,
         email,
-        tanggalTtdIdentitas: tglTtdIdentitas,
+        tanggalMasukSekolah: tglMasukSekolah,
       })
       setPesan('Identitas sekolah tersimpan. Tahun ajaran & semester diatur di Periode Akademik.')
     } catch (err) {
@@ -233,10 +233,10 @@ export default function TahunAjaran({ profile }: { profile: AppUser }) {
               </Field>
             </div>
             <Field
-              label="Tanggal tanda tangan identitas"
-              hint="Tanggal di bawah biodata (kota rapor + tanggal ini). Kosong = titik-titik untuk diisi tangan."
+              label="Tanggal hari pertama masuk sekolah"
+              hint="Dicetak sebagai tanggal pengesahan di halaman biodata Identitas Peserta Didik (kota rapor + tanggal ini), bukan titi mangsa rapor. Contoh: 15 Juli 2026. Ubah setiap awal tahun ajaran. Kosong = titik-titik untuk diisi tangan."
             >
-              <input type="date" className={inputCls} value={tglTtdIdentitas} onChange={(e) => setTglTtdIdentitas(e.target.value)} />
+              <input type="date" className={inputCls} value={tglMasukSekolah} onChange={(e) => setTglMasukSekolah(e.target.value)} />
             </Field>
           </section>
 

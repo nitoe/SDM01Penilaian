@@ -78,7 +78,12 @@ export interface ConfigAkademik {
   kodePos?: string
   website?: string
   email?: string
-  /** YYYY-MM-DD — tanggal tanda tangan kepala sekolah di halaman biodata Identitas Peserta Didik. */
+  /**
+   * YYYY-MM-DD — tanggal hari pertama masuk sekolah. Dipakai sebagai tanggal pengesahan (di atas tanda tangan
+   * kepala sekolah) pada halaman biodata Identitas Peserta Didik. BUKAN titi mangsa rapor.
+   */
+  tanggalMasukSekolah?: string
+  /** @deprecated Diganti `tanggalMasukSekolah`. Tidak lagi dibaca untuk cetak; dibiarkan agar dokumen lama tetap valid. */
   tanggalTtdIdentitas?: string
   /** @deprecated Pilihan seni sekarang per-kelas di koleksi seni_kelas. */
   seniSemesterGanjil?: string

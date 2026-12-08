@@ -29,6 +29,15 @@ export function tanggalIndonesia(iso?: string | null): string {
   return `${Number(m[3])} ${NAMA_BULAN[bulan - 1]} ${m[1]}`
 }
 
+/**
+ * Penulisan kota di atas tanda tangan Identitas Peserta Didik: "Kota Depok". Bila sudah diawali
+ * "Kota"/"Kab."/"Kabupaten" dipakai apa adanya; kosong → "Kota Depok" (bawaan sekolah).
+ */
+export function kotaTandaTangan(kota?: string | null): string {
+  const t = String(kota ?? '').trim() || 'Depok'
+  return /^(kota|kab\.?|kabupaten)\s/i.test(t) ? t : `Kota ${t}`
+}
+
 /** 'L'/'P' (impor Dapodik) atau teks penuh → "Laki-laki"/"Perempuan"; selain itu apa adanya. */
 export function labelJenisKelamin(v?: string | null): string {
   const t = String(v ?? '').trim()

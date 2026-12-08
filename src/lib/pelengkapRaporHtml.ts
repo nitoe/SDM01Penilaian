@@ -4,6 +4,7 @@ import { cetakDokumenHtml } from './cetakIframe'
 import { escapeHtml } from './raporHtml'
 import {
   alamatLengkap,
+  kotaTandaTangan,
   labelJenisKelamin,
   semesterTahunDariTanggal,
   tanggalIndonesia,
@@ -102,11 +103,15 @@ const CSS_IDENTITAS = `
 .id-colon{width:10pt;flex-shrink:0}
 .id-val{flex:1;border-bottom:.7pt dotted #999;min-height:13pt;padding-bottom:1pt}
 .id-sub .id-label{width:190pt}
-.id-photo{width:88pt;height:113pt;border:1pt solid #000;display:flex;align-items:center;justify-content:center;font-size:8.5pt;color:#555;text-align:center;flex-shrink:0}
-.id-bottom{display:flex;align-items:flex-start;gap:40pt;margin-top:14pt}
-.id-ttd{font-size:10pt;line-height:1.5}
-.id-ttd-space{height:34pt}
-.id-ttd-name{font-weight:normal;text-decoration:underline}
+/* Blok bawah mengikuti kolom isian: foto di kolom kiri (3x4 cm, menjorok sedikit dari kolom label),
+   tanda tangan mulai tepat di kolom isian (20pt nomor + 190pt label + 10pt titik dua = 220pt). */
+.id-bottom{display:flex;align-items:flex-start;margin-top:24pt}
+.id-photo-col{width:220pt;flex-shrink:0;padding-left:42pt}
+.id-photo{width:3cm;height:4cm;border:1pt solid #000;display:flex;align-items:center;justify-content:center;font-size:8.5pt;color:#555;text-align:center}
+.id-ttd{flex:1;font-size:10.5pt;line-height:1.5}
+.id-ttd-space{height:64pt}
+.id-ttd-name{font-weight:bold;text-decoration:underline}
+.id-ttd-nbm{font-weight:bold}
 .ds-row{display:flex;font-size:10.5pt;margin-bottom:8pt}
 .ds-label{width:130pt;flex-shrink:0}
 .ds-colon{width:10pt;flex-shrink:0}
@@ -158,8 +163,9 @@ export function htmlIdentitas(d: DataPelengkap): string {
 
   const nis = d.siswa.nis || d.siswa.id
   const tempatTanggal = [d.siswa.tempatLahir || '', tanggalIndonesia(d.siswa.tanggalLahir)].filter(Boolean).join(', ')
-  const kota = c.kotaRapor || 'Depok'
-  const tglTtd = tanggalIndonesia(teksConfig(c, 'tanggalTtdIdentitas')) || TITIK
+  const kota = kotaTandaTangan(c.kotaRapor)
+  // Tanggal pengesahan = hari pertama masuk sekolah (Data Sekolah), BUKAN titi mangsa rapor.
+  const tglTtd = tanggalIndonesia(teksConfig(c, 'tanggalMasukSekolah')) || TITIK
 
   const halaman1 = `
 <div class="id-page">
@@ -189,12 +195,12 @@ export function htmlIdentitas(d: DataPelengkap): string {
   ${barisSub('Nomor Telepon Rumah', idn.teleponWali || '')}
   ${baris(17, 'Pekerjaan Wali Peserta Didik', idn.pekerjaanWali || '')}
   <div class="id-bottom">
-    <div class="id-photo">Pas Foto<br>3 x 4 cm</div>
+    <div class="id-photo-col"><div class="id-photo">Pas Foto<br>3 x 4 cm</div></div>
     <div class="id-ttd">
       ${isi(kota)}, ${tglTtd}<br>Kepala Sekolah,
       <div class="id-ttd-space"></div>
-      <div class="id-ttd-name">${isi(c.namaKepsek) || TITIK}</div>
-      ${c.nbmKepsek ? `NBM. ${isi(c.nbmKepsek)}` : 'NBM. ' + TITIK}
+      <span class="id-ttd-name">${isi(c.namaKepsek) || TITIK}</span><br>
+      <span class="id-ttd-nbm">${c.nbmKepsek ? `NBM. ${isi(c.nbmKepsek)}` : 'NBM. ' + TITIK}</span>
     </div>
   </div>
 </div>`

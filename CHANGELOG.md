@@ -1,3 +1,29 @@
+## 2026-12-08b — Identitas Peserta Didik: tata letak foto & tanda tangan diperbaiki, tanggal pengesahan = hari pertama masuk sekolah (basis: package.json 0.1.0)
+
+### Latar
+- Cetak Identitas Peserta Didik halaman 1: foto dan tanda tangan kepala sekolah belum sejajar seperti contoh rapor resmi (foto di kiri bawah, blok tanda tangan mulai di kolom isian, nama dan NBM tebal).
+- Tanggal di atas tanda tangan tercetak «23 Desember 2026» (titi mangsa). Seharusnya tanggal hari pertama masuk sekolah (15 Juli 2026). Label lama «Tanggal tanda tangan identitas» ambigu sehingga terisi titi mangsa.
+
+### Perubahan
+- `src/lib/pelengkapRaporHtml.ts`: blok bawah halaman 1 memakai kolom foto 220pt (sama dengan lebar kolom nomor + label + titik dua) sehingga tanda tangan mulai tepat di kolom isian; foto 3 x 4 cm; ruang tanda tangan 64pt; nama kepala sekolah tebal bergaris bawah, NBM tebal; baris «Kota Depok, {tanggal}». Tanggal dibaca dari `tanggalMasukSekolah` (bukan lagi `tanggalTtdIdentitas`); kosong = titik-titik.
+- `src/lib/pelengkapRaporRumus.ts`: fungsi baru `kotaTandaTangan` («Depok» → «Kota Depok»; yang sudah berawalan Kota/Kab. tidak digandakan).
+- `src/types/akademik.ts`, `src/lib/akademik.ts`: kunci baru `tanggalMasukSekolah` pada `config/akademik` (ditulis lewat `simpanProfilSekolah`, merge). `tanggalTtdIdentitas` ditandai deprecated, tidak dibaca untuk cetak dan tidak dikirim lagi dari Data Sekolah; nilainya di Firestore dibiarkan.
+- `src/pages/admin/TahunAjaran.tsx`: kolom «Tanggal hari pertama masuk sekolah» menggantikan «Tanggal tanda tangan identitas», dengan keterangan bahwa ini bukan titi mangsa dan perlu diubah tiap awal tahun ajaran.
+- `src/pages/akademik/PelengkapRaporPanel.tsx`: peringatan data sekolah belum lengkap tidak lagi menyebut tanggal tanda tangan identitas.
+- `scripts/cek-pelengkap-rapor.mjs`: 3 uji baru `kotaTandaTangan` (total 15 uji, lulus). `tsc -b` bersih. Cetak contoh diperiksa: tetap 3 halaman.
+
+### Yang perlu dilakukan admin
+- Administrasi → Data Sekolah → isi «Tanggal hari pertama masuk sekolah» = 15 Juli 2026 → Simpan. Sebelum diisi, tanggal tercetak titik-titik.
+
+### Belum dikerjakan (sengaja)
+- Tanda tangan digital dan stempel kepala sekolah belum ditampilkan di Identitas Peserta Didik (ruang tanda tangan disediakan untuk dibubuhkan manual). `cetakDokumenHtml` mencetak setelah ±400 ms sehingga gambar dari Storage berisiko belum termuat.
+- `firestore.rules`, functions: tidak diubah.
+
+### Deploy
+- Hanya hosting.
+
+---
+
 ## 2026-12-08 — Layout Data Sekolah: lebar penuh (hapus max-w-3xl)
 
 - `src/pages/admin/TahunAjaran.tsx`: hapus `max-w-3xl` pada banner Notice dan form `card-soft` agar konten memenuhi lebar area kerja seperti Kelola Akun / Data Siswa / Kelola Periode.
