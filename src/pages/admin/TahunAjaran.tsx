@@ -140,7 +140,7 @@ export default function TahunAjaran({ profile }: { profile: AppUser }) {
       />
 
       {/* Konteks periode ada di menu lain: cukup satu baris, bukan banner besar */}
-      <div className="max-w-3xl">
+      <div>
         <Notice tone="info">
           Periode di sistem saat ini: <strong>{legacyTahun}</strong> · Semester{' '}
           <strong>{legacySemester === '2' ? '2 (genap)' : '1 (ganjil)'}</strong>
@@ -161,7 +161,7 @@ export default function TahunAjaran({ profile }: { profile: AppUser }) {
       {loading ? (
         <Spinner />
       ) : (
-        <form onSubmit={(e) => void simpan(e)} className="card-soft max-w-3xl divide-y divide-border overflow-hidden">
+        <form onSubmit={(e) => void simpan(e)} className="card-soft divide-y divide-border overflow-hidden">
           <section className="space-y-4 p-5">
             <div>
               <h2 className="text-[14px] font-semibold text-slate-900">Identitas sekolah</h2>

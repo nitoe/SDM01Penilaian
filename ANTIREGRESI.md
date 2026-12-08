@@ -2034,3 +2034,7 @@ Gejala: tugas SLM diubah menjadi SAS di LMS; nilai SLM lama tetap ada di Penilai
 ## KelolaPeriode.Layout (2026-12-08)
 
 1. Wrapper halaman **Kelola Periode Akademik** memakai `className="space-y-5 pb-16"` (sama Data Sekolah / Kelola Akun / Data Siswa). **Jangan** mengembalikan `mx-auto max-w-3xl` — itu membuat kolom sempit di tengah dengan ruang kosong kiri-kanan pada layar lebar.
+
+## TahunAjaran.Layout / Data Sekolah (2026-12-08)
+
+1. Halaman **Data Sekolah** (`TahunAjaran.tsx`) memakai lebar konten penuh: **jangan** membungkus Notice atau form dengan `max-w-3xl` / `mx-auto max-w-3xl`. Pola yang benar sama halaman admin lain: wrapper luar `space-y-5 pb-16`, form `card-soft` tanpa batasan lebar tengah.

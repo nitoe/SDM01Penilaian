@@ -1,3 +1,9 @@
+## 2026-12-08 — Layout Data Sekolah: lebar penuh (hapus max-w-3xl)
+
+- `src/pages/admin/TahunAjaran.tsx`: hapus `max-w-3xl` pada banner Notice dan form `card-soft` agar konten memenuhi lebar area kerja seperti Kelola Akun / Data Siswa / Kelola Periode.
+
+---
+
 ## 2026-12-08 — Fix simpan Periode Akademik (titi mangsa rapor) + ketahanan koneksi Firestore
 
 ### Latar
