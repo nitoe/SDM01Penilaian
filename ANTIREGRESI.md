@@ -25,6 +25,8 @@
 9. `loginOrtuPortal` memakai `aturanSiswaLms.js` (satu sumber aturan kunci/validasi). Wilayah `asia-southeast2` harus sama dengan klien portal. Portal harus tetap bisa dipakai baca-saja bila fungsi ini gagal.
 10. **Dokumen gerbang dibaca publik** (`kuesioner_rumah_gerbang`, `allow read: if true`): jangan menyimpan data pribadi atau uid staf di dalamnya. Isinya hanya `kelas`, `tahunAjaran`, `semester`, `buka`, `updatedAt`.
 11. **Portal-orangtua bergantung pada nama field gerbang** (`kelas`, `buka`, `tahunAjaran`, `semester`): portal mencari periode terbuka lewat query `kelas == … && buka == true`, lalu memakai `tahunAjaran`/`semester` dari dokumen itu. Mengubah nama/tipe field ini harus disertai perubahan `assets/kegiatan-rumah.js` di portal (ANTIREGRESI portal §35).
+12. **Skala jawaban = 4 pilihan, puncaknya «Selalu» (setiap hari).** `OPSI_FREKUENSI`/`OPSI_KETERANGAN` hanya mengganti label; nilai tersimpan tetap indeks 0–3 (rules `values().hasOnly([0,1,2,3])`, skor 1–4). Menambah pilihan ke-5 berarti mengubah rules, rumus, panel, dan bank portal sekaligus (naikkan `VERSI_BANK_KUESIONER`). Jangan menghapus «Selalu».
+13. **Tombol buka/tutup isian harus selalu terlihat di header panel** (tidak di dalam bagian yang tertutup) dan berbentuk tombol. Status gerbang dimuat saat panel tampil, bukan setelah dibuka.
 
 ---
 

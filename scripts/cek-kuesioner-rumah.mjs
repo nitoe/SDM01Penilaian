@@ -4,12 +4,15 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { awalanFotoRumah, bersihkanJawaban, hitungUsulan, idGerbangRumah, idKuesionerRumah, kebiasaanDariPathFoto, pathFotoSah, skorButir, slugTa } from '../src/lib/kuesionerRumahRumus.ts'
-import { BANK_KUESIONER_RUMAH, VERSI_BANK_KUESIONER } from '../src/types/kuesionerRumah.ts'
+import { BANK_KUESIONER_RUMAH, OPSI_FREKUENSI, OPSI_KETERANGAN, VERSI_BANK_KUESIONER } from '../src/types/kuesionerRumah.ts'
 import { DAFTAR_KEBIASAAN_7KAIH } from '../src/types/kokurikuler.ts'
 import { MAKS_GAGAL, catatGagal, nomorLoginOrtu, samaNisn, statusKunci, susunTokenOrtu, validasiInputLogin } from '../functions/aturanOrtuPortal.js'
 
 // ── Bank pertanyaan ─────────────────────────────────────────────
-assert.equal(VERSI_BANK_KUESIONER, 1)
+assert.equal(VERSI_BANK_KUESIONER, 2)
+assert.equal(OPSI_FREKUENSI.length, 4)
+assert.equal(OPSI_KETERANGAN.length, 4)
+assert.equal(OPSI_FREKUENSI[3], 'Selalu', 'puncak skala = Selalu (setiap hari)')
 assert.deepEqual(BANK_KUESIONER_RUMAH.map((g) => g.kebiasaanId), DAFTAR_KEBIASAAN_7KAIH.map((k) => k.id), 'urutan/id kebiasaan = 7KAIH')
 const semuaId = BANK_KUESIONER_RUMAH.flatMap((g) => g.pertanyaan.map((p) => p.id))
 assert.equal(semuaId.length, 28)

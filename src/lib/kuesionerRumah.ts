@@ -68,7 +68,7 @@ export async function setGerbangRumah(kelas: string, p: PeriodeRumah, buka: bool
     tahunAjaran: p.tahunAjaran,
     semester: p.semester,
     buka,
-    diubahOleh: auth.currentUser?.uid ?? '',
+    // Tidak menyimpan uid staf: dokumen gerbang dibaca publik oleh portal (ANTIREGRESI §Kuesioner.Rumah).
     updatedAt: serverTimestamp(),
   })
 }

@@ -62,8 +62,8 @@ export default function KuesionerRumahPanel({
   }, [kelas, periode])
 
   useEffect(() => {
-    if (terbuka) void muat()
-  }, [terbuka, muat])
+    void muat()
+  }, [muat])
 
   const usulan = useMemo(() => {
     const m: Record<string, ReturnType<typeof hitungUsulan>> = {}
@@ -131,19 +131,48 @@ export default function KuesionerRumahPanel({
 
   return (
     <div className="rounded-xl border border-border bg-white shadow-sm">
-      <button
-        type="button"
-        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
-        onClick={() => setTerbuka((v) => !v)}
-        aria-expanded={terbuka}
-      >
-        <span className="text-[13px] font-semibold text-slate-800">
-          Isian orang tua: Kegiatan Anak di Rumah
-        </span>
-        <span className="text-[12px] text-muted">
-          {terbuka ? 'Sembunyikan' : data ? `${jumlahKirim}/${siswa.length} terkirim` : 'Tampilkan'}
-        </span>
-      </button>
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
+        <div className="min-w-0">
+          <div className="text-[13.5px] font-semibold text-slate-800">Isian orang tua: Kegiatan Anak di Rumah</div>
+          <div className="mt-0.5 text-[12px] text-muted">
+            {data === null
+              ? 'Memuat…'
+              : `${jumlahKirim} dari ${siswa.length} orang tua sudah mengirim${jumlahFoto ? ` · ${jumlahFoto} foto` : ''}`}
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${
+              gerbang?.buka ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
+            }`}
+          >
+            {gerbang === null ? '…' : gerbang.buka ? 'Sedang dibuka untuk orang tua' : 'Belum dibuka'}
+          </span>
+          {bisaTulis && gerbang && (
+            <button
+              type="button"
+              disabled={sibuk}
+              onClick={() => void ubahGerbang(!gerbang.buka)}
+              className={
+                gerbang.buka
+                  ? 'rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-[12.5px] font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-60'
+                  : 'rounded-lg bg-emerald-600 px-3.5 py-2 text-[12.5px] font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-60'
+              }
+            >
+              {gerbang.buka ? 'Tutup isian' : 'Buka isian untuk orang tua'}
+            </button>
+          )}
+          <button
+            type="button"
+            className="rounded-lg border border-border bg-white px-3 py-2 text-[12.5px] font-medium text-slate-700 shadow-sm hover:bg-slate-50"
+            onClick={() => setTerbuka((v) => !v)}
+            aria-expanded={terbuka}
+          >
+            {terbuka ? 'Sembunyikan isian ▴' : 'Lihat isian ▾'}
+          </button>
+        </div>
+      </div>
+      {galat && !terbuka && <div className="px-4 pb-3 text-[12px] text-red-700">{galat}</div>}
 
       {terbuka && (
         <div className="space-y-3 border-t border-border px-4 py-3">
@@ -160,23 +189,6 @@ export default function KuesionerRumahPanel({
               </p>
 
               <div className="flex flex-wrap items-center gap-3 text-[12.5px]">
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ${
-                    gerbang?.buka ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'
-                  }`}
-                >
-                  {gerbang?.buka ? 'Dibuka untuk orang tua' : 'Ditutup'}
-                </span>
-                {bisaTulis && (
-                  <button
-                    type="button"
-                    className={btnPrimarySm}
-                    disabled={sibuk}
-                    onClick={() => void ubahGerbang(!gerbang?.buka)}
-                  >
-                    {gerbang?.buka ? 'Tutup isian' : 'Buka isian'}
-                  </button>
-                )}
                 <button type="button" className={btnGhostSm} disabled={sibuk} onClick={() => void muat()}>
                   Muat ulang
                 </button>

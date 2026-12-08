@@ -1,3 +1,21 @@
+## 2026-12-08f — Kuesioner «Kegiatan Anak di Rumah»: pilihan «Selalu», tombol buka isian terlihat jelas (basis: package.json 0.1.0)
+
+### Latar
+- Tombol «Buka isian» tersembunyi di dalam panel yang tertutup, dan header panel tidak tampak seperti tombol, sehingga wali kelas baru menemukannya setelah menekan semua tulisan.
+- Skala jawaban puncaknya «Hampir setiap hari» sehingga anak yang benar-benar melakukannya setiap hari tidak punya pilihan yang tepat.
+
+### Perubahan
+- `src/types/kuesionerRumah.ts` (lengkap): `OPSI_FREKUENSI` = Hampir tidak pernah / Kadang-kadang / Sering / **Selalu**; ditambah `OPSI_KETERANGAN` (kurang dari 1 hari seminggu / 1–2 hari / 3–6 hari / setiap hari) sebagai acuan bersama orang tua. Tetap 4 pilihan (indeks 0–3 → skor 1–4), jadi rules, rumus, dan bentuk data TIDAK berubah. `VERSI_BANK_KUESIONER` naik 1 → 2 (hanya label berubah).
+- `src/pages/akademik/KuesionerRumahPanel.tsx` (lengkap): status dan jumlah terkirim dimuat saat panel tampil; header memuat tombol hijau **«Buka isian untuk orang tua»** (berubah jadi «Tutup isian» saat dibuka), penanda status, dan tombol berbingkai «Lihat isian ▾». Tidak ada lagi bagian yang harus diklik tanpa petunjuk.
+- `src/lib/kuesionerRumah.ts` (lengkap): `setGerbangRumah` tidak menulis `diubahOleh` (sama dengan entri 2026-12-08d; disertakan agar file konsisten).
+- `scripts/cek-kuesioner-rumah.mjs` (lengkap): uji versi bank 2 dan skala berpuncak «Selalu».
+- Portal-orangtua harus memakai bank versi 2 (`assets/kegiatan-rumah-bank.js`, lihat CHANGELOG portal 2026-12-08). Jawaban lama versi 1 tetap terbaca (indeks sama).
+
+### Deploy
+- Hanya hosting SDM01Penilaian. Tidak ada perubahan rules/functions.
+
+---
+
 ## 2026-12-08e — Identitas Peserta Didik: tanggal masuk sekolah otomatis mengikuti tahun ajaran, admin dapat menimpa (basis: package.json 0.1.0)
 
 ### Latar

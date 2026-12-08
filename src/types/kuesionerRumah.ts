@@ -11,14 +11,25 @@
  */
 import type { LevelDpl } from './kokurikuler.ts'
 
-export const VERSI_BANK_KUESIONER = 1
+export const VERSI_BANK_KUESIONER = 2
 
-/** Pilihan jawaban, urut dari paling jarang (indeks 0) ke paling sering (indeks 3). */
+/**
+ * Pilihan jawaban, urut dari paling jarang (indeks 0) ke paling sering (indeks 3).
+ * Indeks inilah yang disimpan (0..3) dan dipetakan ke skor 1–4. «Selalu» = setiap hari tanpa terlewat.
+ */
 export const OPSI_FREKUENSI = [
   'Hampir tidak pernah',
   'Kadang-kadang',
   'Sering',
-  'Hampir setiap hari',
+  'Selalu',
+] as const
+
+/** Keterangan singkat tiap pilihan (ditampilkan kecil di bawah label agar orang tua punya acuan yang sama). */
+export const OPSI_KETERANGAN = [
+  'kurang dari 1 hari seminggu',
+  '1–2 hari seminggu',
+  '3–6 hari seminggu',
+  'setiap hari',
 ] as const
 
 /** Satu pertanyaan. `balik` = butir bernada negatif: jawaban «sering» berarti kebiasaan kurang baik. */
