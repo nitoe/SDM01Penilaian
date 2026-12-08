@@ -1,3 +1,16 @@
+## 2026-12-08c — Identitas Peserta Didik: foto dirapatkan ke tanda tangan kepala sekolah (basis: package.json 0.1.0)
+
+### Latar
+- Setelah perbaikan 2026-12-08b, jarak foto ke blok tanda tangan masih ±93pt, terlalu jauh untuk stempel sekolah yang harus mengenai foto sekaligus tanda tangan (contoh rapor resmi: stempel menutup keduanya).
+
+### Perubahan
+- `src/lib/pelengkapRaporHtml.ts`: `.id-photo-col` `padding-left` 42pt → 107pt; jarak foto–tanda tangan ±28pt. Posisi tanda tangan (mulai di kolom isian) tidak berubah. Hanya CSS; identitas tetap 3 halaman (diperiksa lewat cetak contoh).
+
+### Deploy
+- Hanya hosting.
+
+---
+
 ## 2026-12-08b — Identitas Peserta Didik: tata letak foto & tanda tangan diperbaiki, tanggal pengesahan = hari pertama masuk sekolah (basis: package.json 0.1.0)
 
 ### Latar

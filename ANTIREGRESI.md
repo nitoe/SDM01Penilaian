@@ -8,7 +8,7 @@
 6. **Identitas Peserta Didik tepat 3 halaman** (biodata, data sekolah, petunjuk); ukuran font/margin sudah dirapatkan agar muat. Setelah mengubah CSS atau teks, cetak contoh dan pastikan tetap 3 halaman. Cover memakai `@page` margin 0.
 7. Data sekolah tambahan (NSS, kelurahan, kecamatan, kotaSekolah, provinsi, kodePos, website, email, tanggalMasukSekolah) opsional; kosong = tercetak kosong (tanggal pengesahan kosong = titik-titik). `kotaSekolah` ≠ `kotaRapor` (kota di tanda tangan).
 8. **Tanggal di atas tanda tangan Identitas Peserta Didik = `tanggalMasukSekolah` (hari pertama masuk sekolah, mis. 15 Juli 2026), bukan titi mangsa rapor.** Jangan membaca `tanggalTtdIdentitas` (deprecated, nilainya bisa berisi titi mangsa lama) dan jangan mengambil tanggal dari Periode Akademik. Kota ditulis lewat `kotaTandaTangan` («Kota Depok»).
-9. **Tata letak blok bawah halaman 1**: kolom foto lebar 220pt (= nomor 20 + label 190 + titik dua 10) agar tanda tangan mulai tepat di kolom isian; foto 3 x 4 cm; nama kepala sekolah dan NBM tebal. Jika lebar `.id-num`/`.id-label`/`.id-colon` diubah, ubah juga `.id-photo-col`. Setelah mengubahnya, cetak contoh dan pastikan identitas tetap 3 halaman (§6).
+9. **Tata letak blok bawah halaman 1**: kolom foto lebar 220pt (= nomor 20 + label 190 + titik dua 10) agar tanda tangan mulai tepat di kolom isian; foto 3 x 4 cm dirapatkan ke tanda tangan (`padding-left` 107pt, jarak ±28pt) agar satu stempel dapat menutup foto dan tanda tangan, jangan dijauhkan lagi; nama kepala sekolah dan NBM tebal. Jika lebar `.id-num`/`.id-label`/`.id-colon` diubah, ubah juga `.id-photo-col`. Setelah mengubahnya, cetak contoh dan pastikan identitas tetap 3 halaman (§6).
 
 ---
 

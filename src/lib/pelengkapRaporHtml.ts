@@ -103,10 +103,11 @@ const CSS_IDENTITAS = `
 .id-colon{width:10pt;flex-shrink:0}
 .id-val{flex:1;border-bottom:.7pt dotted #999;min-height:13pt;padding-bottom:1pt}
 .id-sub .id-label{width:190pt}
-/* Blok bawah mengikuti kolom isian: foto di kolom kiri (3x4 cm, menjorok sedikit dari kolom label),
-   tanda tangan mulai tepat di kolom isian (20pt nomor + 190pt label + 10pt titik dua = 220pt). */
+/* Blok bawah mengikuti kolom isian: tanda tangan mulai tepat di kolom isian (20pt nomor + 190pt label +
+   10pt titik dua = 220pt). Foto 3x4 cm (85pt) dirapatkan ke tanda tangan: tepi kanan foto di 192pt, jarak ±28pt,
+   supaya satu stempel sekolah dapat menutup sudut foto dan tanda tangan sekaligus. */
 .id-bottom{display:flex;align-items:flex-start;margin-top:24pt}
-.id-photo-col{width:220pt;flex-shrink:0;padding-left:42pt}
+.id-photo-col{width:220pt;flex-shrink:0;padding-left:107pt}
 .id-photo{width:3cm;height:4cm;border:1pt solid #000;display:flex;align-items:center;justify-content:center;font-size:8.5pt;color:#555;text-align:center}
 .id-ttd{flex:1;font-size:10.5pt;line-height:1.5}
 .id-ttd-space{height:64pt}
