@@ -1,3 +1,27 @@
+## 2026-12-08l — Kokurikuler: DPL tanpa duplikat + tab DPL paling kiri (basis: package.json 0.1.0)
+
+### Latar
+- Tab DPL menampilkan nama ganda (mis. Keimanan & Ketakwaan 2×) karena `pastikanDplBaku` memakai ID acak — race TabStem + TabDpl bisa men-seed dua kali.
+- Tab DPL diminta di posisi paling kiri.
+
+### Perubahan
+- `pastikanDplBaku`: ID deterministik `dpl_{kelas}_{urutan}`; hanya menambah nama baku yang belum ada; **membersihkan duplikat nama** (pertahankan yang aktif/paling lengkap).
+- `getDplByKelas`: dedupe by nama sebelum dikembalikan ke UI.
+- Urutan tab: **DPL | Proyek STEM | 7KAIH**.
+
+### File
+- `src/lib/kokurikuler.ts`
+- `src/pages/akademik/Kokurikuler.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja. Buka tab DPL sekali → duplikat lama dihapus otomatis.
+
+### Antiregresi
+- §Kokurikuler.DplUnik
+
+---
+
 ## 2026-12-08k — Kokurikuler: tab DPL, sembunyikan pilih kelas wali 1 kelas, lebih lega (basis: package.json 0.1.0)
 
 ### Latar

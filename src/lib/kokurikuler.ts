@@ -71,41 +71,131 @@ function dariDocDpl(id: string, data: Record<string, unknown>): Dpl {
 
 // ── DPL ──────────────────────────────────────────────────────────────────────
 
+/** Kunci nama untuk deteksi duplikat (tanpa spasi berlebih, case-insensitive). */
+function namaDplKey(nama: string): string {
+  return nama.trim().toLowerCase().replace(/\s+/g, ' ')
+}
+
+/** ID deterministik seed baku — mencegah double-create saat race TabStem + TabDpl. */
+function idDplBaku(kelas: string, urutan: number): string {
+  const k = kelas.trim().replace(/[^a-zA-Z0-9]/g, '_')
+  return `dpl_${k}_${urutan}`
+}
+
+/** Pilih satu dokumen DPL yang dipertahankan bila ada duplikat nama. */
+function pilihDplUtama(dup: Dpl[]): Dpl {
+  return [...dup].sort((a, b) => {
+    if (a.aktif !== b.aktif) return a.aktif ? -1 : 1
+    const da = a.levelDeskripsi.filter((x) => x.trim()).length
+    const db = b.levelDeskripsi.filter((x) => x.trim()).length
+    if (da !== db) return db - da
+    if (a.urutan !== b.urutan) return a.urutan - b.urutan
+    return a.id.localeCompare(b.id)
+  })[0]!
+}
+
+function dedupeDplByNama(list: Dpl[]): Dpl[] {
+  const byName = new Map<string, Dpl[]>()
+  for (const d of list) {
+    const key = namaDplKey(d.nama) || d.id
+    const arr = byName.get(key) ?? []
+    arr.push(d)
+    byName.set(key, arr)
+  }
+  const out: Dpl[] = []
+  for (const arr of byName.values()) {
+    out.push(pilihDplUtama(arr))
+  }
+  out.sort((a, b) => a.urutan - b.urutan || a.nama.localeCompare(b.nama, 'id'))
+  return out
+}
+
 export async function getDplByKelas(
   kelas: string,
   opts?: { hanyaAktif?: boolean },
 ): Promise<Dpl[]> {
   const s = await getDocs(query(collection(db, 'dpl'), where('kelas', '==', kelas)))
   let list = s.docs.map((d) => dariDocDpl(d.id, d.data() as Record<string, unknown>))
-  list.sort((a, b) => a.urutan - b.urutan || a.nama.localeCompare(b.nama, 'id'))
+  list = dedupeDplByNama(list)
   if (opts?.hanyaAktif) list = list.filter((d) => d.aktif)
   return list
 }
 
 /**
- * Jika kelas belum punya DPL, isi 8 nama baku (tidak aktif) agar wali tinggal
- * mengaktifkan dan mengisi deskripsi level.
+ * Pastikan 8 nama baku ada untuk kelas (tidak aktif).
+ * - ID seed deterministik → aman dari race TabStem + TabDpl.
+ * - Duplikat nama (sisa seed lama) dibersihkan: satu dokumen dipertahankan, sisanya dihapus.
+ * - Nama baku yang belum ada ditambahkan; yang sudah ada tidak digandakan.
  */
 export async function pastikanDplBaku(kelas: string): Promise<Dpl[]> {
-  const existing = await getDplByKelas(kelas)
-  if (existing.length > 0) return existing
-  const tingkatan = tingkatanDariKelas(kelas)
-  const batch = writeBatch(db)
-  for (let i = 0; i < DPL_NAMA_BAKU.length; i++) {
-    const ref = doc(collection(db, 'dpl'))
-    batch.set(ref, {
-      kelas,
-      tingkatan,
-      nama: DPL_NAMA_BAKU[i],
-      urutan: i + 1,
-      aktif: false,
-      levelDeskripsi: ['', '', '', ''],
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    })
+  const k = kelas.trim()
+  if (!k) return []
+
+  const s = await getDocs(query(collection(db, 'dpl'), where('kelas', '==', k)))
+  const raw = s.docs.map((d) => dariDocDpl(d.id, d.data() as Record<string, unknown>))
+
+  const byName = new Map<string, Dpl[]>()
+  for (const d of raw) {
+    const key = namaDplKey(d.nama) || d.id
+    const arr = byName.get(key) ?? []
+    arr.push(d)
+    byName.set(key, arr)
   }
-  await batch.commit()
-  return getDplByKelas(kelas)
+
+  const tingkatan = tingkatanDariKelas(k)
+  const batch = writeBatch(db)
+  let ops = 0
+
+  // Hapus duplikat nama — pertahankan yang paling lengkap/aktif
+  for (const arr of byName.values()) {
+    if (arr.length <= 1) continue
+    const keep = pilihDplUtama(arr)
+    for (const d of arr) {
+      if (d.id === keep.id) continue
+      batch.delete(doc(db, 'dpl', d.id))
+      ops++
+    }
+  }
+
+  // Seed nama baku yang belum ada (ID deterministik)
+  for (let i = 0; i < DPL_NAMA_BAKU.length; i++) {
+    const nama = DPL_NAMA_BAKU[i]
+    const key = namaDplKey(nama)
+    if (byName.has(key)) continue
+    const id = idDplBaku(k, i + 1)
+    batch.set(
+      doc(db, 'dpl', id),
+      {
+        kelas: k,
+        tingkatan,
+        nama,
+        urutan: i + 1,
+        aktif: false,
+        levelDeskripsi: ['', '', '', ''],
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true },
+    )
+    ops++
+    // tandai agar batch kedua (jika ada) tidak menambah lagi di sesi ini
+    byName.set(key, [
+      {
+        id,
+        kelas: k,
+        tingkatan,
+        nama,
+        urutan: i + 1,
+        aktif: false,
+        levelDeskripsi: ['', '', '', ''],
+      },
+    ])
+  }
+
+  if (ops > 0) {
+    await batch.commit()
+  }
+  return getDplByKelas(k)
 }
 
 export async function simpanDpl(input: {

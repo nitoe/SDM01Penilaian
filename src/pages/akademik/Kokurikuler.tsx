@@ -173,8 +173,8 @@ export default function Kokurikuler({ profile }: { profile: AppUser }) {
       {kelas && bisaBaca && periode && (
         <Tabs
           items={[
-            { id: 'stem', label: 'Proyek STEM' },
             { id: 'dpl', label: 'DPL' },
+            { id: 'stem', label: 'Proyek STEM' },
             { id: '7kaih', label: '7KAIH' },
           ]}
           aktif={tab}

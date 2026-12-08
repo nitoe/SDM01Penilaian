@@ -1,3 +1,13 @@
+## §Kokurikuler.DplUnik — Satu nama DPL per kelas, seed deterministik (2026-12-08)
+
+1. **Seed DPL** memakai ID `dpl_{kelas}_{urutan}` (bukan `addDoc` acak). Jangan mengembalikan ID acak di `pastikanDplBaku`.
+2. **`pastikanDplBaku`** hanya menambah nama baku yang belum ada; bila ada duplikat nama, hapus ekstra dan pertahankan satu (prioritas: aktif → deskripsi terisi → urutan → id).
+3. **`getDplByKelas`** selalu dedupe by nama sebelum return (UI tidak boleh menampilkan baris ganda).
+4. **Tab kokurikuler** urutan: DPL | Proyek STEM | 7KAIH.
+5. Proyek STEM yang merujuk `dplId` dokumen yang dihapus (duplikat) tetap aman: UI form memakai daftar dedupe; nilai tersimpan di koleksi nilai tetap by id lama.
+
+---
+
 ## §Kokurikuler.UiStem — Layout STEM lega, tab DPL, pilih kelas kontekstual (2026-12-08)
 
 1. **Form rancang proyek = mode fokus.** Saat `formBuka`, daftar proyek disembunyikan. Jangan mengembalikan form inline di bawah daftar tanpa mode fokus.
