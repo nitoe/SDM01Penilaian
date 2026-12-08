@@ -1,3 +1,28 @@
+## 2026-12-08k — Kokurikuler: tab DPL, sembunyikan pilih kelas wali 1 kelas, lebih lega (basis: package.json 0.1.0)
+
+### Latar
+- Setelah perbaikan layout STEM (2026-12-08j), layar masih terasa sesak: bar pilih kelas menghabiskan ruang bagi wali yang hanya mengampu satu kelas; DPL tersembunyi di bawah daftar padahal penting (akan memuat alur perkembangan kompetensi).
+
+### Perubahan
+- **Tab utama tiga:** Proyek STEM | **DPL** | 7KAIH. Panel DPL dipindah ke tab sendiri (`TabDpl`), bukan collapsible di bawah daftar proyek.
+- **Pilih kelas** hanya tampil untuk **admin** atau **wali multi-kelas**. Wali satu kelas: kelas otomatis, info kelas/periode di subtitle PageHeader — tidak ada bar selektor.
+- **Ruang napas:** `space-y-8`, padding kartu proyek `p-6/p-8`, tab panel `pt-6`, header daftar STEM diringkas (tanpa kartu berulang «Proyek STEM»).
+- `Tabs.tsx`: tab sedikit lebih besar, jarak panel atas naik.
+- Logika simpan/AI/rules tidak diubah.
+
+### File
+- `src/pages/akademik/Kokurikuler.tsx`
+- `src/components/Tabs.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja.
+
+### Antiregresi
+- §Kokurikuler.UiStem (diperbarui)
+
+---
+
 ## 2026-12-08j — UI Kokurikuler STEM: mode fokus, langkah bernomor, kartu lebih lega (basis: package.json 0.1.0)
 
 ### Latar

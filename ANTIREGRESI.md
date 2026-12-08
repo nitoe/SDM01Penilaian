@@ -1,3 +1,15 @@
+## §Kokurikuler.UiStem — Layout STEM lega, tab DPL, pilih kelas kontekstual (2026-12-08)
+
+1. **Form rancang proyek = mode fokus.** Saat `formBuka`, daftar proyek disembunyikan. Jangan mengembalikan form inline di bawah daftar tanpa mode fokus.
+2. **Langkah 1–3 (4 bila AI):** Identitas → Mapel & DPL → Penilaian → Bantuan AI. Navigasi Sebelumnya/Lanjut tidak mengubah validasi `simpanForm`.
+3. **Aksi utama kartu = «Isi nilai».** Edit/Hapus hanya `bisaTulis`.
+4. **DPL = tab utama tersendiri** (`TabId` mencakup `'dpl'`), bukan section di bawah daftar STEM. Tab STEM tidak menampilkan panel Kelola DPL. Data DPL tetap dimuat di TabStem untuk form/AI.
+5. **Pilih kelas:** UI selektor hanya jika `admin || kelasBoleh.length > 1`. Wali satu kelas tidak mendapat bar selektor; kelas otomatis dari `kelasSaya`.
+6. **Logika bisnis tidak diubah:** `simpanProyekStem`, `generateStemAi`, `bolehGenerateAi`, mapel/TP dokumentasi, DPL aktif otomatis saat simpan proyek.
+7. **ProyekStemDetail:** bilah simpan sticky; skala skor di `<details>`.
+
+---
+
 ## §Kokurikuler.UiStem — Layout STEM lega & mode fokus (2026-12-08)
 
 1. **Form rancang proyek = mode fokus.** Saat `formBuka`, daftar proyek dan panel DPL tidak ditampilkan bersamaan. Jangan mengembalikan form inline di bawah daftar tanpa menyembunyikan daftar (regresi kepadatan).

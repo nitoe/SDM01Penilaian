@@ -39,7 +39,7 @@ export default function Tabs({
               aria-selected={on}
               aria-controls={`panel-${t.id}`}
               onClick={() => onUbah(t.id)}
-              className={`relative flex shrink-0 items-center gap-1.5 px-3.5 py-2.5 text-[13px] font-medium transition-colors ${
+              className={`relative flex shrink-0 items-center gap-1.5 px-4 py-3 text-[13.5px] font-medium transition-colors ${
                 on
                   ? 'text-muh-800 after:absolute after:inset-x-2 after:bottom-[-1px] after:h-[2px] after:rounded-full after:bg-muh-600'
                   : 'text-slate-500 hover:text-slate-800'
@@ -55,7 +55,7 @@ export default function Tabs({
           )
         })}
       </div>
-      <div role="tabpanel" id={`panel-${aktif}`} aria-labelledby={`tab-${aktif}`} className="pt-4">
+      <div role="tabpanel" id={`panel-${aktif}`} aria-labelledby={`tab-${aktif}`} className="pt-6">
         {children}
       </div>
     </div>

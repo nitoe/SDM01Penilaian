@@ -61,7 +61,7 @@ import {
   useToast,
 } from './shared'
 
-type TabId = 'stem' | '7kaih'
+type TabId = 'stem' | 'dpl' | '7kaih'
 
 /**
  * Kokurikuler — dua tab: Proyek STEM (+ panel DPL) dan 7KAIH.
@@ -114,48 +114,59 @@ export default function Kokurikuler({ profile }: { profile: AppUser }) {
     )
   }
 
+  const butuhPilihKelas = admin || kelasBoleh.length > 1
+  const labelKelas = kelas ? `Kelas ${kelas}` : ''
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-8">
       <PageHeader
         back={{ to: '/akademik', label: admin ? 'Pantauan Akademik' : 'Akademik & Rapor' }}
         title="Kokurikuler"
         subtitle={
           admin
-            ? 'Mode pantauan. Wali kelas mengisi Proyek STEM dan 7KAIH.'
-            : 'Proyek STEM dan kebiasaan 7KAIH. Data di sini tidak mengubah nilai mapel.'
+            ? `Mode pantauan · ${periode ? periodeAk.label : 'pilih periode di header'}${kelas ? ` · Kelas ${kelas}` : ''}`
+            : `${labelKelas}${labelKelas && periode ? ' · ' : ''}${periode ? periodeAk.label : 'Pilih periode di header'}. Proyek STEM, DPL, dan 7KAIH — tidak mengubah nilai mapel.`
         }
       />
 
-      <div className="flex flex-wrap items-end gap-4 rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
-        <label className="block text-[12px] font-medium text-slate-700">
-          Kelas
-          {admin ? (
-            <input
-              className={`${inputCls} mt-1 min-w-28`}
-              value={kelas}
-              onChange={(e) => setKelas(e.target.value.trim())}
-              placeholder="mis. 4A"
-            />
-          ) : (
-            <select
-              className={`${selectCls} mt-1 min-w-28`}
-              value={kelas}
-              onChange={(e) => setKelas(e.target.value)}
-            >
-              {kelasBoleh.map((k) => (
-                <option key={k} value={k}>
-                  Kelas {k}
-                </option>
-              ))}
-            </select>
+      {/* Pilih kelas: hanya admin atau wali multi-kelas. Wali 1 kelas tidak perlu bar ini. */}
+      {butuhPilihKelas && (
+        <div className="flex flex-wrap items-end gap-4 rounded-2xl border border-border bg-white px-5 py-4 shadow-sm sm:px-6">
+          <label className="block text-[12px] font-medium text-slate-700">
+            Kelas
+            {admin ? (
+              <input
+                className={`${inputCls} mt-1.5 min-w-32`}
+                value={kelas}
+                onChange={(e) => setKelas(e.target.value.trim())}
+                placeholder="mis. 4A"
+              />
+            ) : (
+              <select
+                className={`${selectCls} mt-1.5 min-w-32`}
+                value={kelas}
+                onChange={(e) => setKelas(e.target.value)}
+              >
+                {kelasBoleh.map((k) => (
+                  <option key={k} value={k}>
+                    Kelas {k}
+                  </option>
+                ))}
+              </select>
+            )}
+          </label>
+          {periode && (
+            <p className="pb-2 text-[13px] text-muted">Periode {periodeAk.label}</p>
           )}
-        </label>
-        <p className="pb-1 text-[12px] text-muted">
-          {periode ? `Periode ${periodeAk.label}` : 'Pilih periode di header terlebih dahulu.'}
-        </p>
-      </div>
+        </div>
+      )}
 
-      {!kelas && <Notice tone="warn">Pilih kelas terlebih dahulu.</Notice>}
+      {!periode && (
+        <Notice tone="warn">Pilih periode akademik di header terlebih dahulu.</Notice>
+      )}
+      {!kelas && butuhPilihKelas && (
+        <Notice tone="warn">Pilih kelas terlebih dahulu.</Notice>
+      )}
       {kelas && !bisaBaca && (
         <Notice tone="error">Anda tidak berhak melihat data kelas {kelas}.</Notice>
       )}
@@ -163,6 +174,7 @@ export default function Kokurikuler({ profile }: { profile: AppUser }) {
         <Tabs
           items={[
             { id: 'stem', label: 'Proyek STEM' },
+            { id: 'dpl', label: 'DPL' },
             { id: '7kaih', label: '7KAIH' },
           ]}
           aktif={tab}
@@ -176,6 +188,13 @@ export default function Kokurikuler({ profile }: { profile: AppUser }) {
               labelPeriode={periodeAk.label}
               bisaTulis={bisaTulis}
               profile={profile}
+              toast={toast}
+            />
+          )}
+          {tab === 'dpl' && (
+            <TabDpl
+              kelas={kelas}
+              bisaTulis={bisaTulis}
               toast={toast}
             />
           )}
@@ -223,7 +242,6 @@ function TabStem({
   const [proyek, setProyek] = useState<ProyekStem[] | null>(null)
   const [mapelNama, setMapelNama] = useState<string[]>([])
   const [galat, setGalat] = useState('')
-  const [panelDpl, setPanelDpl] = useState(false)
   const [formBuka, setFormBuka] = useState(false)
   const [editId, setEditId] = useState<string | null>(null)
   const [isiNilaiId, setIsiNilaiId] = useState<string | null>(null)
@@ -347,7 +365,7 @@ function TabStem({
     // AI memilih dari SEMUA DPL kelas (aktif atau belum); yang terpilih diaktifkan saat proyek disimpan.
     const dplUntukAi = dpl || []
     if (dplUntukAi.length < 3) {
-      toast.show('Kelas ini punya kurang dari 3 DPL. Tambahkan di panel Dimensi Profil Lulusan.', true)
+      toast.show('Kelas ini punya kurang dari 3 DPL. Lengkapi di tab DPL terlebih dahulu.', true)
       return
     }
     setSibukAi(true)
@@ -578,11 +596,10 @@ function TabStem({
     ai: 'Isi formulir otomatis dari ringkasan ide (opsional)',
   }
 
-  const jmlDplAktif = (dpl || []).filter((d) => d.aktif).length
   const jmlProyek = (proyek || []).length
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Mode fokus: form rancang — daftar disembunyikan agar tidak overwhelming */}
       {formBuka && bisaTulis ? (
         <div className="space-y-5">
@@ -643,7 +660,7 @@ function TabStem({
               <p className="mt-2 text-[12px] text-muted">{langkahKet[subTab]}</p>
             </div>
 
-            <div className="space-y-5 p-5 sm:p-6">
+            <div className="space-y-6 p-6 sm:p-8">
               {subTab === 'identitas' && (
                 <div className="space-y-3">
                 <div className="grid gap-3 sm:grid-cols-3">
@@ -985,29 +1002,23 @@ function TabStem({
         </div>
       ) : (
         <>
-          <div className="rounded-2xl border border-border bg-white px-5 py-4 shadow-sm sm:px-6">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div className="min-w-0">
-                <h3 className="text-[16px] font-semibold tracking-tight text-slate-900">Proyek STEM</h3>
-                <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
-                  Periode <span className="font-medium text-slate-800">{labelPeriode}</span>
-                  <span className="text-slate-300"> · </span>
-                  Nilai di sini untuk observasi proyek &amp; DPL, bukan nilai mapel.
-                </p>
-              </div>
-              {bisaTulis && (
-                <button type="button" className={btnPrimary} onClick={bukaFormBaru}>
-                  + Rancang proyek
-                </button>
-              )}
-            </div>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <p className="max-w-xl text-[14px] leading-relaxed text-slate-600">
+              Rancang proyek lintas mapel, lalu isi nilai instrumen per siswa.
+              Level DPL terisi otomatis dari rata-rata skor.
+            </p>
+            {bisaTulis && (
+              <button type="button" className={btnPrimary} onClick={bukaFormBaru}>
+                + Rancang proyek
+              </button>
+            )}
           </div>
 
           {galat && <Notice tone="error">{galat}</Notice>}
           {proyek === null && <Spinner />}
 
           {jmlProyek === 0 && proyek !== null && (
-            <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/90 px-6 py-12 text-center">
+            <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 px-8 py-16 text-center">
               <p className="text-[15px] font-semibold text-slate-900">Belum ada proyek STEM</p>
               <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-slate-600">
                 Mulai dengan merancang satu proyek lintas mapel. Setelah tersimpan, Anda bisa mengisi nilai
@@ -1030,10 +1041,10 @@ function TabStem({
               return (
                 <li
                   key={p.id}
-                  className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-shadow hover:shadow-md"
+                  className="overflow-hidden rounded-2xl border border-border/80 bg-white shadow-sm transition-shadow hover:shadow-md"
                 >
-                  <div className="p-5 sm:p-6">
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="p-6 sm:p-8">
+                    <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0 flex-1 space-y-3">
                         <div>
                           <Link
@@ -1124,29 +1135,6 @@ function TabStem({
             })}
           </ul>
 
-          <section className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
-            <button
-              type="button"
-              className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left hover:bg-slate-50/80 sm:px-6"
-              onClick={() => setPanelDpl((v) => !v)}
-              aria-expanded={panelDpl}
-            >
-              <div>
-                <p className="text-[14px] font-semibold text-slate-900">Dimensi Profil Lulusan (DPL)</p>
-                <p className="mt-0.5 text-[12.5px] text-muted">
-                  {jmlDplAktif} aktif dari {(dpl || []).length} · dipakai saat mengamati proyek
-                </p>
-              </div>
-              <span className="shrink-0 text-[13px] font-medium text-muh-700">
-                {panelDpl ? 'Tutup' : 'Kelola'}
-              </span>
-            </button>
-            {panelDpl && (
-              <div className="space-y-2 border-t border-border px-5 py-4 sm:px-6">
-                <PanelDpl dpl={dpl} bisaTulis={bisaTulis} onRefresh={muat} toast={toast} />
-              </div>
-            )}
-          </section>
         </>
       )}
     </div>
@@ -1511,6 +1499,69 @@ function InstrumenPenilaianPanel({
   )
 }
 
+
+
+// ── Tab DPL (Dimensi Profil Lulusan) ─────────────────────────────────────────
+
+function TabDpl({
+  kelas,
+  bisaTulis,
+  toast,
+}: {
+  kelas: string
+  bisaTulis: boolean
+  toast: { show: (m: string, err?: boolean) => void }
+}) {
+  const [dpl, setDpl] = useState<Dpl[] | null>(null)
+  const [galat, setGalat] = useState('')
+
+  const muat = useCallback(async () => {
+    setGalat('')
+    try {
+      const d = await pastikanDplBaku(kelas).catch(() => getDplByKelas(kelas))
+      setDpl(d)
+    } catch (e) {
+      console.error(e)
+      setGalat('Gagal memuat DPL. Pastikan firestore.rules (koleksi dpl) sudah di-deploy.')
+      setDpl([])
+    }
+  }, [kelas])
+
+  useEffect(() => {
+    void muat()
+  }, [muat])
+
+  const aktif = (dpl || []).filter((d) => d.aktif).length
+  const total = (dpl || []).length
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 max-w-2xl">
+          <h3 className="text-[17px] font-semibold tracking-tight text-slate-900">
+            Dimensi Profil Lulusan
+          </h3>
+          <p className="mt-2 text-[14px] leading-relaxed text-slate-600">
+            DPL yang diamati lewat proyek STEM. Aktifkan dimensi yang dipakai kelas ini,
+            lengkapi deskripsi tiap level bila perlu. Nantinya tab ini juga memuat alur
+            perkembangan kompetensi.
+          </p>
+          <p className="mt-2 text-[13px] text-muted">
+            {dpl === null ? 'Memuat…' : `${aktif} aktif dari ${total} dimensi · Kelas ${kelas}`}
+          </p>
+        </div>
+      </div>
+
+      {galat && <Notice tone="error">{galat}</Notice>}
+      {dpl === null && <Spinner />}
+      {dpl && (
+        <div className="rounded-2xl border border-border/80 bg-white p-5 shadow-sm sm:p-7">
+          <PanelDpl dpl={dpl} bisaTulis={bisaTulis} onRefresh={muat} toast={toast} />
+        </div>
+      )}
+    </div>
+  )
+}
 
 function PanelDpl({
   dpl,
