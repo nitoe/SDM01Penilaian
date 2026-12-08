@@ -1,3 +1,29 @@
+## 2026-12-08j — UI Kokurikuler STEM: mode fokus, langkah bernomor, kartu lebih lega (basis: package.json 0.1.0)
+
+### Latar
+- Tab Proyek STEM terasa padat dan bertumpuk: daftar proyek, form rancang (4 sub-tab), dan panel DPL tampil bersamaan. Guru yang kurang mahir teknologi mudah kewalahan saat merancang atau mengisi nilai proyek.
+
+### Perubahan (hanya layout/UX — logika simpan, AI, rules tidak diubah)
+- **Mode fokus form:** saat «Rancang / Edit proyek» dibuka, daftar proyek dan panel DPL disembunyikan. Satu ruang kerja dengan tombol «Kembali ke daftar».
+- **Langkah bernomor** mengganti sub-tab padat: 1 Identitas → 2 Mapel & DPL → 3 Penilaian → (opsional) Bantuan AI. Tombol Sebelumnya / Lanjut + Simpan di kaki form.
+- **Kartu proyek:** aksi utama «Isi nilai»; Edit/Hapus sekunder; meta lebih ringkas; lebih banyak ruang putih.
+- **DPL** tetap collapsible di bawah daftar (bukan di tengah alur rancang).
+- **ProyekStemDetail:** teks skala skor dilipat di «Cara baca skor»; bilah Simpan sticky di bawah; subtitle dipendekkan.
+- Subtitle halaman Kokurikuler disederhanakan.
+
+### File
+- `src/pages/akademik/Kokurikuler.tsx`
+- `src/pages/akademik/ProyekStemDetail.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja.
+
+### Antiregresi
+- §Kokurikuler.UiStem
+
+---
+
 ## 2026-12-08i — Saklar sembunyikan bantuan AI (akun pemilik saja, seperti LMS) (basis: package.json 0.1.0)
 
 ### Latar

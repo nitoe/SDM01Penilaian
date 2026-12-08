@@ -1,3 +1,13 @@
+## §Kokurikuler.UiStem — Layout STEM lega & mode fokus (2026-12-08)
+
+1. **Form rancang proyek = mode fokus.** Saat `formBuka`, daftar proyek dan panel DPL tidak ditampilkan bersamaan. Jangan mengembalikan form inline di bawah daftar tanpa menyembunyikan daftar (regresi kepadatan).
+2. **Langkah 1–3 (4 bila AI):** Identitas → Mapel & DPL → Penilaian → Bantuan AI. Navigasi Sebelumnya/Lanjut tidak mengubah validasi `simpanForm` (tetap cek judul, ≥2 mapel, 2–4 DPL).
+3. **Aksi utama kartu = «Isi nilai»** (ke `/akademik/kokurikuler/proyek/:id`). Edit/Hapus tetap hanya untuk `bisaTulis`.
+4. **Logika bisnis tidak diubah:** `simpanProyekStem`, `generateStemAi`, `bolehGenerateAi`, aturan mapel/TP dokumentasi saja, DPL otomatis aktif saat simpan — tetap seperti sebelumnya.
+5. **ProyekStemDetail:** bilah simpan sticky; detail skala skor di `<details>` agar tidak mendominasi layar pertama.
+
+---
+
 ## §Pengaturan.SaklarAi — Sembunyikan bantuan AI (kosmetik, akun pemilik) (2026-12-08)
 
 1. **Hanya menyembunyikan tampilan.** Saklar di Profil Saya (`pengaturanAi.ts`) tidak menghapus fitur, tidak mengubah data Firestore, dan tidak melonggarkan Cloud Function. Server tetap `bolehPemanggilAi` (UID + email).

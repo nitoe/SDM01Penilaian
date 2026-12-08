@@ -424,8 +424,8 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
         title={proyek.judul}
         subtitle={
           admin
-            ? `Mode pantauan · Kelas ${proyek.kelas} · ${periodeAk.label}`
-            : `Input nilai instrumen proyek · Kelas ${proyek.kelas} · ${periodeAk.label}`
+            ? `Pantauan · Kelas ${proyek.kelas} · ${periodeAk.label}`
+            : `Isi skor per siswa · Kelas ${proyek.kelas} · ${periodeAk.label}`
         }
       />
 
@@ -470,12 +470,17 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
             <span className="font-medium text-slate-700">{dplProyek.map((d) => d.nama).join(' · ')}</span>
           </p>
         )}
-        <p className="text-[11px] text-slate-500">
-          Skala instrumen:{' '}
-          {STEM_NILAI_RANGE.map((r) => `${r.min}–${r.maks} ${r.label}`).join(' · ')}. Rata-rata
-          mengisi level DPL:{' '}
-          {DPL_LEVEL_LABEL.map((lab, i) => `${i + 1}=${lab}`).join(' · ')}.
-        </p>
+        <details className="pt-1">
+          <summary className="cursor-pointer text-[12px] font-medium text-muh-700 hover:text-muh-800">
+            Cara baca skor &amp; level DPL
+          </summary>
+          <p className="mt-2 text-[12px] leading-relaxed text-slate-600">
+            Skala instrumen:{' '}
+            {STEM_NILAI_RANGE.map((r) => `${r.min}–${r.maks} ${r.label}`).join(' · ')}.
+            Rata-rata skor otomatis mengisi level DPL:{' '}
+            {DPL_LEVEL_LABEL.map((lab, i) => `${i + 1} = ${lab}`).join(' · ')}.
+          </p>
+        </details>
       </section>
 
       {!rubrik.length && (
@@ -643,7 +648,7 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
           </div>
 
           {bisaTulis && (
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="sticky bottom-3 z-20 flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-white/95 px-4 py-3 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-white/90">
               <button
                 type="button"
                 className={btnPrimary}
@@ -652,7 +657,9 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
               >
                 {sibuk
                   ? 'Menyimpan…'
-                  : `Simpan nilai proyek${ubah.size ? ` (${ubah.size} siswa berubah)` : ''}`}
+                  : ubah.size
+                    ? `Simpan (${ubah.size} siswa)`
+                    : 'Simpan nilai'}
               </button>
               {ubah.size > 0 && (
                 <button
@@ -661,14 +668,13 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
                   disabled={sibuk}
                   onClick={() => void muat()}
                 >
-                  Batalkan perubahan
+                  Batalkan
                 </button>
               )}
-              <p className="text-[11.5px] text-muted">
-                Menyimpan juga mengisi level DPL terkait proyek dari rata-rata skor instrumen.
-                {bolehAi
-                  ? ' Kolom Isi AI (Gemini): dari predikat tanpa bukti, atau dari foto bukti karya. AI hanya mengusulkan; nilai baru tersimpan setelah Simpan.'
-                  : ''}
+              <p className="min-w-0 flex-1 text-[12px] leading-snug text-muted">
+                {ubah.size > 0
+                  ? 'Ada perubahan belum disimpan. Menyimpan juga mengisi level DPL dari rata-rata skor.'
+                  : 'Ubah skor di tabel, lalu simpan. Level DPL terisi otomatis dari rata-rata.'}
               </p>
             </div>
           )}

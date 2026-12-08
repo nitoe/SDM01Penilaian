@@ -121,13 +121,13 @@ export default function Kokurikuler({ profile }: { profile: AppUser }) {
         title="Kokurikuler"
         subtitle={
           admin
-            ? 'Mode pantauan. Wali kelas mengisi Proyek STEM, nilai DPL, dan 7KAIH.'
-            : 'Proyek STEM (observasi DPL) dan 7KAIH. Keterkaitan mapel/TP hanya dokumentasi — tidak mengubah nilai SLM.'
+            ? 'Mode pantauan. Wali kelas mengisi Proyek STEM dan 7KAIH.'
+            : 'Proyek STEM dan kebiasaan 7KAIH. Data di sini tidak mengubah nilai mapel.'
         }
       />
 
-      <div className="card-soft flex flex-wrap items-end gap-3 p-4">
-        <label className="block text-[11px] font-medium text-slate-600">
+      <div className="flex flex-wrap items-end gap-4 rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
+        <label className="block text-[12px] font-medium text-slate-700">
           Kelas
           {admin ? (
             <input
@@ -567,225 +567,85 @@ function TabStem({
     )
   }
 
-  const subItems = [
-    { id: 'identitas', label: 'Identitas' },
-    { id: 'tujuan', label: 'Tujuan' },
-    { id: 'instrumen', label: 'Instrumen' },
-    ...(bolehAi ? [{ id: 'ai', label: 'AI' }] : []),
-  ]
+  const langkahUrut: StemSubTab[] = bolehAi
+    ? ['identitas', 'tujuan', 'instrumen', 'ai']
+    : ['identitas', 'tujuan', 'instrumen']
+  const langkahIdx = Math.max(0, langkahUrut.indexOf(subTab))
+  const langkahKet: Record<StemSubTab, string> = {
+    identitas: 'Judul, tanggal, dan langkah kegiatan proyek',
+    tujuan: 'Mapel yang terlibat dan dimensi profil lulusan yang diamati',
+    instrumen: 'Aspek rubrik penilaian (skor 0–100)',
+    ai: 'Isi formulir otomatis dari ringkasan ide (opsional)',
+  }
 
   const jmlDplAktif = (dpl || []).filter((d) => d.aktif).length
   const jmlProyek = (proyek || []).length
 
   return (
     <div className="space-y-6">
-      {/* Ringkasan singkat — satu baris, tidak mengulang subtitle halaman */}
-      <p className="text-[12.5px] leading-relaxed text-slate-600">
-        Periode <span className="font-medium text-slate-800">{labelPeriode}</span>
-        <span className="text-slate-300"> · </span>
-        Nilai di sini untuk observasi STEM & DPL, bukan nilai mapel/SLM.
-      </p>
-
-      {/* Daftar proyek — fokus utama */}
-      {!formBuka && (
-        <section className="space-y-4">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h3 className="text-[15px] font-semibold tracking-tight text-slate-900">
-                Proyek STEM
-              </h3>
-              <p className="mt-0.5 text-[12px] text-muted">
-                {jmlProyek === 0
-                  ? 'Belum ada proyek di periode ini'
-                  : `${jmlProyek} proyek · klik judul atau Nilai Proyek untuk mengisi skor instrumen`}
-              </p>
-            </div>
-            {bisaTulis && (
-              <button type="button" className={btnPrimary} onClick={bukaFormBaru}>
-                + Rancang proyek
-              </button>
-            )}
-          </div>
-
-          {jmlProyek === 0 && (
-            <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/80 px-5 py-10 text-center">
-              <p className="text-[14px] font-medium text-slate-800">Belum ada proyek STEM</p>
-              <p className="mx-auto mt-1 max-w-sm text-[12.5px] leading-relaxed text-muted">
-                Rancang proyek lintas mapel terlebih dahulu. Setelah itu isi nilai instrumen per siswa;
-                level DPL terisi otomatis dari rata-rata skor.
-              </p>
-              {bisaTulis && (
-                <button type="button" className={`${btnPrimary} mt-4`} onClick={bukaFormBaru}>
-                  + Rancang proyek pertama
-                </button>
-              )}
-            </div>
-          )}
-
-          <ul className="space-y-4">
-            {(proyek || []).map((p) => {
-              const nScaffold = p.scaffolding?.length ?? 0
-              const nRubrik = p.rubrik?.length ?? p.daftarNilai?.length ?? 0
-              const nMapel = new Set(p.mapelTerlibat.map((m) => m.mapel)).size
-              const nDpl = p.dplId?.length ?? 0
-              return (
-                <li
-                  key={p.id}
-                  className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm"
-                >
-                  <div className="space-y-4 p-5 sm:p-6">
-                    {/* Judul + meta */}
-                    <div>
-                      <Link
-                        to={`/akademik/kokurikuler/proyek/${p.id}?kelas=${encodeURIComponent(kelas)}`}
-                        className="block text-[16px] font-semibold leading-snug text-slate-900 hover:text-muh-700"
-                      >
-                        {p.judul}
-                      </Link>
-                      <p className="mt-1.5 text-[12.5px] text-slate-500">
-                        <span className="font-medium text-slate-700">
-                          {p.jumlahPertemuan || '—'} pertemuan
-                        </span>
-                        {p.tanggalMulai ? (
-                          <>
-                            <span className="mx-1.5 text-slate-300">·</span>
-                            {p.tanggalMulai}
-                            {p.tanggalSelesai ? ` – ${p.tanggalSelesai}` : ''}
-                          </>
-                        ) : null}
-                      </p>
-                    </div>
-
-                    {p.deskripsi ? (
-                      <p className="text-[13px] leading-relaxed text-slate-600 line-clamp-3">
-                        {p.deskripsi}
-                      </p>
-                    ) : null}
-
-                    {/* Statistik ringkas */}
-                    <div className="flex flex-wrap gap-2">
-                      <span className="inline-flex items-center rounded-lg bg-slate-100 px-2.5 py-1 text-[11.5px] font-medium text-slate-700">
-                        {nScaffold} langkah
-                      </span>
-                      <span className="inline-flex items-center rounded-lg bg-slate-100 px-2.5 py-1 text-[11.5px] font-medium text-slate-700">
-                        {nRubrik} aspek penilaian
-                      </span>
-                      <span className="inline-flex items-center rounded-lg bg-slate-100 px-2.5 py-1 text-[11.5px] font-medium text-slate-700">
-                        {nMapel} mapel
-                      </span>
-                      <span className="inline-flex items-center rounded-lg bg-muh-50 px-2.5 py-1 text-[11.5px] font-medium text-muh-800">
-                        {nDpl} DPL diamati
-                      </span>
-                    </div>
-
-                    {/* Mapel terlibat */}
-                    {p.mapelTerlibat.length > 0 && (
-                      <div>
-                        <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                          Mapel terlibat
-                        </p>
-                        <div className="flex flex-wrap gap-1.5">
-                          {p.mapelTerlibat.map((m, i) => (
-                            <span
-                              key={`${m.mapel}-${m.tpId}-${i}`}
-                              className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11.5px] text-slate-700"
-                            >
-                              {m.mapel}
-                              {m.jenisNilai ? (
-                                <span className="text-slate-400"> · {m.jenisNilai}</span>
-                              ) : null}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Aksi — bar terpisah, hierarki jelas */}
-                  <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 bg-slate-50/90 px-5 py-3 sm:px-6">
-                    <Link
-                      to={`/akademik/kokurikuler/proyek/${p.id}?kelas=${encodeURIComponent(kelas)}`}
-                      className={`${btnPrimary} !px-4 !py-2 text-[13px]`}
-                    >
-                      Nilai Proyek
-                    </Link>
-                    {bisaTulis && (
-                      <>
-                        <button
-                          type="button"
-                          className={`${btnGhost} !px-3 !py-2 text-[13px]`}
-                          onClick={() => bukaFormEdit(p)}
-                        >
-                          Edit rancangan
-                        </button>
-                        <button
-                          type="button"
-                          className="ml-auto text-[12.5px] font-medium text-red-600 hover:underline"
-                          onClick={() => void hapus(p.id)}
-                        >
-                          Hapus
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-      )}
-
-      {/* DPL — sekunder, di bawah daftar agar tidak menggeser fokus utama */}
-      <section className="rounded-2xl border border-border bg-white">
-        <button
-          type="button"
-          className="flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left"
-          onClick={() => setPanelDpl((v) => !v)}
-        >
-          <div className="min-w-0">
-            <p className="text-[13px] font-semibold text-slate-800">Dimensi Profil Lulusan (DPL)</p>
-            <p className="mt-0.5 text-[12px] text-muted">
-              {jmlDplAktif} aktif dari {(dpl || []).length} · dipilih saat merancang proyek
-            </p>
-          </div>
-          <span className="shrink-0 text-[12.5px] font-medium text-muh-700">
-            {panelDpl ? 'Tutup' : 'Kelola DPL'}
-          </span>
-        </button>
-        {panelDpl && (
-          <div className="space-y-2 border-t border-border px-5 py-4">
-            <PanelDpl dpl={dpl} bisaTulis={bisaTulis} onRefresh={muat} toast={toast} />
-          </div>
-        )}
-      </section>
-
-      {/* Form editor dengan sub-tab */}
-      {formBuka && bisaTulis && (
-        <div className="card-soft space-y-3 border border-muh-200 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-[14px] font-semibold text-slate-900">
-              {editId ? 'Edit Proyek STEM' : 'Rancang Proyek STEM Baru'}
-            </h3>
+      {/* Mode fokus: form rancang — daftar disembunyikan agar tidak overwhelming */}
+      {formBuka && bisaTulis ? (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
-              className={btnGhostSm}
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muh-700 hover:text-muh-800"
               onClick={() => {
                 setFormBuka(false)
                 resetForm()
               }}
             >
-              Tutup
+              <span aria-hidden>←</span> Kembali ke daftar proyek
             </button>
+            <p className="text-[12px] text-muted">Periode {labelPeriode} · Kelas {kelas}</p>
           </div>
+          {galat && <Notice tone="error">{galat}</Notice>}
 
-          <Tabs
-            items={subItems}
-            aktif={subTab}
-            onUbah={(id) => setSubTab(id as StemSubTab)}
-            ariaLabel="Bagian rancang proyek STEM"
-          >
-            {subTab === 'identitas' && (
-              <div className="space-y-3">
+          <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+            <div className="border-b border-border bg-gradient-to-r from-muh-50/80 to-white px-5 py-4 sm:px-6">
+              <h3 className="text-[16px] font-semibold tracking-tight text-slate-900">
+                {editId ? 'Edit proyek STEM' : 'Rancang proyek STEM baru'}
+              </h3>
+              <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
+                Ikuti langkah di bawah. Simpan setelah semua bagian terisi. Nilai mapel/SLM tidak berubah.
+              </p>
+
+              <ol className="mt-4 flex flex-wrap gap-2">
+                {langkahUrut.map((id, i) => {
+                  const aktif = subTab === id
+                  const selesai = i < langkahIdx
+                  return (
+                    <li key={id}>
+                      <button
+                        type="button"
+                        onClick={() => setSubTab(id)}
+                        className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors ${
+                          aktif
+                            ? 'bg-muh-600 text-white shadow-sm'
+                            : selesai
+                              ? 'bg-muh-100 text-muh-800 ring-1 ring-muh-200'
+                              : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'
+                        }`}
+                      >
+                        <span
+                          className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold ${
+                            aktif ? 'bg-white/20 text-white' : selesai ? 'bg-muh-600 text-white' : 'bg-slate-100 text-slate-500'
+                          }`}
+                        >
+                          {selesai && !aktif ? '✓' : i + 1}
+                        </span>
+                        {id === 'identitas' ? 'Identitas' : id === 'tujuan' ? 'Mapel & DPL' : id === 'instrumen' ? 'Penilaian' : 'Bantuan AI'}
+                      </button>
+                    </li>
+                  )
+                })}
+              </ol>
+              <p className="mt-2 text-[12px] text-muted">{langkahKet[subTab]}</p>
+            </div>
+
+            <div className="space-y-5 p-5 sm:p-6">
+              {subTab === 'identitas' && (
+                <div className="space-y-3">
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div className="rounded-lg border border-border bg-slate-50 px-3 py-2">
                     <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Kelas</p>
@@ -890,10 +750,9 @@ function TabStem({
                   </div>
                 )}
               </div>
-            )}
-
-            {subTab === 'tujuan' && (
-              <div className="space-y-4">
+              )}
+              {subTab === 'tujuan' && (
+                <div className="space-y-4">
                 <div>
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                     <p className="text-[12.5px] font-semibold text-slate-800">
@@ -1030,10 +889,9 @@ function TabStem({
                   </div>
                 </div>
               </div>
-            )}
-
-            {subTab === 'instrumen' && (
-              <InstrumenPenilaianPanel
+              )}
+              {subTab === 'instrumen' && (
+                <InstrumenPenilaianPanel
                 rubrik={rubrik}
                 setRubrik={setRubrik}
                 mapelNama={mapelNama}
@@ -1044,10 +902,9 @@ function TabStem({
                 bisaTulis={bisaTulis}
                 toast={toast}
               />
-            )}
-
-            {subTab === 'ai' && bolehAi && (
-              <div className="space-y-3">
+              )}
+              {subTab === 'ai' && bolehAi && (
+                <div className="space-y-3">
                 <p className="text-[12.5px] font-semibold text-muh-900">Generate Proyek STEM dengan AI</p>
                 <p className="text-[11.5px] text-muted">
                   Cukup tulis keterangan aktivitas proyek. AI memilih mata pelajaran dan TP dari database
@@ -1083,30 +940,219 @@ function TabStem({
                   </button>
                 </div>
               </div>
-            )}
-          </Tabs>
+              )}
 
-          <div className="flex flex-wrap gap-2 border-t border-border pt-3">
-            <button type="button" className={btnPrimary} disabled={sibuk} onClick={() => void simpanForm()}>
-              {sibuk ? 'Menyimpan…' : 'Simpan proyek'}
-            </button>
-            <button
-              type="button"
-              className={btnGhost}
-              disabled={sibuk}
-              onClick={() => {
-                setFormBuka(false)
-                resetForm()
-              }}
-            >
-              Batal
-            </button>
+              <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
+                {langkahIdx > 0 && (
+                  <button
+                    type="button"
+                    className={btnGhost}
+                    disabled={sibuk}
+                    onClick={() => setSubTab(langkahUrut[langkahIdx - 1])}
+                  >
+                    ← Sebelumnya
+                  </button>
+                )}
+                {langkahIdx < langkahUrut.length - 1 && (
+                  <button
+                    type="button"
+                    className={btnGhost}
+                    disabled={sibuk}
+                    onClick={() => setSubTab(langkahUrut[langkahIdx + 1])}
+                  >
+                    Lanjut →
+                  </button>
+                )}
+                <div className="ml-auto flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className={btnGhost}
+                    disabled={sibuk}
+                    onClick={() => {
+                      setFormBuka(false)
+                      resetForm()
+                    }}
+                  >
+                    Batal
+                  </button>
+                  <button type="button" className={btnPrimary} disabled={sibuk} onClick={() => void simpanForm()}>
+                    {sibuk ? 'Menyimpan…' : 'Simpan proyek'}
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
+      ) : (
+        <>
+          <div className="rounded-2xl border border-border bg-white px-5 py-4 shadow-sm sm:px-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="text-[16px] font-semibold tracking-tight text-slate-900">Proyek STEM</h3>
+                <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
+                  Periode <span className="font-medium text-slate-800">{labelPeriode}</span>
+                  <span className="text-slate-300"> · </span>
+                  Nilai di sini untuk observasi proyek &amp; DPL, bukan nilai mapel.
+                </p>
+              </div>
+              {bisaTulis && (
+                <button type="button" className={btnPrimary} onClick={bukaFormBaru}>
+                  + Rancang proyek
+                </button>
+              )}
+            </div>
+          </div>
+
+          {galat && <Notice tone="error">{galat}</Notice>}
+          {proyek === null && <Spinner />}
+
+          {jmlProyek === 0 && proyek !== null && (
+            <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/90 px-6 py-12 text-center">
+              <p className="text-[15px] font-semibold text-slate-900">Belum ada proyek STEM</p>
+              <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-slate-600">
+                Mulai dengan merancang satu proyek lintas mapel. Setelah tersimpan, Anda bisa mengisi nilai
+                instrumen per siswa; level DPL terisi otomatis dari rata-rata skor.
+              </p>
+              {bisaTulis && (
+                <button type="button" className={`${btnPrimary} mt-5`} onClick={bukaFormBaru}>
+                  + Rancang proyek pertama
+                </button>
+              )}
+            </div>
+          )}
+
+          <ul className="space-y-4">
+            {(proyek || []).map((p) => {
+              const nScaffold = p.scaffolding?.length ?? 0
+              const nRubrik = p.rubrik?.length ?? p.daftarNilai?.length ?? 0
+              const nMapel = new Set(p.mapelTerlibat.map((m) => m.mapel)).size
+              const nDpl = p.dplId?.length ?? 0
+              return (
+                <li
+                  key={p.id}
+                  className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-shadow hover:shadow-md"
+                >
+                  <div className="p-5 sm:p-6">
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="min-w-0 flex-1 space-y-3">
+                        <div>
+                          <Link
+                            to={`/akademik/kokurikuler/proyek/${p.id}?kelas=${encodeURIComponent(kelas)}`}
+                            className="block text-[17px] font-semibold leading-snug text-slate-900 hover:text-muh-700"
+                          >
+                            {p.judul}
+                          </Link>
+                          <p className="mt-1.5 text-[13px] text-slate-500">
+                            <span className="font-medium text-slate-700">
+                              {p.jumlahPertemuan || '—'} pertemuan
+                            </span>
+                            {p.tanggalMulai ? (
+                              <>
+                                <span className="mx-1.5 text-slate-300">·</span>
+                                {p.tanggalMulai}
+                                {p.tanggalSelesai ? ` – ${p.tanggalSelesai}` : ''}
+                              </>
+                            ) : null}
+                          </p>
+                        </div>
+
+                        {p.deskripsi ? (
+                          <p className="line-clamp-2 text-[13.5px] leading-relaxed text-slate-600">
+                            {p.deskripsi}
+                          </p>
+                        ) : null}
+
+                        <div className="flex flex-wrap gap-2">
+                          <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-[12px] font-medium text-slate-700">
+                            {nMapel} mapel
+                          </span>
+                          <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-[12px] font-medium text-slate-700">
+                            {nRubrik} aspek
+                          </span>
+                          <span className="rounded-lg bg-muh-50 px-2.5 py-1 text-[12px] font-medium text-muh-800">
+                            {nDpl} DPL
+                          </span>
+                          {nScaffold > 0 && (
+                            <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-[12px] font-medium text-slate-700">
+                              {nScaffold} langkah
+                            </span>
+                          )}
+                        </div>
+
+                        {p.mapelTerlibat.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {p.mapelTerlibat.map((m, i) => (
+                              <span
+                                key={`${m.mapel}-${m.tpId}-${i}`}
+                                className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[12px] text-slate-700"
+                              >
+                                {m.mapel}
+                                {m.jenisNilai ? ` · ${m.jenisNilai}` : ''}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex shrink-0 flex-col gap-2 sm:items-end">
+                        <Link
+                          to={`/akademik/kokurikuler/proyek/${p.id}?kelas=${encodeURIComponent(kelas)}`}
+                          className={`${btnPrimary} text-center`}
+                        >
+                          Isi nilai
+                        </Link>
+                        {bisaTulis && (
+                          <div className="flex flex-wrap gap-2">
+                            <button type="button" className={btnGhostSm} onClick={() => bukaFormEdit(p)}>
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              className={btnDangerGhostSm}
+                              disabled={sibuk}
+                              onClick={() => void hapus(p.id)}
+                            >
+                              Hapus
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+
+          <section className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+            <button
+              type="button"
+              className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left hover:bg-slate-50/80 sm:px-6"
+              onClick={() => setPanelDpl((v) => !v)}
+              aria-expanded={panelDpl}
+            >
+              <div>
+                <p className="text-[14px] font-semibold text-slate-900">Dimensi Profil Lulusan (DPL)</p>
+                <p className="mt-0.5 text-[12.5px] text-muted">
+                  {jmlDplAktif} aktif dari {(dpl || []).length} · dipakai saat mengamati proyek
+                </p>
+              </div>
+              <span className="shrink-0 text-[13px] font-medium text-muh-700">
+                {panelDpl ? 'Tutup' : 'Kelola'}
+              </span>
+            </button>
+            {panelDpl && (
+              <div className="space-y-2 border-t border-border px-5 py-4 sm:px-6">
+                <PanelDpl dpl={dpl} bisaTulis={bisaTulis} onRefresh={muat} toast={toast} />
+              </div>
+            )}
+          </section>
+        </>
       )}
     </div>
   )
 }
+
 
 /** Panel rubrik + tabel input nilai 0–100 dengan rubrik samping (toggle). */
 function InstrumenPenilaianPanel({
