@@ -27,6 +27,9 @@ import {
   simpanProyekStem,
 } from '../../lib/kokurikuler'
 import KuesionerRumahPanel from './KuesionerRumahPanel'
+import { getKuesionerRumahByKelas } from '../../lib/kuesionerRumah'
+import { rencanaSinkron } from '../../lib/kuesionerRumahRumus'
+import type { HasilSinkron } from '../../lib/kuesionerRumahRumus'
 import type { TujuanPembelajaran } from '../../types/akademik'
 import type { AppUser } from '../../types/user'
 import type { SiswaTahsin } from '../../types/tahsin'
@@ -1671,6 +1674,11 @@ function Tab7Kaih({
   const [ubah, setUbah] = useState<Set<string>>(new Set())
   const [galat, setGalat] = useState('')
   const [sibuk, setSibuk] = useState(false)
+  // Sinkron dari isian orang tua (kuesioner «Kegiatan Anak di Rumah»)
+  const [sinkronSibuk, setSinkronSibuk] = useState(false)
+  const [sinkronTimpa, setSinkronTimpa] = useState(false)
+  const [sinkronSeragam, setSinkronSeragam] = useState(false)
+  const [sinkronHasil, setSinkronHasil] = useState<HasilSinkron['ringkasan'] | null>(null)
 
   const muat = useCallback(async () => {
     setGalat('')
@@ -1735,6 +1743,46 @@ function Tab7Kaih({
     setUbah((prev) => new Set(prev).add(siswaId))
   }
 
+  /**
+   * Ambil isian orang tua yang sudah TERKIRIM dan isi sel tabel dari usulannya. Hanya mengubah isi layar
+   * (sel ditandai belum tersimpan); wali kelas meninjau lalu menekan Simpan. Bawaan: tidak menimpa sel
+   * yang sudah terisi dan melewati siswa dengan pola jawaban seragam.
+   */
+  async function sinkronDariOrtu() {
+    if (!siswa || sinkronSibuk) return
+    setSinkronSibuk(true)
+    setSinkronHasil(null)
+    try {
+      const data = await getKuesionerRumahByKelas(kelas, periode)
+      const rencana = rencanaSinkron({
+        siswaIds: siswa.map((sw) => sw.id),
+        data,
+        levelSekarang: level,
+        timpa: sinkronTimpa,
+        sertakanSeragam: sinkronSeragam,
+      })
+      const idIsi = Object.keys(rencana.isi)
+      if (idIsi.length) {
+        setLevel((prev) => {
+          const next = { ...prev }
+          for (const sid of idIsi) next[sid] = { ...(next[sid] || {}), ...rencana.isi[sid] }
+          return next
+        })
+        setUbah((prev) => {
+          const next = new Set(prev)
+          for (const sid of idIsi) next.add(sid)
+          return next
+        })
+      }
+      setSinkronHasil(rencana.ringkasan)
+    } catch (e) {
+      console.error(e)
+      toast.show('Gagal mengambil isian orang tua. Pastikan rules terbaru sudah di-deploy.', true)
+    } finally {
+      setSinkronSibuk(false)
+    }
+  }
+
   async function simpan() {
     const daftar = (siswa || []).filter((s) => ubah.has(s.id))
     if (!daftar.length) {
@@ -1783,6 +1831,56 @@ function Tab7Kaih({
       <p className="text-[11.5px] text-slate-600">
         {DPL_LEVEL_LABEL.map((lab, i) => `${i + 1} = ${lab}`).join(' · ')}
       </p>
+
+      {bisaTulis && siswa.length > 0 && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <button
+              type="button"
+              disabled={sinkronSibuk}
+              onClick={() => void sinkronDariOrtu()}
+              className="rounded-lg bg-emerald-600 px-3.5 py-2 text-[12.5px] font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-60"
+            >
+              {sinkronSibuk ? 'Mengambil…' : 'Ambil dari isian orang tua'}
+            </button>
+            <label className="flex items-center gap-1.5 text-[12px] text-slate-700">
+              <input type="checkbox" checked={sinkronTimpa} onChange={(e) => setSinkronTimpa(e.target.checked)} />
+              Timpa nilai yang sudah terisi
+            </label>
+            <label className="flex items-center gap-1.5 text-[12px] text-slate-700">
+              <input type="checkbox" checked={sinkronSeragam} onChange={(e) => setSinkronSeragam(e.target.checked)} />
+              Sertakan jawaban yang tampak seragam
+            </label>
+          </div>
+          <p className="mt-1.5 text-[11.5px] text-slate-600">
+            Mengisi tabel di bawah dari jawaban orang tua yang sudah terkirim. Hanya mengisi layar: tinjau dulu,
+            sesuaikan dengan pengamatan Anda, lalu tekan Simpan.
+          </p>
+          {sinkronHasil && (
+            <div role="status" className="mt-2 space-y-0.5 text-[12px] text-slate-800">
+              <p className="font-semibold">
+                {sinkronHasil.selDiisi > 0
+                  ? `${sinkronHasil.selDiisi} sel terisi untuk ${sinkronHasil.siswaDiisi} siswa. Jangan lupa tekan Simpan.`
+                  : 'Tidak ada sel yang perlu diisi.'}
+              </p>
+              {sinkronHasil.belumMengirim > 0 && <p>{sinkronHasil.belumMengirim} siswa belum mengirim isian.</p>}
+              {sinkronHasil.selSudahAda > 0 && (
+                <p>{sinkronHasil.selSudahAda} sel dilewati karena sudah ada nilainya (centang «Timpa» bila ingin mengganti).</p>
+              )}
+              {sinkronHasil.selSudahSama > 0 && <p>{sinkronHasil.selSudahSama} sel sudah sama dengan usulan.</p>}
+              {sinkronHasil.selBelumTeramati > 0 && (
+                <p>{sinkronHasil.selBelumTeramati} sel belum teramati (jawaban kurang dari 2 butir) dan dibiarkan kosong.</p>
+              )}
+              {sinkronHasil.siswaSeragam.length > 0 && (
+                <p className="text-amber-800">
+                  Dilewati karena jawaban tampak seragam, periksa manual:{' '}
+                  {sinkronHasil.siswaSeragam.map((sid) => siswa.find((sw) => sw.id === sid)?.nama ?? sid).join(', ')}.
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       <KuesionerRumahPanel
         kelas={kelas}

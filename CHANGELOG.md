@@ -1,3 +1,23 @@
+## 2026-12-08g — 7KAIH: tombol «Ambil dari isian orang tua» (sinkron ke tabel input nilai) (basis: package.json 0.1.0)
+
+### Latar
+- Usulan dari isian orang tua sebelumnya harus dipakai sel demi sel atau siswa demi siswa. Wali kelas butuh satu tombol untuk menarik semua isian yang sudah masuk ke tabel input nilai 7KAIH.
+
+### Perubahan
+- `src/pages/akademik/Kokurikuler.tsx` (lengkap): di tab 7KAIH, di atas panel isian ada tombol hijau **«Ambil dari isian orang tua»** dengan dua pilihan: «Timpa nilai yang sudah terisi» (bawaan mati) dan «Sertakan jawaban yang tampak seragam» (bawaan mati). Tombol mengambil isian satu kelas pada periode terpilih, mengisi sel tabel dengan usulan level, dan menandai siswa terkait belum tersimpan. **Tidak menyimpan otomatis**: wali kelas meninjau lalu menekan Simpan. Setelah diambil muncul ringkasan: sel terisi, siswa belum mengirim, sel dilewati (sudah ada nilai), sel sudah sama, sel «belum teramati», dan nama siswa berjawaban seragam yang dilewati.
+- `src/lib/kuesionerRumahRumus.ts` (lengkap): `rencanaSinkron` (murni, menyusun sel yang akan diisi dan ringkasannya), `normalisasiDokumen` (dokumen mentah dari portal → bentuk aman; dipindah dari `kuesionerRumah.ts`), `keMs`.
+- `src/lib/kuesionerRumah.ts` (lengkap): memakai `normalisasiDokumen`; perilaku baca tidak berubah.
+- `scripts/cek-kuesioner-rumah.mjs` (lengkap): uji normalisasi dokumen berbentuk tulisan portal, aturan sinkron (draf dilewati, seragam dilewati, tidak menimpa, timpa, belum teramati).
+- Hanya dokumen **terkirim** (`dikirimAt` terisi) yang diambil; draf yang dibuat otomatis oleh portal tidak ikut.
+- Tidak ada perubahan rules/functions. Hanya hosting.
+
+### Pemeriksaan jalur baca
+- Query `kuesioner_rumah` (where kelas, tahunAjaran, semester, semuanya `==`) memakai pola rules yang sama dengan `g7kaih` (`isAdmin() || waliKelasSendiri(resource.data.kelas)`) dan tidak memerlukan indeks komposit.
+- Uji lintas repo (di luar repo ini): ID dokumen, awalan path foto, dan bank pertanyaan yang dibangkitkan modul portal identik dengan yang dibaca aplikasi ini.
+- Belum diuji dengan Firebase Emulator (unduhan emulator diblokir di lingkungan pengembangan); uji manual setelah deploy dengan satu siswa uji.
+
+---
+
 ## 2026-12-08f — Kuesioner «Kegiatan Anak di Rumah»: pilihan «Selalu», tombol buka isian terlihat jelas (basis: package.json 0.1.0)
 
 ### Latar

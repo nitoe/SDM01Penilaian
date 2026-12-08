@@ -27,6 +27,8 @@
 11. **Portal-orangtua bergantung pada nama field gerbang** (`kelas`, `buka`, `tahunAjaran`, `semester`): portal mencari periode terbuka lewat query `kelas == … && buka == true`, lalu memakai `tahunAjaran`/`semester` dari dokumen itu. Mengubah nama/tipe field ini harus disertai perubahan `assets/kegiatan-rumah.js` di portal (ANTIREGRESI portal §35).
 12. **Skala jawaban = 4 pilihan, puncaknya «Selalu» (setiap hari).** `OPSI_FREKUENSI`/`OPSI_KETERANGAN` hanya mengganti label; nilai tersimpan tetap indeks 0–3 (rules `values().hasOnly([0,1,2,3])`, skor 1–4). Menambah pilihan ke-5 berarti mengubah rules, rumus, panel, dan bank portal sekaligus (naikkan `VERSI_BANK_KUESIONER`). Jangan menghapus «Selalu».
 13. **Tombol buka/tutup isian harus selalu terlihat di header panel** (tidak di dalam bagian yang tertutup) dan berbentuk tombol. Status gerbang dimuat saat panel tampil, bukan setelah dibuka.
+14. **Sinkron ke tabel 7KAIH hanya mengisi layar.** `sinkronDariOrtu` di `Tab7Kaih` mengisi `level` + `ubah` (belum tersimpan); penyimpanan tetap lewat tombol Simpan (`simpanG7kaihBanyak`). Jangan menyimpan langsung dari sinkron. Bawaan aman: tidak menimpa sel yang sudah terisi, melewati siswa berjawaban seragam, melewati dokumen yang belum terkirim (`dikirimAt` kosong), dan membiarkan kebiasaan «belum teramati» kosong.
+15. **Dokumen isian orang tua tidak dipercaya.** Semua pembacaan lewat `normalisasiDokumen` (kunci/nilai tak sah dibuang, path foto milik siswa lain dibuang, cerita dipotong). Aturan sinkron berada di `rencanaSinkron` (murni, diuji di `cek-kuesioner-rumah.mjs`); ubah di sana, bukan di komponen.
 
 ---
 

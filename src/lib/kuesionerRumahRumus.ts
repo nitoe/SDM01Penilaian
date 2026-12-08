@@ -11,9 +11,12 @@
 import type { LevelDpl } from '../types/kokurikuler.ts'
 import {
   BANK_KUESIONER_RUMAH,
+  BATAS_CERITA_RUMAH,
+  BATAS_FOTO_RUMAH,
   MIN_BUTIR_TERJAWAB,
   MIN_BUTIR_UJI_SERAGAM,
   type JawabanRumah,
+  type KuesionerRumah,
   type UsulanKebiasaan,
   type UsulanSiswa,
 } from '../types/kuesionerRumah.ts'
@@ -114,3 +117,99 @@ export function kebiasaanDariPathFoto(path: string): string | null {
   return POLA_NAMA_FOTO.test(nama) ? nama.split('_')[0] : null
 }
 
+
+// ── Normalisasi dokumen + sinkron ke tabel 7KAIH (murni) ─────────────────────
+
+/** Firestore Timestamp / angka ms / kosong → milidetik atau null. */
+export function keMs(v: unknown): number | null {
+  if (typeof v === 'number' && Number.isFinite(v)) return v
+  const t = v as { toMillis?: () => number } | null | undefined
+  return t && typeof t.toMillis === 'function' ? t.toMillis() : null
+}
+
+/**
+ * Dokumen `kuesioner_rumah` mentah (ditulis klien portal, jadi TIDAK dipercaya) → bentuk aman.
+ * Nilai/kunci tak sah dibuang; path foto yang bukan milik siswa+periode ini dibuang.
+ */
+export function normalisasiDokumen(id: string, d: Record<string, unknown>, p: PeriodeRumah): KuesionerRumah {
+  const siswaId = String(d.siswaId ?? '')
+  const kelas = String(d.kelas ?? '')
+  const fotoMentah = Array.isArray(d.foto) ? d.foto : []
+  return {
+    id,
+    siswaId,
+    kelas,
+    tahunAjaran: String(d.tahunAjaran ?? p.tahunAjaran),
+    semester: String(d.semester ?? p.semester) === '2' ? '2' : '1',
+    jawaban: bersihkanJawaban(d.jawaban),
+    foto: fotoMentah.filter((x) => pathFotoSah(x, kelas, siswaId, p)).slice(0, BATAS_FOTO_RUMAH) as string[],
+    cerita: String(d.cerita ?? '').slice(0, BATAS_CERITA_RUMAH),
+    versiBank: Number.isInteger(d.versiBank) ? (d.versiBank as number) : 0,
+    dikirimAt: keMs(d.dikirimAt),
+    ditinjauAt: keMs(d.ditinjauAt),
+    ditinjauOleh: String(d.ditinjauOleh ?? ''),
+    fotoDihapusAt: keMs(d.fotoDihapusAt),
+  }
+}
+
+export interface OpsiSinkron {
+  /** Siswa di tabel 7KAIH (urutan tabel). */
+  siswaIds: string[]
+  /** Isian orang tua per siswaId (sudah dinormalisasi). */
+  data: Record<string, KuesionerRumah>
+  /** Level yang sedang tampil di tabel (termasuk yang belum disimpan). */
+  levelSekarang: Record<string, Record<string, number | null | undefined>>
+  /** Boleh menimpa sel yang sudah ada isinya. Bawaan: tidak. */
+  timpa: boolean
+  /** Ikut mengambil siswa yang jawabannya seragam. Bawaan: tidak (perlu ditinjau manual). */
+  sertakanSeragam: boolean
+}
+
+export interface HasilSinkron {
+  /** Sel yang akan diisi: siswaId → kebiasaanId → level. */
+  isi: Record<string, Record<string, LevelDpl>>
+  ringkasan: {
+    siswaDiisi: number
+    selDiisi: number
+    /** Siswa tanpa isian terkirim (belum membuka, hanya draf, atau tidak ada dokumen). */
+    belumMengirim: number
+    /** Sel yang dilewati karena sudah ada nilainya (saat timpa = false). */
+    selSudahAda: number
+    /** Sel «belum teramati» (kurang dari 2 butir terjawab). */
+    selBelumTeramati: number
+    /** Siswa yang dilewati karena pola jawabannya seragam. */
+    siswaSeragam: string[]
+    /** Sel yang nilainya sama dengan usulan (tidak perlu diubah). */
+    selSudahSama: number
+  }
+}
+
+/**
+ * Susun rencana pengisian tabel 7KAIH dari isian orang tua. Tidak menyimpan apa pun:
+ * hasilnya hanya mengisi sel di layar; wali kelas meninjau lalu menekan Simpan.
+ */
+export function rencanaSinkron(o: OpsiSinkron): HasilSinkron {
+  const isi: HasilSinkron['isi'] = {}
+  const r: HasilSinkron['ringkasan'] = {
+    siswaDiisi: 0, selDiisi: 0, belumMengirim: 0, selSudahAda: 0, selBelumTeramati: 0, siswaSeragam: [], selSudahSama: 0,
+  }
+  for (const sid of o.siswaIds) {
+    const k = o.data[sid]
+    if (!k || k.dikirimAt === null) { r.belumMengirim++; continue }
+    const u = hitungUsulan(k.jawaban)
+    if (u.seragam && !o.sertakanSeragam) { r.siswaSeragam.push(sid); continue }
+    let adaIsi = false
+    for (const g of BANK_KUESIONER_RUMAH) {
+      const x = u.perKebiasaan[g.kebiasaanId]
+      if (!x || x.level === null) { r.selBelumTeramati++; continue }
+      const sekarang = o.levelSekarang[sid]?.[g.kebiasaanId] ?? null
+      if (sekarang === x.level) { r.selSudahSama++; continue }
+      if (sekarang !== null && !o.timpa) { r.selSudahAda++; continue }
+      ;(isi[sid] ||= {})[g.kebiasaanId] = x.level
+      r.selDiisi++
+      adaIsi = true
+    }
+    if (adaIsi) r.siswaDiisi++
+  }
+  return { isi, ringkasan: r }
+}

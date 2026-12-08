@@ -18,42 +18,15 @@ import { deleteObject, getDownloadURL, ref } from 'firebase/storage'
 import { auth, db, storage } from './firebase'
 import {
   awalanFotoRumah,
-  bersihkanJawaban,
   idGerbangRumah,
   idKuesionerRumah,
   kebiasaanDariPathFoto,
+  normalisasiDokumen,
   pathFotoSah,
   slugTa,
   type PeriodeRumah,
 } from './kuesionerRumahRumus.ts'
 import type { GerbangKuesionerRumah, KuesionerRumah } from '../types/kuesionerRumah.ts'
-import { BATAS_FOTO_RUMAH } from '../types/kuesionerRumah.ts'
-
-function ms(v: unknown): number | null {
-  const t = v as { toMillis?: () => number } | null | undefined
-  return t && typeof t.toMillis === 'function' ? t.toMillis() : null
-}
-
-function dariDoc(id: string, d: Record<string, unknown>, p: PeriodeRumah): KuesionerRumah {
-  const siswaId = String(d.siswaId ?? '')
-  const kelas = String(d.kelas ?? '')
-  const fotoMentah = Array.isArray(d.foto) ? d.foto : []
-  return {
-    id,
-    siswaId,
-    kelas,
-    tahunAjaran: String(d.tahunAjaran ?? p.tahunAjaran),
-    semester: (String(d.semester ?? p.semester) === '2' ? '2' : '1') as '1' | '2',
-    jawaban: bersihkanJawaban(d.jawaban),
-    foto: fotoMentah.filter((x) => pathFotoSah(x, kelas, siswaId, p)).slice(0, BATAS_FOTO_RUMAH) as string[],
-    cerita: String(d.cerita ?? '').slice(0, 500),
-    versiBank: Number.isInteger(d.versiBank) ? (d.versiBank as number) : 0,
-    dikirimAt: ms(d.dikirimAt),
-    ditinjauAt: ms(d.ditinjauAt),
-    ditinjauOleh: String(d.ditinjauOleh ?? ''),
-    fotoDihapusAt: ms(d.fotoDihapusAt),
-  }
-}
 
 export async function getGerbangRumah(kelas: string, p: PeriodeRumah): Promise<GerbangKuesionerRumah> {
   const id = idGerbangRumah(kelas, p)
@@ -90,7 +63,7 @@ export async function getKuesionerRumahByKelas(
   s.forEach((d) => {
     const data = d.data() as Record<string, unknown>
     const siswaId = String(data.siswaId ?? '')
-    if (siswaId) map[siswaId] = dariDoc(d.id, data, p)
+    if (siswaId) map[siswaId] = normalisasiDokumen(d.id, data, p)
   })
   return map
 }
