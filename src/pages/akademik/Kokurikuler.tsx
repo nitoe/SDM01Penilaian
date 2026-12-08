@@ -8,12 +8,12 @@ import { usePeriodeAkademik } from '../../lib/usePeriodeAkademik'
 import { getMapelList, getTPList } from '../../lib/akademik'
 import { tingkatanDariKelas } from '../../lib/akademikRumus'
 import {
+  capaianDimensiPadaLevel,
   daftarNamaSubdimensi,
-  filterSubdimensiAlur,
   getAlurDimensi,
   levelDeskripsiDariAlur,
   levelDeskripsiKosong,
-} from '../../data/alurDplSd'
+} from '../../lib/alurDplSd'
 import { isAdminRole } from '../../lib/roles'
 import {
   bolehGenerateAi,
@@ -33,6 +33,7 @@ import {
   simpanNilaiProyek,
   simpanProyekStem,
   isiDeskripsiDplDariAlur,
+  subdimensiProyekUntukDpl,
 } from '../../lib/kokurikuler'
 import KuesionerRumahPanel from './KuesionerRumahPanel'
 import { getKuesionerRumahByKelas } from '../../lib/kuesionerRumah'
@@ -45,7 +46,6 @@ import type {
   CatatanKebiasaan,
   Dpl,
   LevelDpl,
-  MapelTerlibatStem,
   ProyekStem,
   RubrikAspekStem,
 } from '../../types/kokurikuler'
@@ -263,8 +263,9 @@ function TabStem({
   const [jPertemuan, setJPertemuan] = useState('6')
   const [deskripsi, setDeskripsi] = useState('')
   const [scaffolding, setScaffolding] = useState<string[]>([])
-  const [barisMapel, setBarisMapel] = useState<MapelTerlibatStem[]>([])
   const [dplPilih, setDplPilih] = useState<string[]>([])
+  // Subdimensi yang diamati per DPL terpilih (dplId → nama subdimensi resmi); dasar deskripsi capaian.
+  const [subPilih, setSubPilih] = useState<Record<string, string[]>>({})
   const [rubrik, setRubrik] = useState<RubrikAspekStem[]>([])
   const [ideAi, setIdeAi] = useState('')
   // Usulan deskripsi level DPL dari AI (hanya untuk DPL yang bank-nya kosong); disimpan bersama proyek.
@@ -307,23 +308,13 @@ function TabStem({
     void muat()
   }, [muat])
 
-  async function loadTp(mapel: string) {
-    if (tpCache[mapel]) return
-    try {
-      const list = await getTPList(mapel, kelas)
-      setTpCache((c) => ({ ...c, [mapel]: list }))
-    } catch {
-      setTpCache((c) => ({ ...c, [mapel]: [] }))
-    }
-  }
-
   function resetForm() {
     setEditId(null)
     setJudul('')
     setDeskripsi('')
     setScaffolding([])
-    setBarisMapel([])
     setDplPilih([])
+    setSubPilih({})
     setRubrik([])
     setIdeAi('')
     setDplLevelAi({})
@@ -349,10 +340,16 @@ function TabStem({
     setTMulai(p.tanggalMulai)
     setTSelesai(p.tanggalSelesai)
     setJPertemuan(String(p.jumlahPertemuan || ''))
-    const baris = p.mapelTerlibat.map((m) => ({ ...m }))
-    setBarisMapel(baris)
-    for (const m of baris) void loadTp(m.mapel)
     setDplPilih([...p.dplId])
+    // Proyek lama tanpa pilihan subdimensi: tampilkan sebagai terpilih semua agar guru bisa meninjau lalu menyaring.
+    const sub: Record<string, string[]> = {}
+    for (const id of p.dplId) {
+      const d = (dpl || []).find((x) => x.id === id)
+      if (!d) continue
+      const dipilih = subdimensiProyekUntukDpl(p, d)
+      sub[id] = dipilih.length > 0 ? [...dipilih] : daftarNamaSubdimensi(d.nama)
+    }
+    setSubPilih(sub)
     setRubrik([...(p.rubrik || [])])
     setIdeAi('')
     setDplLevelAi({})
@@ -416,15 +413,16 @@ function TabStem({
       setDeskripsi(hasil.deskripsi || '')
       setJPertemuan(String(hasil.jumlahPertemuan || 6))
       setScaffolding(hasil.scaffolding || [])
-      setDplPilih((hasil.dplId || []).slice(0, 4))
-      const baris: MapelTerlibatStem[] = (hasil.mapelTerlibat || []).map((m) => ({
-        mapel: m.mapel,
-        tpId: m.tpId,
-        namaTp: m.namaTp,
-        jenisNilai: m.jenisNilai,
-      }))
-      setBarisMapel(baris)
-      for (const m of baris) void loadTp(m.mapel)
+      // Proyek tidak lagi terikat mapel/TP: pilihan mapel dari AI diabaikan. DPL dari AI dipakai dengan
+      // seluruh subdimensinya; guru menyaring di langkah «DPL & Subdimensi» (AI dirombak terpisah).
+      const dplAi = (hasil.dplId || []).slice(0, 4)
+      setDplPilih(dplAi)
+      const subAi: Record<string, string[]> = {}
+      for (const id of dplAi) {
+        const d = (dpl || []).find((x) => x.id === id)
+        if (d) subAi[id] = daftarNamaSubdimensi(d.nama)
+      }
+      setSubPilih(subAi)
       const stamp = Date.now()
       const empat = (a: string[] | undefined): [string, string, string, string] => [
         a?.[0] || '',
@@ -455,7 +453,7 @@ function TabStem({
       setDplLevelAi(levelBaru)
       setSubTab('identitas')
       toast.show(
-        `AI mengisi proyek: ${baris.length} mapel/TP, ${hasil.dplId?.length || 0} DPL, ${hasil.rubrik?.length || 0} aspek rubrik. Isi tanggal, periksa tiap tab, lalu simpan.`,
+        `AI mengisi proyek: ${dplAi.length} DPL, ${hasil.rubrik?.length || 0} aspek rubrik. Pilih subdimensi yang diamati, isi tanggal, periksa tiap tab, lalu simpan.`,
       )
     } catch (e) {
       console.error(e)
@@ -471,25 +469,19 @@ function TabStem({
       setSubTab('identitas')
       return
     }
-    const mapelTerlibat: MapelTerlibatStem[] = barisMapel
-      .filter((b) => b.mapel && b.tpId)
-      .map((b) => {
-        const tp = (tpCache[b.mapel] || []).find((t) => t.id === b.tpId)
-        return {
-          mapel: b.mapel,
-          tpId: b.tpId,
-          namaTp: tp?.namaTp || b.namaTp || undefined,
-          jenisNilai: b.jenisNilai || 'SLM',
-        }
-      })
-    const mapelUnik = new Set(mapelTerlibat.map((m) => m.mapel))
-    if (mapelUnik.size < 2) {
-      toast.show('Pilih minimal 2 mapel berbeda dan tautkan TP (tab Tujuan).', true)
+    if (dplPilih.length < 2 || dplPilih.length > 4) {
+      toast.show('Pilih 2–4 DPL yang diamati (tab DPL & Subdimensi).', true)
       setSubTab('tujuan')
       return
     }
-    if (dplPilih.length < 2 || dplPilih.length > 4) {
-      toast.show('Pilih 2–4 DPL aktif yang diamati (tab Tujuan).', true)
+    const tanpaSub = dplPilih
+      .map((id) => (dpl || []).find((x) => x.id === id))
+      .filter((d): d is Dpl => !!d && (subPilih[d.id] || []).length === 0)
+    if (tanpaSub.length > 0) {
+      toast.show(
+        `Pilih minimal satu subdimensi untuk: ${tanpaSub.map((d) => d.nama).join(', ')}.`,
+        true,
+      )
       setSubTab('tujuan')
       return
     }
@@ -515,6 +507,8 @@ function TabStem({
             urutan: d.urutan,
             aktif: true,
             levelDeskripsi: level,
+            // jangan menghapus nilai lama: simpanDpl menimpa field ini bila tidak diteruskan
+            subdimensiTarget: d.subdimensiTarget,
           })
         }
       }
@@ -525,8 +519,8 @@ function TabStem({
         tahunAjaran: periode.tahunAjaran,
         judul: judul.trim(),
         deskripsi: deskripsi.trim() || undefined,
-        mapelTerlibat,
         dplId: dplPilih,
+        subdimensiDpl: subPilih,
         tanggalMulai: tMulai,
         tanggalSelesai: tSelesai,
         jumlahPertemuan: Number(jPertemuan) || 0,
@@ -599,7 +593,7 @@ function TabStem({
   const langkahIdx = Math.max(0, langkahUrut.indexOf(subTab))
   const langkahKet: Record<StemSubTab, string> = {
     identitas: 'Judul, tanggal, dan langkah kegiatan proyek',
-    tujuan: 'Mapel yang terlibat dan dimensi profil lulusan yang diamati',
+    tujuan: 'Dimensi profil lulusan dan subdimensi yang diamati proyek',
     instrumen: 'Aspek rubrik penilaian (skor 0–100)',
     ai: 'Isi formulir otomatis dari ringkasan ide (opsional)',
   }
@@ -632,7 +626,8 @@ function TabStem({
                 {editId ? 'Edit proyek STEM' : 'Rancang proyek STEM baru'}
               </h3>
               <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
-                Ikuti langkah di bawah. Simpan setelah semua bagian terisi. Nilai mapel/SLM tidak berubah.
+                Ikuti langkah di bawah. Simpan setelah semua bagian terisi. Proyek ini hanya mengembangkan DPL dan
+                tidak memengaruhi nilai mapel (SLM, STS, SAS).
               </p>
 
               <ol className="mt-4 flex flex-wrap gap-2">
@@ -659,7 +654,7 @@ function TabStem({
                         >
                           {selesai && !aktif ? '✓' : i + 1}
                         </span>
-                        {id === 'identitas' ? 'Identitas' : id === 'tujuan' ? 'Mapel & DPL' : id === 'instrumen' ? 'Penilaian' : 'Bantuan AI'}
+                        {id === 'identitas' ? 'Identitas' : id === 'tujuan' ? 'DPL & Subdimensi' : id === 'instrumen' ? 'Penilaian' : 'Bantuan AI'}
                       </button>
                     </li>
                   )
@@ -777,149 +772,79 @@ function TabStem({
               </div>
               )}
               {subTab === 'tujuan' && (
-                <div className="space-y-4">
-                <div>
-                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-[12.5px] font-semibold text-slate-800">
-                      Mata pelajaran & Tujuan Pembelajaran
+                <div className="space-y-5">
+                  <div>
+                    <p className="mb-1.5 text-[12.5px] font-semibold text-slate-800">
+                      DPL yang diamati (2–4)
                     </p>
-                    <button
-                      type="button"
-                      className={btnGhostSm}
-                      onClick={() =>
-                        setBarisMapel((b) => [
-                          ...b,
-                          { mapel: mapelNama[0] || '', tpId: '', jenisNilai: 'SLM' },
-                        ])
-                      }
-                    >
-                      + Tambah mapel/TP
-                    </button>
+                    <p className="mb-2 text-[11px] text-muted">
+                      Proyek STEM tidak terikat mata pelajaran. Pilih dimensi profil lulusan yang relevan
+                      dengan kegiatan proyek, lalu tentukan subdimensinya.
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {dplTampil.map((d) => {
+                        const on = dplPilih.includes(d.id)
+                        return (
+                          <button
+                            key={d.id}
+                            type="button"
+                            className={`rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
+                              on
+                                ? 'border-muh-600 bg-muh-50 text-muh-900'
+                                : 'border-border bg-white text-slate-600 hover:border-slate-300'
+                            }`}
+                            onClick={() => {
+                              if (dplPilih.includes(d.id)) {
+                                setDplPilih((prev) => prev.filter((x) => x !== d.id))
+                                setSubPilih((prev) => {
+                                  const next = { ...prev }
+                                  delete next[d.id]
+                                  return next
+                                })
+                              } else if (dplPilih.length < 4) {
+                                setDplPilih((prev) => [...prev, d.id])
+                                setSubPilih((prev) => ({ ...prev, [d.id]: prev[d.id] || [] }))
+                              }
+                            }}
+                          >
+                            {d.nama}
+                            {d.aktif ? '' : ' · diaktifkan saat disimpan'}
+                          </button>
+                        )
+                      })}
+                      {dplTampil.length === 0 && (
+                        <p className="text-[12px] text-muted">
+                          Belum ada DPL aktif. Isi lewat tab AI, atau aktifkan DPL di tab DPL.
+                        </p>
+                      )}
+                    </div>
                   </div>
-                  <p className="mb-2 text-[11px] text-muted">
-                    Minimal 2 mapel berbeda. Satu mapel boleh punya lebih dari satu TP. Keterkaitan hanya
-                    dokumentasi — tidak menulis nilai SLM.
-                  </p>
-                  <ul className="space-y-2">
-                    {barisMapel.map((b, idx) => (
-                      <li
-                        key={idx}
-                        className="grid gap-2 rounded-lg border border-border bg-white p-2.5 sm:grid-cols-[1fr_1.4fr_auto_auto]"
-                      >
-                        <select
-                          className={selectCls}
-                          value={b.mapel}
-                          onChange={(e) => {
-                            const mapel = e.target.value
-                            void loadTp(mapel)
-                            setBarisMapel((list) =>
-                              list.map((x, i) =>
-                                i === idx ? { ...x, mapel, tpId: '', namaTp: undefined } : x,
-                              ),
-                            )
-                          }}
-                        >
-                          <option value="">Pilih mapel</option>
-                          {mapelNama.map((n) => (
-                            <option key={n} value={n}>
-                              {n}
-                            </option>
-                          ))}
-                        </select>
-                        <select
-                          className={selectCls}
-                          value={b.tpId}
-                          onFocus={() => b.mapel && void loadTp(b.mapel)}
-                          onChange={(e) => {
-                            const tpId = e.target.value
-                            const tp = (tpCache[b.mapel] || []).find((t) => t.id === tpId)
-                            setBarisMapel((list) =>
-                              list.map((x, i) =>
-                                i === idx
-                                  ? { ...x, tpId, namaTp: tp?.namaTp || undefined }
-                                  : x,
-                              ),
-                            )
-                          }}
-                        >
-                          <option value="">Pilih TP</option>
-                          {(tpCache[b.mapel] || []).map((tp) => (
-                            <option key={tp.id} value={tp.id}>
-                              {tp.namaTp || tp.id}
-                            </option>
-                          ))}
-                        </select>
-                        <select
-                          className={selectCls}
-                          value={b.jenisNilai}
-                          onChange={(e) => {
-                            const jenisNilai = e.target.value as 'SLM' | 'SAS'
-                            setBarisMapel((list) =>
-                              list.map((x, i) => (i === idx ? { ...x, jenisNilai } : x)),
-                            )
-                          }}
-                        >
-                          <option value="SLM">SLM</option>
-                          <option value="SAS">SAS</option>
-                        </select>
-                        <button
-                          type="button"
-                          className={btnDangerGhostSm}
-                          onClick={() => setBarisMapel((list) => list.filter((_, i) => i !== idx))}
-                        >
-                          Hapus
-                        </button>
-                      </li>
-                    ))}
-                    {barisMapel.length === 0 && (
-                      <li className="text-[12px] text-muted">Belum ada tautan mapel–TP.</li>
-                    )}
-                  </ul>
-                </div>
 
-                <div>
-                  <p className="mb-1.5 text-[12.5px] font-semibold text-slate-800">
-                    DPL yang diamati (2–4)
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {dplTampil.map((d) => {
-                      const on = dplPilih.includes(d.id)
-                      return (
-                        <button
-                          key={d.id}
-                          type="button"
-                          className={`rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
-                            on
-                              ? 'border-muh-600 bg-muh-50 text-muh-900'
-                              : 'border-border bg-white text-slate-600 hover:border-slate-300'
-                          }`}
-                          onClick={() => {
-                            setDplPilih((prev) => {
-                              if (prev.includes(d.id)) return prev.filter((x) => x !== d.id)
-                              if (prev.length >= 4) return prev
-                              return [...prev, d.id]
-                            })
-                          }}
-                        >
-                          {d.nama}
-                          {d.aktif ? '' : ' · diaktifkan saat disimpan'}
-                        </button>
-                      )
-                    })}
-                    {dplTampil.length === 0 && (
-                      <p className="text-[12px] text-muted">
-                        Belum ada DPL aktif. Isi lewat tab AI, atau aktifkan DPL di panel atas.
+                  {dplPilih.length > 0 && (
+                    <div className="space-y-3">
+                      <p className="text-[12.5px] font-semibold text-slate-800">
+                        Subdimensi yang diamati
                       </p>
-                    )}
-                  </div>
+                      {dplPilih.map((id) => {
+                        const d = (dpl || []).find((x) => x.id === id)
+                        if (!d) return null
+                        return (
+                          <SubdimensiProyekPanel
+                            key={id}
+                            nama={d.nama}
+                            terpilih={subPilih[id] || []}
+                            onUbah={(next) => setSubPilih((prev) => ({ ...prev, [id]: next }))}
+                          />
+                        )
+                      })}
+                    </div>
+                  )}
                 </div>
-              </div>
               )}
               {subTab === 'instrumen' && (
                 <InstrumenPenilaianPanel
                 rubrik={rubrik}
                 setRubrik={setRubrik}
-                mapelNama={mapelNama}
                 editId={editId}
                 judul={judul}
                 kelas={kelas}
@@ -1012,7 +937,7 @@ function TabStem({
         <>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <p className="max-w-xl text-[14px] leading-relaxed text-slate-600">
-              Rancang proyek lintas mapel, lalu isi nilai instrumen per siswa.
+              Rancang proyek kokurikuler, lalu isi nilai instrumen per siswa.
               Level DPL terisi otomatis dari rata-rata skor.
             </p>
             {bisaTulis && (
@@ -1029,8 +954,8 @@ function TabStem({
             <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 px-8 py-16 text-center">
               <p className="text-[15px] font-semibold text-slate-900">Belum ada proyek STEM</p>
               <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-slate-600">
-                Mulai dengan merancang satu proyek lintas mapel. Setelah tersimpan, Anda bisa mengisi nilai
-                instrumen per siswa; level DPL terisi otomatis dari rata-rata skor.
+                Mulai dengan merancang satu proyek dan memilih DPL beserta subdimensinya. Setelah tersimpan,
+                Anda bisa mengisi nilai instrumen per siswa; level DPL terisi otomatis dari rata-rata skor.
               </p>
               {bisaTulis && (
                 <button type="button" className={`${btnPrimary} mt-5`} onClick={bukaFormBaru}>
@@ -1044,7 +969,6 @@ function TabStem({
             {(proyek || []).map((p) => {
               const nScaffold = p.scaffolding?.length ?? 0
               const nRubrik = p.rubrik?.length ?? p.daftarNilai?.length ?? 0
-              const nMapel = new Set(p.mapelTerlibat.map((m) => m.mapel)).size
               const nDpl = p.dplId?.length ?? 0
               return (
                 <li
@@ -1083,9 +1007,6 @@ function TabStem({
 
                         <div className="flex flex-wrap gap-2">
                           <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-[12px] font-medium text-slate-700">
-                            {nMapel} mapel
-                          </span>
-                          <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-[12px] font-medium text-slate-700">
                             {nRubrik} aspek
                           </span>
                           <span className="rounded-lg bg-muh-50 px-2.5 py-1 text-[12px] font-medium text-muh-800">
@@ -1098,17 +1019,23 @@ function TabStem({
                           )}
                         </div>
 
-                        {p.mapelTerlibat.length > 0 && (
+                        {p.dplId.length > 0 && (
                           <div className="flex flex-wrap gap-1.5">
-                            {p.mapelTerlibat.map((m, i) => (
-                              <span
-                                key={`${m.mapel}-${m.tpId}-${i}`}
-                                className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[12px] text-slate-700"
-                              >
-                                {m.mapel}
-                                {m.jenisNilai ? ` · ${m.jenisNilai}` : ''}
-                              </span>
-                            ))}
+                            {p.dplId.map((id) => {
+                              const d = (dpl || []).find((x) => x.id === id)
+                              if (!d) return null
+                              const sub = subdimensiProyekUntukDpl(p, d)
+                              const jumlah = sub.length > 0 ? sub.length : daftarNamaSubdimensi(d.nama).length
+                              return (
+                                <span
+                                  key={id}
+                                  title={sub.length > 0 ? sub.join(', ') : 'Seluruh subdimensi'}
+                                  className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[12px] text-slate-700"
+                                >
+                                  {d.nama} · {jumlah} subdimensi
+                                </span>
+                              )
+                            })}
                           </div>
                         )}
                       </div>
@@ -1150,11 +1077,97 @@ function TabStem({
 }
 
 
+/**
+ * Pemilih subdimensi satu DPL untuk proyek STEM. Menampilkan pratinjau kalimat capaian per level
+ * yang dirangkai dari subdimensi terpilih (sama dengan yang dipakai deskripsi rapor).
+ */
+function SubdimensiProyekPanel({
+  nama,
+  terpilih,
+  onUbah,
+}: {
+  nama: string
+  terpilih: string[]
+  onUbah: (next: string[]) => void
+}) {
+  const alur = getAlurDimensi(nama)
+  if (!alur) {
+    return (
+      <div className="rounded-lg border border-border bg-slate-50 px-3 py-2 text-[12px] text-muted">
+        {nama}: alur kompetensi tidak tersedia untuk dimensi ini.
+      </div>
+    )
+  }
+  const semua = alur.subdimensi.map((x) => x.nama)
+  const adaPilihan = terpilih.length > 0
+  return (
+    <div className="rounded-lg border border-border bg-white px-3 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[12.5px] font-semibold text-slate-900">{nama}</p>
+        {semua.length > 1 && (
+          <button
+            type="button"
+            className={btnGhostSm}
+            onClick={() => onUbah(terpilih.length === semua.length ? [] : [...semua])}
+          >
+            {terpilih.length === semua.length ? 'Kosongkan' : 'Pilih semua'}
+          </button>
+        )}
+      </div>
+      <ul className="mt-2 space-y-1.5">
+        {semua.map((sub) => {
+          const on = terpilih.includes(sub)
+          return (
+            <li key={sub}>
+              <label className="flex cursor-pointer items-start gap-2 text-[12.5px] text-slate-800">
+                <input
+                  type="checkbox"
+                  className="mt-0.5"
+                  checked={on}
+                  onChange={() =>
+                    onUbah(
+                      on
+                        ? terpilih.filter((x) => x !== sub)
+                        : semua.filter((x) => x === sub || terpilih.includes(x)),
+                    )
+                  }
+                />
+                <span className="font-medium">{sub}</span>
+              </label>
+            </li>
+          )
+        })}
+      </ul>
+      {!adaPilihan && (
+        <p className="mt-2 text-[11.5px] font-medium text-amber-800">
+          Pilih minimal satu subdimensi.
+        </p>
+      )}
+      {adaPilihan && (
+        <details className="mt-2 rounded-md bg-slate-50/80 px-2.5 py-1.5">
+          <summary className="cursor-pointer text-[11.5px] font-medium text-slate-700">
+            Pratinjau deskripsi capaian
+          </summary>
+          <ul className="mt-1.5 space-y-1.5 text-[11.5px] leading-relaxed text-slate-600">
+            {DPL_LEVEL_LABEL.map((lab, i) => (
+              <li key={lab}>
+                <span className="font-semibold text-slate-700">
+                  {i + 1}. {lab}:
+                </span>{' '}
+                {capaianDimensiPadaLevel(nama, i + 1, terpilih)}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  )
+}
+
 /** Panel rubrik + tabel input nilai 0–100 dengan rubrik samping (toggle). */
 function InstrumenPenilaianPanel({
   rubrik,
   setRubrik,
-  mapelNama,
   editId,
   judul,
   kelas,
@@ -1164,7 +1177,6 @@ function InstrumenPenilaianPanel({
 }: {
   rubrik: RubrikAspekStem[]
   setRubrik: (v: RubrikAspekStem[] | ((prev: RubrikAspekStem[]) => RubrikAspekStem[])) => void
-  mapelNama: string[]
   editId: string | null
   judul: string
   kelas: string
@@ -1302,25 +1314,6 @@ function InstrumenPenilaianPanel({
                     )
                   }
                 />
-                <select
-                  className={selectCls}
-                  value={a.mapel || ''}
-                  disabled={!bisaTulis}
-                  onChange={(e) =>
-                    setRubrik((list) =>
-                      list.map((x) =>
-                        x.id === a.id ? { ...x, mapel: e.target.value || undefined } : x,
-                      ),
-                    )
-                  }
-                >
-                  <option value="">— Mapel (opsional)</option>
-                  {mapelNama.map((n) => (
-                    <option key={n} value={n}>
-                      {n}
-                    </option>
-                  ))}
-                </select>
                 <button
                   type="button"
                   className={btnGhostSm}
@@ -1415,9 +1408,6 @@ function InstrumenPenilaianPanel({
                     {rubrik.map((a) => (
                       <th key={a.id} className="whitespace-nowrap px-2 py-2">
                         {a.nama}
-                        {a.mapel ? (
-                          <span className="block text-[10px] font-normal text-muted">{a.mapel}</span>
-                        ) : null}
                       </th>
                     ))}
                     <th className="px-2 py-2">Rata-rata</th>
@@ -1574,8 +1564,9 @@ function TabDpl({
             Dimensi Profil Lulusan
           </h3>
           <p className="mt-2 text-[14px] leading-relaxed text-slate-600">
-            DPL yang diamati lewat proyek STEM. Pilih subdimensi target per dimensi; deskripsi level dan alur kompetensi menyesuaikan.
-            Sumber: Alur BSKAP jenjang SD/MI. Aktifkan dimensi yang dipakai kelas ini.
+            DPL yang diamati lewat proyek STEM. Aktifkan dimensi yang dipakai kelas ini. Subdimensi yang diamati
+            dipilih pada tiap proyek STEM, dan deskripsi capaian di rapor dirangkai dari subdimensi itu.
+            Sumber alur: Kepka BSKAP jenjang SD/MI.
           </p>
           <p className="mt-2 text-[13px] text-muted">
             {dpl === null
@@ -1641,10 +1632,6 @@ function PanelDpl({
       toast.show('Nama dimensi wajib diisi.', true)
       return
     }
-    if (subdimensiTarget.length === 0) {
-      toast.show('Pilih minimal satu subdimensi target.', true)
-      return
-    }
     setSibuk(true)
     try {
       await simpanDpl({
@@ -1691,11 +1678,9 @@ function PanelDpl({
           >
             <span className="min-w-0">
               <span className="block text-[13px] font-medium text-slate-900">{d.nama}</span>
-              {d.subdimensiTarget.length > 0 && (
-                <span className="mt-0.5 block text-[11px] text-slate-500">
-                  {d.subdimensiTarget.length} subdimensi target
-                </span>
-              )}
+              <span className="mt-0.5 block text-[11px] text-slate-500">
+                {daftarNamaSubdimensi(d.nama).length} subdimensi dalam alur
+              </span>
             </span>
             <span
               className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
@@ -1743,47 +1728,18 @@ function DplEditor({
   onHapus: (id: string) => Promise<void>
 }) {
   const alur = getAlurDimensi(d.nama)
-  const semuaSub = alur ? alur.subdimensi.map((s) => s.nama) : daftarNamaSubdimensi(d.nama)
 
   const [nama, setNama] = useState(d.nama)
   const [aktif, setAktif] = useState(d.aktif)
   const [levels, setLevels] = useState<[string, string, string, string]>([...d.levelDeskripsi])
-  const [targetSub, setTargetSub] = useState<string[]>(() =>
-    d.subdimensiTarget.length > 0 ? [...d.subdimensiTarget] : [...semuaSub],
-  )
 
   useEffect(() => {
     setNama(d.nama)
     setAktif(d.aktif)
     setLevels([...d.levelDeskripsi])
-    const daftar = getAlurDimensi(d.nama)?.subdimensi.map((s) => s.nama) ?? daftarNamaSubdimensi(d.nama)
-    setTargetSub(d.subdimensiTarget.length > 0 ? [...d.subdimensiTarget] : [...daftar])
   }, [d])
 
   const kosong = levelDeskripsiKosong(levels)
-  const subsTampil = alur ? filterSubdimensiAlur(alur, targetSub) : []
-
-  function toggleSub(namaSub: string) {
-    if (!bisaTulis) return
-    setTargetSub((prev) => {
-      const on = prev.includes(namaSub)
-      if (on && prev.length <= 1) return prev // minimal satu
-      const next = on ? prev.filter((x) => x !== namaSub) : [...prev, namaSub]
-      // Sesuaikan deskripsi level ke pilihan baru (jika kosong atau masih dari alur)
-      const isi = levelDeskripsiDariAlur(nama || d.nama, d.tingkatan, next)
-      if (isi && (kosong || confirm('Perbarui deskripsi level sesuai subdimensi yang dipilih?'))) {
-        setLevels(isi)
-      }
-      return next
-    })
-  }
-
-  function pilihSemuaSub() {
-    if (!bisaTulis || !semuaSub.length) return
-    setTargetSub([...semuaSub])
-    const isi = levelDeskripsiDariAlur(nama || d.nama, d.tingkatan, semuaSub)
-    if (isi) setLevels(isi)
-  }
 
   return (
     <div className="space-y-3 border-t border-border px-3 py-3">
@@ -1807,69 +1763,15 @@ function DplEditor({
       </label>
 
       {alur && (
-        <div className="rounded-lg border border-border/80 bg-slate-50/60 px-3 py-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[12px] font-semibold text-slate-800">
-              Subdimensi target
-            </p>
-            {bisaTulis && semuaSub.length > 1 && (
-              <button type="button" className={btnGhostSm} onClick={pilihSemuaSub}>
-                Pilih semua
-              </button>
-            )}
-          </div>
-          <p className="mt-1 text-[11.5px] leading-relaxed text-slate-500">
-            Centang subdimensi yang diamati di kelas ini. Alur kompetensi dan deskripsi level
-            menyesuaikan pilihan.
-          </p>
-          <ul className="mt-2 space-y-1.5">
-            {alur.subdimensi.map((s) => {
-              const on = targetSub.includes(s.nama)
-              return (
-                <li key={s.nama}>
-                  <label className="flex cursor-pointer items-start gap-2 text-[12.5px] text-slate-800">
-                    <input
-                      type="checkbox"
-                      className="mt-0.5"
-                      checked={on}
-                      disabled={!bisaTulis}
-                      onChange={() => toggleSub(s.nama)}
-                    />
-                    <span>
-                      <span className="font-medium">{s.nama}</span>
-                    </span>
-                  </label>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      )}
-
-      {DPL_LEVEL_LABEL.map((label, i) => (
-        <label key={label} className="block text-[11px] font-medium text-slate-600">
-          {label}
-          <textarea
-            className={`${inputCls} mt-1 min-h-[44px]`}
-            value={levels[i]}
-            disabled={!bisaTulis}
-            onChange={(e) => {
-              const next = [...levels] as [string, string, string, string]
-              next[i] = e.target.value
-              setLevels(next)
-            }}
-            placeholder="Kalimat deskripsi capaian untuk level ini…"
-          />
-        </label>
-      ))}
-
-      {alur && subsTampil.length > 0 && (
-        <details className="rounded-lg border border-border/80 bg-white px-3 py-2">
+        <details className="rounded-lg border border-border/80 bg-white px-3 py-2" open>
           <summary className="cursor-pointer text-[12px] font-medium text-slate-700">
-            Alur kompetensi (subdimensi terpilih) — {alur.judulResmi}
+            Alur kompetensi — {alur.judulResmi}
           </summary>
+          <p className="mt-1.5 text-[11.5px] leading-relaxed text-slate-500">
+            Subdimensi yang diamati dipilih pada tiap proyek STEM, bukan di sini.
+          </p>
           <div className="mt-2 max-h-64 space-y-3 overflow-y-auto text-[12px] leading-relaxed text-slate-600">
-            {subsTampil.map((s) => (
+            {alur.subdimensi.map((s) => (
               <div key={s.nama}>
                 <p className="font-semibold text-slate-800">{s.nama}</p>
                 <p>
@@ -1887,13 +1789,34 @@ function DplEditor({
         </details>
       )}
 
+      <p className="text-[11.5px] leading-relaxed text-slate-500">
+        Deskripsi level di bawah hanya referensi kelas. Deskripsi capaian di rapor dirangkai dari alur
+        menurut subdimensi yang dipilih pada proyek, bukan dari isian ini.
+      </p>
+      {DPL_LEVEL_LABEL.map((label, i) => (
+        <label key={label} className="block text-[11px] font-medium text-slate-600">
+          {label}
+          <textarea
+            className={`${inputCls} mt-1 min-h-[44px]`}
+            value={levels[i]}
+            disabled={!bisaTulis}
+            onChange={(e) => {
+              const next = [...levels] as [string, string, string, string]
+              next[i] = e.target.value
+              setLevels(next)
+            }}
+            placeholder="Kalimat deskripsi capaian untuk level ini…"
+          />
+        </label>
+      ))}
+
       {bisaTulis && (
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             className={btnPrimarySm}
             disabled={sibuk}
-            onClick={() => void onSimpan(d, nama, aktif, levels, targetSub)}
+            onClick={() => void onSimpan(d, nama, aktif, levels, d.subdimensiTarget)}
           >
             Simpan
           </button>
@@ -1903,9 +1826,9 @@ function DplEditor({
               className={btnGhostSm}
               disabled={sibuk}
               onClick={() => {
-                const isi = levelDeskripsiDariAlur(nama || d.nama, d.tingkatan, targetSub)
+                const isi = levelDeskripsiDariAlur(nama || d.nama, d.tingkatan, null)
                 if (!isi) return
-                if (!kosong && !confirm('Timpa deskripsi level sesuai subdimensi terpilih?')) return
+                if (!kosong && !confirm('Timpa deskripsi level dengan alur resmi?')) return
                 setLevels(isi)
               }}
             >

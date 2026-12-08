@@ -2,7 +2,8 @@ import type { Semester } from './akademik'
 
 /**
  * Kokurikuler: DPL + Proyek STEM + 7KAIH.
- * Nilai mapel/TP di proyek STEM hanya metadata dokumentasi — TIDAK ditulis ke nilai_tp/SLM.
+ * Proyek STEM murni untuk kokurikuler: tidak terikat mapel/TP dan TIDAK memengaruhi nilai_tp/SLM/STS/SAS.
+ * Yang dikembangkan proyek adalah DPL; guru memilih subdimensi DPL per proyek (`ProyekStem.subdimensiDpl`).
  */
 
 /** 4 level observasi DPL (skala resmi panduan STEM). Index 0–3. */
@@ -39,13 +40,17 @@ export interface Dpl {
   /** Empat kalimat deskripsi, satu per level (index 0 = Belum Terlihat). */
   levelDeskripsi: [string, string, string, string]
   /**
-   * Nama subdimensi target (dari alur BSKAP) yang diamati di kelas ini.
+   * LEGACY (2026-12-08n): subdimensi target tingkat kelas. Pemilihan subdimensi kini per proyek
+   * (`ProyekStem.subdimensiDpl`); field ini hanya cadangan bila proyek lama belum memilih.
    * Kosong / tidak ada = seluruh subdimensi dimensi (kompatibel data lama).
    */
   subdimensiTarget: string[]
 }
 
-/** Keterkaitan mapel di proyek STEM (metadata saja; tidak menulis nilai_tp). */
+/**
+ * LEGACY: keterkaitan mapel di proyek STEM. Proyek baru tidak memakainya (disimpan `[]`);
+ * dokumen lama tetap dibaca apa adanya dan tidak dipakai lagi. Tidak pernah menulis nilai_tp.
+ */
 export type JenisNilaiProyek = 'SLM' | 'SAS'
 
 /**
@@ -110,9 +115,16 @@ export interface ProyekStem {
   judul: string
   /** Ringkasan tujuan & konteks proyek (boleh diisi AI). */
   deskripsi?: string
+  /** LEGACY: tidak dipakai proyek baru (selalu `[]`); rules create tetap mensyaratkan field-nya ada. */
   mapelTerlibat: MapelTerlibatStem[]
-  /** 2–4 id DPL aktif yang diamati (AI biasanya mengisi 3). */
+  /** 2–4 id DPL yang diamati (AI biasanya mengisi 3). */
   dplId: string[]
+  /**
+   * Subdimensi alur BSKAP yang diamati per DPL: `dplId → nama subdimensi resmi` (≥ 1 per DPL terpilih).
+   * Dari sinilah deskripsi capaian DPL dirangkai. Kosong pada proyek lama → pakai `Dpl.subdimensiTarget`,
+   * lalu seluruh subdimensi dimensi.
+   */
+  subdimensiDpl: Record<string, string[]>
   tanggalMulai: string
   tanggalSelesai: string
   jumlahPertemuan: number
@@ -199,6 +211,8 @@ export interface G7kaih {
 }
 
 export const BATAS_DPL_DESKRIPSI = 500
+/** Maks. subdimensi tersimpan per DPL pada satu proyek (dimensi terbanyak punya 4 subdimensi). */
+export const BATAS_SUBDIMENSI_PER_DPL = 12
 export const BATAS_STEM_JUDUL = 200
 export const BATAS_7KAIH_CATATAN = 500
 export const BATAS_NILAI_DPL_DESKRIPSI = 500

@@ -1,3 +1,43 @@
+## 2026-12-08o — Kokurikuler: proyek STEM lepas dari mapel, subdimensi DPL dipilih per proyek (basis: package.json 0.1.0)
+
+### Latar
+- STEM ditujukan murni untuk kokurikuler: bukan suplemen SLM/STS/SAS, hanya mengembangkan DPL. Keterkaitan mapel–TP di rancang proyek tidak lagi relevan.
+- Pilihan subdimensi DPL harus ada di proyek STEM yang dirancang guru (bukan di tingkat kelas), dan deskripsi capaian harus menggabungkan beberapa subdimensi dari DPL yang sama secara terbaca.
+- Temuan: `src/data/alurDplSd.ts` tidak pernah ter-commit karena `.gitignore` memuat `src/data/` (untuk data siswa). Repo di GitHub tidak bisa di-build.
+
+### Perubahan
+- **Modul alur dipindah ke `src/lib/alurDplSd.ts`** (impor `../data/alurDplSd` diganti). Aman di-commit; `src/data/` tetap diabaikan untuk data siswa.
+- **Penggabung subdimensi baru** `gabungKalimatSubdimensi`: kalimat identik dibuang; keterangan akhir bersama («secara mandiri», «dengan bimbingan», …) ditulis sekali; awalan bersama (≥ 4 kata) ditulis sekali; selebihnya dirangkai «serta» / «;». Pengganti penyambung « · » dan pemotongan di tengah kata. Contoh: Kewargaan lokal + nasional → «…yang berlaku di keluarga, satuan pendidikan, dan masyarakat serta lingkup nasional secara mandiri.»
+- Fungsi baru `kalimatTahapAlur`, `tahapDariLevel`, `capaianDimensiPadaLevel` (level 1 = kalimat generik; 2 Berkembang; 3 Cakap; 4 Mahir).
+- **Proyek STEM**: bagian «Mata pelajaran & Tujuan Pembelajaran» dihapus. Langkah 2 menjadi «DPL & Subdimensi»: pilih 2–4 DPL, lalu centang subdimensi tiap DPL (minimal satu), dengan pratinjau deskripsi capaian per level.
+- Field baru `ProyekStem.subdimensiDpl` (`dplId → nama subdimensi`). `simpanProyekStem` tidak lagi mewajibkan 2 mapel; proyek baru menyimpan `mapelTerlibat: []` (rules create masih mensyaratkan field-nya). Data lama `mapelTerlibat` dibiarkan, tidak dipakai.
+- `subdimensiProyekUntukDpl` / `capaianDplProyek`: deskripsi capaian DPL dirangkai dari alur menurut subdimensi proyek (cadangan proyek lama: `Dpl.subdimensiTarget`, lalu semua subdimensi).
+- Halaman detail proyek: menampilkan DPL beserta subdimensinya (chip mapel dihapus); level DPL otomatis menyimpan deskripsi hasil rangkaian baru (≤ 500 karakter, salinan; sumber utama dihitung ulang).
+- Kartu daftar proyek: badge mapel diganti chip DPL + jumlah subdimensi. Rubrik: tautan mapel per aspek dihapus dari UI.
+- Tab DPL: pilihan subdimensi target dikeluarkan (kini per proyek); panel alur menampilkan seluruh subdimensi sebagai referensi.
+- Perbaikan: `simpanForm` memanggil `simpanDpl` tanpa `subdimensiTarget` sehingga field itu terhapus; kini diteruskan.
+
+### Tidak berubah
+- `firestore.rules`, `functions/` (AI proyek dirombak terpisah), skala skor 0–100 → level DPL, 7KAIH, rapor SAS.
+- Deskripsi kokurikuler akhir di rapor (DPL + 7KAIH) belum dirakit: tahap berikutnya.
+
+### File
+- `src/lib/alurDplSd.ts` (baru; menggantikan `src/data/alurDplSd.ts` lokal, hapus file lama)
+- `src/types/kokurikuler.ts`
+- `src/lib/kokurikuler.ts`
+- `src/pages/akademik/Kokurikuler.tsx`
+- `src/pages/akademik/ProyekStemDetail.tsx`
+- `docs/DATA_MODEL.md`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja. Hapus `src/data/alurDplSd.ts` lokal setelah file baru terpasang. Proyek lama tetap terbuka (pilihan subdimensi kosong = cadangan; form edit menampilkannya sebagai terpilih semua).
+
+### Antiregresi
+- §Kokurikuler.SubdimensiProyek
+
+---
+
 ## 2026-12-08n — DPL: pilih subdimensi target + alur menyesuaikan (basis: package.json 0.1.0)
 
 ### Latar

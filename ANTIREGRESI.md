@@ -1,4 +1,22 @@
+## §Kokurikuler.SubdimensiProyek — STEM murni kokurikuler; subdimensi DPL dipilih per proyek (2026-12-08)
+
+1. **Proyek STEM tidak terikat mapel/TP.** `simpanProyekStem` tidak menerima atau memvalidasi `mapelTerlibat`; jangan mengembalikan syarat «minimal 2 mapel». Create menulis `mapelTerlibat: []` hanya karena `firestore.rules` mensyaratkan field-nya. Data lama dibiarkan dan tidak dipakai.
+2. Proyek/skor STEM **tidak pernah** menulis `nilai_tp`, SLM, STS, atau SAS; hanya menghasilkan level DPL (skor 0–100 → `levelDplDariNilaiStem`).
+3. **Subdimensi per proyek:** `ProyekStem.subdimensiDpl` = `dplId → nama subdimensi resmi`, wajib ≥ 1 per DPL terpilih, disimpan hanya untuk DPL yang terpilih. Update memakai `setDoc(..., { mergeFields })` agar peta diganti utuh; jangan diubah ke `{ merge: true }` (peta digabung, kunci DPL yang dilepas tertinggal) dan jangan menulis `mapelTerlibat` saat update.
+4. **Cadangan proyek lama:** `subdimensiProyekUntukDpl` = pilihan proyek → `Dpl.subdimensiTarget` → `[]` (= seluruh subdimensi dimensi). Form edit proyek lama menampilkan seluruh subdimensi sebagai terpilih agar guru meninjau.
+5. **Deskripsi capaian** = `capaianDplProyek(proyek, dpl, level)` → `capaianDimensiPadaLevel`, dihitung ulang dari level siswa + subdimensi proyek. `kokurikuler.deskripsi` hanya salinan (≤ 500, dari fungsi yang sama), bukan sumber kebenaran; rapor harus memakai perhitungan ulang.
+6. **Pemetaan level** (`LevelDpl` 1–4): 1 Belum Terlihat = kalimat generik (bukan dari alur); 2 = Berkembang; 3 = Cakap; 4 = Mahir (`tahapDariLevel`).
+7. **Penggabung** `gabungKalimatSubdimensi`: dedupe → keterangan akhir bersama ditulis sekali (daftar `KETERANGAN_AKHIR`) → awalan bersama ≥ 4 kata → «serta» (dua) / «;» + «serta» (tiga+). Tidak memotong di tengah kata; bila melebihi batas, kalimat dari belakang dibuang (kalimat pertama selalu utuh). Jangan kembalikan penyambung « · ». Batas 500 pada `levelDeskripsiDariAlur` dapat membuang subdimensi terakhir (mis. Komunikasi 4 subdimensi); batas rapor 1000 per dimensi.
+8. **Lokasi modul:** `src/lib/alurDplSd.ts`. **Jangan menaruh kode di `src/data/`**: `.gitignore` memuat `src/data/` (data siswa), file di sana tidak ter-commit dan build dari GitHub gagal.
+9. `simpanDpl` menimpa `subdimensiTarget` menjadi `[]` bila tidak diteruskan. Setiap pemanggil (simpanForm, DplEditor) wajib meneruskan nilai yang ada.
+10. Tab DPL tidak memilih subdimensi (hanya aktif/nonaktif, referensi alur, deskripsi level referensi kelas). UI rubrik tidak menautkan mapel; field `RubrikAspekStem.mapel` legacy tetap dibaca.
+11. **Belum dikerjakan:** AI proyek (`generateStemAi`, `functions/`) masih meminta mapel/TP; klien mengabaikan hasil mapel dan memilih seluruh subdimensi DPL dari AI. Perombakannya terpisah (hanya akun `arif.azwar79@gmail.com`). Rakitan deskripsi kokurikuler akhir (DPL + 7KAIH → `kokurikuler_rapor`) juga tahap berikutnya.
+
+---
+
 ## §Kokurikuler.SubdimensiTarget — Pilih subdimensi, alur & deskripsi menyesuaikan (2026-12-08)
+
+> Sebagian digantikan §Kokurikuler.SubdimensiProyek: pilihan subdimensi kini per proyek; `Dpl.subdimensiTarget` hanya cadangan.
 
 1. Field `subdimensiTarget: string[]` di dokumen `dpl`. Kosong pada data lama = seluruh subdimensi alur dimensi itu.
 2. `levelDeskripsiDariAlur` dan panel «Alur kompetensi» **hanya** memakai subdimensi terpilih (`filterSubdimensiAlur`).
@@ -10,7 +28,7 @@
 
 ## §Kokurikuler.AlurDpl — Alur BSKAP otomatis, tidak menimpa isian guru (2026-12-08)
 
-1. Sumber teks: `src/data/alurDplSd.ts` (Kepka BSKAP 058/H/KR/2025, jenjang SD/MI). Jangan hardcode di komponen.
+1. Sumber teks: `src/lib/alurDplSd.ts` (Kepka BSKAP 058/H/KR/2025, jenjang SD/MI; dipindah dari `src/data/` pada 2026-12-08o). Jangan hardcode di komponen.
 2. **`pastikanDplBaku`** mengisi `levelDeskripsi` dari alur **hanya jika kosong**. Jangan menimpa deskripsi yang sudah diisi guru.
 3. **`isiDeskripsiDplDariAlur`**: default kosong saja; `paksa: true` butuh konfirmasi UI.
 4. Pemetaan level: 0 generik «Belum Terlihat»; 1≈Berkembang; 2≈Cakap; 3≈Mahir. Tetap 4 slot `DPL_LEVEL_LABEL`.

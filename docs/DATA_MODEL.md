@@ -112,3 +112,9 @@ Ditulis hanya saat wali/admin mempublikasikan rapor STS. Isinya hasil `muatDataR
 Baca: terbuka (portal tanpa Firebase Auth). Tulis: admin atau wali kelas field `kelas`. Batal publikasi hanya mengubah `published` menjadi false; dokumen nilai guru tidak dihapus.
 
 Gerbang tetap `sts_publikasi`. Field baru `snapshotIds` (array id salinan) dipakai saat batal.
+
+## Kokurikuler: proyek STEM (2026-12-08o)
+
+Koleksi `proyek_stem` tidak terikat mapel. Field: `kelas, tingkatan, semester, tahunAjaran, judul, deskripsi, dplId[] (2–4), subdimensiDpl {dplId: [nama subdimensi]}, tanggalMulai, tanggalSelesai, jumlahPertemuan, scaffolding[], daftarNilai[], rubrik[]`. `mapelTerlibat` adalah data lama: proyek baru menyimpan `[]` (rules create masih mensyaratkan field-nya), dokumen lama tidak diubah.
+
+`subdimensiDpl` berisi nama subdimensi resmi (Kepka BSKAP 058/H/KR/2025, `src/lib/alurDplSd.ts`). Deskripsi capaian DPL di rapor dihitung dari level siswa (`kokurikuler.level`) + subdimensi proyek, bukan dari teks tersimpan. `dpl.subdimensiTarget` hanya cadangan untuk proyek lama.

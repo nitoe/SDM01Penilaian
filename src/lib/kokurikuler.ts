@@ -1,6 +1,7 @@
 /**
  * Lapisan data Kokurikuler: DPL, Proyek STEM, nilai DPL per siswa, 7KAIH.
- * Tidak menulis ke nilai_tp / SLM / STS / SAS — keterkaitan mapel/TP di STEM hanya metadata.
+ * Tidak menulis ke nilai_tp / SLM / STS / SAS. Proyek STEM tidak terikat mapel/TP; yang dipilih guru
+ * per proyek adalah DPL beserta subdimensinya (`ProyekStem.subdimensiDpl`).
  */
 import {
   addDoc,
@@ -34,14 +35,16 @@ import {
   BATAS_DPL_DESKRIPSI,
   BATAS_NILAI_DPL_DESKRIPSI,
   BATAS_STEM_JUDUL,
+  BATAS_SUBDIMENSI_PER_DPL,
   DAFTAR_KEBIASAAN_7KAIH,
   DPL_NAMA_BAKU,
 } from '../types/kokurikuler'
 import {
+  capaianDimensiPadaLevel,
   daftarNamaSubdimensi,
   levelDeskripsiDariAlur,
   levelDeskripsiKosong,
-} from '../data/alurDplSd'
+} from './alurDplSd'
 
 export interface PeriodeScope {
   tahunAjaran: string
@@ -68,6 +71,19 @@ function normalisasiSubdimensiTarget(raw: unknown): string[] {
     .map((x) => potong(String(x ?? ''), 80))
     .filter(Boolean)
     .slice(0, 12)
+}
+
+/** Peta `dplId → nama subdimensi`; entri kosong dibuang, nama dipotong, jumlah dibatasi. */
+function normalisasiSubdimensiDpl(raw: unknown): Record<string, string[]> {
+  const out: Record<string, string[]> = {}
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out
+  for (const [dplId, v] of Object.entries(raw as Record<string, unknown>)) {
+    const id = dplId.trim()
+    if (!id) continue
+    const daftar = [...new Set(normalisasiSubdimensiTarget(v))].slice(0, BATAS_SUBDIMENSI_PER_DPL)
+    if (daftar.length > 0) out[id] = daftar
+  }
+  return out
 }
 
 function dariDocDpl(id: string, data: Record<string, unknown>): Dpl {
@@ -394,6 +410,7 @@ function dariDocProyek(id: string, data: Record<string, unknown>): ProyekStem {
     deskripsi: potong(String(data.deskripsi ?? ''), 2000) || undefined,
     mapelTerlibat: normalisasiMapelTerlibat(data.mapelTerlibat),
     dplId: Array.isArray(data.dplId) ? data.dplId.map((x) => String(x)).filter(Boolean) : [],
+    subdimensiDpl: normalisasiSubdimensiDpl(data.subdimensiDpl),
     tanggalMulai: String(data.tanggalMulai ?? ''),
     tanggalSelesai: String(data.tanggalSelesai ?? ''),
     jumlahPertemuan: Number(data.jumlahPertemuan) || 0,
@@ -448,6 +465,29 @@ export async function getProyekStemById(
   return null
 }
 
+/**
+ * Subdimensi yang diamati proyek untuk satu DPL.
+ * Urutan: pilihan proyek → `Dpl.subdimensiTarget` (data lama) → `[]` (= seluruh subdimensi dimensi).
+ */
+export function subdimensiProyekUntukDpl(p: Pick<ProyekStem, 'subdimensiDpl'>, d: Dpl): string[] {
+  const dariProyek = p.subdimensiDpl?.[d.id]
+  if (dariProyek && dariProyek.length > 0) return dariProyek
+  return d.subdimensiTarget.length > 0 ? d.subdimensiTarget : []
+}
+
+/**
+ * Kalimat capaian satu DPL pada satu level (1–4) untuk proyek ini, dirangkai dari alur BSKAP
+ * menurut subdimensi yang dipilih guru di proyek. Selalu dihitung ulang, tidak bergantung teks tersimpan.
+ */
+export function capaianDplProyek(
+  p: Pick<ProyekStem, 'subdimensiDpl'>,
+  d: Dpl,
+  level: LevelDpl,
+  maks = 1000,
+): string {
+  return capaianDimensiPadaLevel(d.nama, level, subdimensiProyekUntukDpl(p, d), maks)
+}
+
 export async function simpanProyekStem(input: {
   id?: string
   kelas: string
@@ -455,8 +495,9 @@ export async function simpanProyekStem(input: {
   tahunAjaran: string
   judul: string
   deskripsi?: string
-  mapelTerlibat: MapelTerlibatStem[]
   dplId: string[]
+  /** `dplId → nama subdimensi`; setiap DPL terpilih wajib punya ≥ 1 subdimensi. */
+  subdimensiDpl: Record<string, string[]>
   tanggalMulai: string
   tanggalSelesai: string
   jumlahPertemuan: number
@@ -464,15 +505,19 @@ export async function simpanProyekStem(input: {
   daftarNilai?: string[]
   rubrik?: RubrikAspekStem[]
 }): Promise<string> {
-  const mapelUnik = new Set(input.mapelTerlibat.map((m) => m.mapel))
-  if (mapelUnik.size < 2) {
-    throw new Error('Proyek STEM wajib melibatkan minimal 2 mata pelajaran berbeda.')
-  }
-  if (input.mapelTerlibat.length < 2) {
-    throw new Error('Pilih minimal 2 tautan mapel–TP.')
-  }
-  if (input.dplId.length < 2 || input.dplId.length > 4) {
+  const dplId = [...new Set(input.dplId.map((x) => x.trim()).filter(Boolean))].slice(0, 4)
+  if (dplId.length < 2 || dplId.length > 4) {
     throw new Error('Pilih 2–4 DPL yang diamati lewat proyek ini.')
+  }
+  const semuaSub = normalisasiSubdimensiDpl(input.subdimensiDpl)
+  // Simpan hanya subdimensi untuk DPL yang terpilih (DPL yang dilepas tidak meninggalkan sisa).
+  const subdimensiDpl: Record<string, string[]> = {}
+  for (const id of dplId) {
+    const sub = semuaSub[id]
+    if (!sub || sub.length === 0) {
+      throw new Error('Pilih minimal satu subdimensi untuk setiap DPL yang diamati.')
+    }
+    subdimensiDpl[id] = sub
   }
   const rubrik = normalisasiRubrik(input.rubrik)
   const data = {
@@ -482,8 +527,8 @@ export async function simpanProyekStem(input: {
     tahunAjaran: input.tahunAjaran,
     judul: potong(input.judul, BATAS_STEM_JUDUL),
     deskripsi: potong(input.deskripsi ?? '', 2000),
-    mapelTerlibat: normalisasiMapelTerlibat(input.mapelTerlibat),
-    dplId: [...new Set(input.dplId.map((x) => x.trim()).filter(Boolean))].slice(0, 4),
+    dplId,
+    subdimensiDpl,
     tanggalMulai: input.tanggalMulai || '',
     tanggalSelesai: input.tanggalSelesai || '',
     jumlahPertemuan: Math.max(0, Math.floor(Number(input.jumlahPertemuan) || 0)),
@@ -493,11 +538,14 @@ export async function simpanProyekStem(input: {
     updatedAt: serverTimestamp(),
   }
   if (input.id) {
-    await setDoc(doc(db, 'proyek_stem', input.id), data, { merge: true })
+    // mergeFields: `subdimensiDpl` (peta) diganti utuh, bukan digabung; `mapelTerlibat` lama tidak disentuh.
+    await setDoc(doc(db, 'proyek_stem', input.id), data, { mergeFields: Object.keys(data) })
     return input.id
   }
   const ref = await addDoc(collection(db, 'proyek_stem'), {
     ...data,
+    // rules create mensyaratkan field ini; proyek baru tidak terikat mapel.
+    mapelTerlibat: [],
     createdAt: serverTimestamp(),
   })
   return ref.id

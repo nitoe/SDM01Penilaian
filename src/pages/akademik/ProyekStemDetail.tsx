@@ -6,16 +6,19 @@ import { getSiswaList } from '../../lib/tahsinData'
 import { usePeriodeAkademik } from '../../lib/usePeriodeAkademik'
 import { isAdminRole } from '../../lib/roles'
 import {
+  capaianDplProyek,
   getDplByKelas,
   getNilaiProyekByProyek,
   getProyekStemById,
   simpanNilaiDpl,
   simpanNilaiProyek,
+  subdimensiProyekUntukDpl,
 } from '../../lib/kokurikuler'
 import type { AppUser } from '../../types/user'
 import type { SiswaTahsin } from '../../types/tahsin'
 import type { Dpl, FotoBuktiStem, ProyekStem, RubrikAspekStem } from '../../types/kokurikuler'
 import {
+  BATAS_NILAI_DPL_DESKRIPSI,
   DPL_LEVEL_LABEL,
   MAKS_FOTO_BUKTI_STEM,
   STEM_NILAI_RANGE,
@@ -196,7 +199,9 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
         const level = levelDplDariNilaiStem(rata)
         if (level != null) {
           for (const d of dplProyek) {
-            const deskripsi = d.levelDeskripsi[level - 1] || ''
+            // Dirangkai dari alur BSKAP menurut subdimensi proyek ini. Salinan untuk pembacaan cepat saja;
+            // deskripsi rapor selalu dihitung ulang dari level + subdimensi proyek.
+            const deskripsi = capaianDplProyek(proyek, d, level, BATAS_NILAI_DPL_DESKRIPSI)
             await simpanNilaiDpl({
               siswaId,
               dplId: d.id,
@@ -453,22 +458,24 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
         {proyek.deskripsi && (
           <p className="text-[13px] leading-relaxed text-slate-700">{proyek.deskripsi}</p>
         )}
-        <div className="flex flex-wrap gap-1.5 pt-1">
-          {proyek.mapelTerlibat.map((m, i) => (
-            <span
-              key={`${m.mapel}-${m.tpId}-${i}`}
-              className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-700"
-            >
-              {m.mapel}
-              {m.jenisNilai ? ` · ${m.jenisNilai}` : ''}
-            </span>
-          ))}
-        </div>
         {dplProyek.length > 0 && (
-          <p className="text-[11.5px] text-muted">
-            DPL diamati (otomatis dari rata-rata skor):{' '}
-            <span className="font-medium text-slate-700">{dplProyek.map((d) => d.nama).join(' · ')}</span>
-          </p>
+          <div className="space-y-1 pt-1">
+            <p className="text-[11.5px] text-muted">DPL diamati (level terisi otomatis dari rata-rata skor):</p>
+            <ul className="space-y-0.5 text-[12px] text-slate-700">
+              {dplProyek.map((d) => {
+                const sub = subdimensiProyekUntukDpl(proyek, d)
+                return (
+                  <li key={d.id}>
+                    <span className="font-medium">{d.nama}</span>
+                    <span className="text-muted">
+                      {' '}
+                      — {sub.length > 0 ? sub.join(', ') : 'seluruh subdimensi'}
+                    </span>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
         )}
         <details className="pt-1">
           <summary className="cursor-pointer text-[12px] font-medium text-muh-700 hover:text-muh-800">
