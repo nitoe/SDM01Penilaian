@@ -20,7 +20,7 @@ import type {
   TujuanPembelajaran,
 } from '../../types/akademik'
 import {
-  bobotTpDiSemester,
+  bobotEfektifPerTp,
   getCakupanTP,
   getMapelList,
   getNilaiAsesmenKelas,
@@ -105,13 +105,13 @@ function nilaiSlmMapel(
   semester: string,
 ): number | null {
   if (!nilai || !tpList.length) return null
+  const bobotTp = bobotEfektifPerTp(tpList, semester)
   return hitungNilaiAkhirMapel(
     tpList.map((tp) => {
       const slm = nilai[tp.id]?.[siswaId]?.slm
-      const bobot = bobotTpDiSemester(tp, semester)
       return {
         nilai: slm == null ? null : hitungNilaiAkhirTP(slm, null, tp),
-        bobot: bobot == null ? 0 : bobot,
+        bobot: bobotTp.get(tp.id) ?? 0,
       }
     }),
   )
@@ -656,7 +656,7 @@ export default function Leger({ profile }: { profile: AppUser }) {
                     {uraian.map((r) => (
                       <tr key={r.tpId} className="border-b border-border/70" title={r.namaTp}>
                         <td className="px-2 py-1.5 font-medium text-slate-800">TP {r.nomorTp ?? '–'}</td>
-                        <td className="px-2 py-1.5 text-center tabular-nums">{r.bobotTp > 0 ? r.bobotTp : '0 (tidak dihitung)'}</td>
+                        <td className="px-2 py-1.5 text-center tabular-nums">{r.bobotTp > 0 ? f(r.bobotTp) : '0 (tidak dihitung)'}</td>
                         <td className="px-2 py-1.5 text-center tabular-nums">
                           {f(r.slm)}
                           {r.slm != null && <span className="text-muted"> ({r.jumlahSumber})</span>}

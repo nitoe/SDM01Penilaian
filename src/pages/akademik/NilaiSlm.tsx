@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import type { AppUser } from '../../types/user'
 import type { ConfigAkademik, Mapel, NilaiTpDoc, TujuanPembelajaran } from '../../types/akademik'
 import {
+  bobotEfektifPerTp,
   bobotTpDiSemester,
   getMapelList,
   getNilaiTPKelas,
@@ -107,11 +108,11 @@ function rataSlm(
   semester: string,
 ): number | null {
   // Hitung lokal dengan 2 desimal (bukan Math.round bulat dari hitungNilaiAkhirMapel)
+  const bobotTp = bobotEfektifPerTp(daftar, semester)
   const entries = daftar.map((tp) => {
     const slm = nilaiSlmEfektif(siswaId, tp, nilai, draf)
-    const bobot = bobotTpDiSemester(tp, semester)
     const nilaiAkhir = slm == null ? null : hitungNilaiAkhirTP(slm, null, tp)
-    return { nilai: nilaiAkhir, bobot: bobot == null ? 0 : bobot }
+    return { nilai: nilaiAkhir, bobot: bobotTp.get(tp.id) ?? 0 }
   })
   const valid = entries.filter((e) => e.nilai != null && e.bobot > 0)
   if (!valid.length) return null

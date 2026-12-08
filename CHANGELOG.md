@@ -1,3 +1,40 @@
+## 2026-12-08c — Nilai rapor: batas bobot SAS 40% → 25%; bobot TP yang diatur sebagian (basis: package.json 0.1.0)
+
+### Latar
+- Keputusan sekolah: TP yang hanya punya SLM bernilai 100% SLM; 75% SLM + 25% SAS (ambang atas) hanya bila SAS ada. Bobot SAS 40% hanya adil bila SAS berupa proyek yang merangkum SEMUA mapel dan TP, padahal tidak semua TP diikutkan, jadi batasnya diturunkan ke 25%.
+- Nilai mapel = rata-rata tertimbang bobot TP yang diatur guru; bobot belum diatur = rata-rata biasa. Kasus bobot diatur sebagian (opsi A): TP yang belum diatur memakai rata-rata bobot TP yang sudah diatur, agar tidak nyaris diabaikan (bawaan 1 berhadapan dengan bobot puluhan).
+
+### Perubahan
+- `akademikRumus.ts`: `BOBOT_SAS_MAKS` 40 → 25 (bobot TP lama 60/40 dipotong ke 75/25 saat dihitung; tidak ada migrasi data); fungsi baru `bobotTpDiaturGuru` dan `bobotEfektifPerTp(tpList, semester)`.
+- Dipakai semua perhitungan nilai akhir mapel: `asesmenRumus.ts` (`hitungSasMapel`, `nilaiSasMapel`, `rincianNilaiTp`), `Leger.tsx` (SLM dan Rapor), `LaporanNilai.tsx`, `LaporanSlm.tsx`, `NilaiSlm.tsx`. Rumus TP (SLM saja = 100% SLM; SAS kosong tidak mengurangi) tidak berubah.
+- `SetupTp.tsx`: pesan dan keterangan memakai batas 25; `akademik.ts`: komentar. Rincian Leger Rapor menampilkan bobot TP efektif.
+- Uji: `cek-rumus-akademik.mjs` dan `cek-rapor-sas.mjs` diperbarui ke 75/25 dan batas 25 (fixture 60/40 → 75/25, nilai harapan dihitung ulang) serta uji baru untuk TP hanya-SLM, bobot belum diatur, diatur semua, dan diatur sebagian.
+
+### Dampak
+- Nilai rapor siswa yang TP-nya masih bobot SAS 40 (atau 26–39) akan turun-naik sesuai bobot 25; rapor dihitung saat dibuka, tidak ada data tersimpan yang berubah.
+- Tampilan bobot TP di halaman Nilai SLM/Laporan (kolom bobot TP) masih menunjukkan bobot yang diatur guru apa adanya; bobot efektif (bila diatur sebagian) terlihat di rincian Leger Rapor.
+
+### Deploy
+- Hanya hosting.
+
+---
+
+## 2026-12-08b — Kokurikuler: tab «Deskripsi Rapor» (jalur input deskripsi kokurikuler untuk rapor semester) (basis: package.json 0.1.0)
+
+### Latar
+- Setelah tab Kokurikuler dikeluarkan dari Kelengkapan Rapor (2026-12-08), kolom kokurikuler di rapor tidak punya halaman pengisi: Rapor membaca `kokurikuler_rapor`, sedangkan menu Kokurikuler (Proyek STEM, 7KAIH) tidak menulis ke sana. Jalur ini dipindahkan dari «Deskripsi Gabungan» penilaian-v2.
+
+### Perubahan
+- Baru `DeskripsiRaporPanel.tsx` + tab ketiga «Deskripsi Rapor» di `Kokurikuler.tsx`: satu deskripsi per siswa per semester, disimpan ke `kokurikuler_rapor` lewat `simpanKokurikulerBanyak` (dokumen, ID, dan jalur baca Rapor tidak berubah, jadi isian lama tetap terbaca). Menampilkan bukti: level DPL tiap Proyek STEM (deskripsi level wali, atau kalimat level DPL bila kosong) dan level 7KAIH yang terisi. Tombol «Susun draf» (per siswa; menanyakan sebelum menimpa) dan «Susun draf untuk yang masih kosong» (tidak menyentuh kotak berisi); simpan hanya siswa yang berubah. Admin hanya melihat.
+- Baru `deskripsiKokurikulerRumus.ts` (rumus murni): draf dari bukti DPL + 7KAIH. Setiap klausa DPL menyebut nama DPL + bukti; verba mengikuti level (4 «sangat berkembang», 3 «berkembang sesuai harapan»); satu kalimat «masih perlu» dari DPL level ≤ 2 lalu 7KAIH level ≤ 2; 7KAIH level ≥ 3 menjadi kalimat «sudah terbiasa»; 7KAIH kosong tidak dihitung. Uji baru `scripts/cek-deskripsi-kokurikuler.mjs` (15 uji).
+- `AkademikHub.tsx`: deskripsi menu Kokurikuler (wali dan admin) menyebut deskripsi rapor.
+- Rules, functions, Rapor, Kelengkapan Rapor: tidak diubah. Monitoring admin yang menghitung kokurikuler sebagai kelengkapan kini kembali punya jalur isi.
+
+### Deploy
+- Hanya hosting.
+
+---
+
 ## 2026-12-08o — Kokurikuler: proyek STEM lepas dari mapel, subdimensi DPL dipilih per proyek (basis: package.json 0.1.0)
 
 ### Latar

@@ -1133,7 +1133,7 @@ export default function SetupTp({ profile }: { profile: AppUser }) {
       return show('Bobot SLM + SAS harus berjumlah tepat 100.', true)
     }
     if (bSas > BOBOT_SAS_MAKS) {
-      return show(`Bobot SAS maksimal ${BOBOT_SAS_MAKS}% (SLM minimal ${100 - BOBOT_SAS_MAKS}%): SAS tidak boleh melebihi SLM.`, true)
+      return show(`Bobot SAS maksimal ${BOBOT_SAS_MAKS}% (SLM minimal ${100 - BOBOT_SAS_MAKS}%).`, true)
     }
     const levels = form.levels.map((l) => ({
       min: Number(l.min),
@@ -2369,7 +2369,7 @@ export default function SetupTp({ profile }: { profile: AppUser }) {
                         </label>
                       </div>
                       <p className="text-[11.5px] leading-relaxed text-muted">
-                        Dipakai kalau SAS TP ini diisi (bawaan SLM 75% · SAS 25%; SAS maksimal 40%). Kalau SAS kosong, nilai akhir TP = SLM saja.
+                        Dipakai kalau SAS TP ini diisi (bawaan SLM 75% · SAS 25%; SAS maksimal {BOBOT_SAS_MAKS}%). Kalau SAS kosong, nilai akhir TP = SLM saja.
                       </p>
 
                       <div className="space-y-2.5">

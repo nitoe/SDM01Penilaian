@@ -1,7 +1,7 @@
 import type { TujuanPembelajaran } from '../types/akademik.ts'
 import {
+  bobotEfektifPerTp,
   bobotSlmSasEfektif,
-  bobotTpDiSemester,
   hitungNilaiAkhirMapel,
   hitungNilaiAkhirTP,
   hitungSlmEfektif,
@@ -66,7 +66,7 @@ const angkaAtauNull = (v: unknown): number | null => {
 
 /**
  * Nilai akhir satu TP: SLM, STS (bila lebih tinggi ditambahkan sebagai satu penugasan SLM lagi),
- * dan SAS bila berlaku untuk TP itu (lihat sasBerlakuUntukTp). Bobot SLM/SAS per TP (default 75/25, SAS maks 40).
+ * dan SAS bila berlaku untuk TP itu (lihat sasBerlakuUntukTp). Bobot SLM/SAS per TP (default 75/25, SAS maks 25).
  */
 function nilaiAkhirPerTp(tp: TpRumus & Pick<TujuanPembelajaran, 'tipe' | 'levels'>, data: SumberSas, siswaId: string) {
   const sas = sasBerlakuUntukTp(tp.id, data.cakupanSas) ? angkaAtauNull(data.sas[tp.id]?.[siswaId]?.nilai) : null
@@ -102,6 +102,7 @@ export function rincianNilaiTp(
   siswaId: string,
   semester: string,
 ): RincianTp[] {
+  const bobotTp = bobotEfektifPerTp(tpSemester, semester)
   return tpSemester.map((tp) => {
     const dokSlm = data.slm[tp.id]?.[siswaId]
     const slm = angkaAtauNull(dokSlm?.slm)
@@ -114,7 +115,7 @@ export function rincianNilaiTp(
       tpId: tp.id,
       nomorTp: tp.nomorTp ?? null,
       namaTp: tp.namaTp ?? '',
-      bobotTp: bobotTpDiSemester(tp, semester) ?? 0,
+      bobotTp: bobotTp.get(tp.id) ?? 0,
       slm,
       jumlahSumber: n,
       sts,
@@ -142,10 +143,11 @@ export function hitungSasMapel(
 ): HasilStsMapel {
   const hasil: HasilStsMapel = { nilaiAkhir: null, capaianTerbaik: '', capaianPerluBimbingan: '', levelIndexTerbaik: null, levelIndexTerendah: null }
   if (!tpSemester.length) return hasil
+  const bobotTp = bobotEfektifPerTp(tpSemester, semester)
   const perTp = tpSemester.map((tp) => ({
     tp,
     nilai: nilaiAkhirPerTp(tp, data, siswaId),
-    bobot: bobotTpDiSemester(tp, semester) ?? 0,
+    bobot: bobotTp.get(tp.id) ?? 0,
   }))
   hasil.nilaiAkhir = hitungNilaiAkhirMapel(perTp.map((x) => ({ nilai: x.nilai, bobot: x.bobot })))
   const terisi = perTp
@@ -162,10 +164,11 @@ export function nilaiSasMapel(
   siswaId: string,
   semester: string,
 ): number | null {
+  const bobotTp = bobotEfektifPerTp(tpSemester, semester)
   return hitungNilaiAkhirMapel(
     tpSemester.map((tp) => ({
       nilai: nilaiAkhirPerTp(tp as TpRumus & Pick<TujuanPembelajaran, 'tipe' | 'levels'>, data, siswaId),
-      bobot: bobotTpDiSemester(tp, semester) ?? 0,
+      bobot: bobotTp.get(tp.id) ?? 0,
     })),
   )
 }

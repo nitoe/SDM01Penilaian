@@ -58,7 +58,7 @@ const inputNilai: Item[] = [
   {
     to: '/akademik/kokurikuler',
     title: 'Kokurikuler',
-    desc: 'Proyek STEM, observasi DPL, dan 7KAIH — wali kelas',
+    desc: 'Proyek STEM, observasi DPL, 7KAIH, dan deskripsi kokurikuler untuk rapor — wali kelas',
     icon: 'bars',
     tone: 'green',
     ready: true,
@@ -197,7 +197,7 @@ const adminNilai: Item[] = [
   {
     to: '/akademik/kokurikuler',
     title: 'Kokurikuler',
-    desc: 'Lihat Proyek STEM, nilai DPL, dan 7KAIH yang diisi wali kelas',
+    desc: 'Lihat Proyek STEM, nilai DPL, 7KAIH, dan deskripsi rapor yang diisi wali kelas',
     icon: 'bars',
     tone: 'green',
     ready: true,

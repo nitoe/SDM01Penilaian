@@ -51,7 +51,12 @@ const kosong = (v: Angka) => v === '' || v === null || v === undefined
 export const BOBOT_SLM_DEFAULT = 75
 export const BOBOT_SAS_DEFAULT = 25
 /** Batas atas bobot SAS (dipaksa): tidak pernah melebihi SLM — SLM minimal 60%. */
-export const BOBOT_SAS_MAKS = 40
+/**
+ * Batas atas bobot SAS di satu TP (persen) = 25. Diturunkan dari 40 (2026-12-08): bobot 40% hanya adil bila
+ * SAS berupa proyek yang merangkum SEMUA mapel dan SEMUA TP, padahal tidak semua TP diikutkan di SAS.
+ * 25% adalah ambang atas; TP tanpa SAS dihitung 100% SLM.
+ */
+export const BOBOT_SAS_MAKS = 25
 
 /**
  * Bobot SLM/SAS efektif (persen, jumlah selalu 100) dari satu TP.
@@ -109,7 +114,7 @@ export function hitungSlmEfektif(nilaiSlm: Angka, nilaiSts: Angka = null, jumlah
  * Nilai akhir satu TP.
  * SLM efektif (lihat hitungSlmEfektif); SLM kosong → null (SLM wajib diisi guru).
  * SAS kosong → SLM efektif saja; SAS ada → SLM efektif × bobot SLM + SAS × bobot SAS
- * (default 75/25, SAS maksimal 40% — lihat bobotSlmSasEfektif).
+ * (default 75/25, SAS maksimal 25% — lihat bobotSlmSasEfektif).
  * `jumlahSumberSlm`: banyak penugasan pembentuk SLM (default 1); ambil dari jumlahSumberSlm(dokumen nilai_tp).
  */
 export function hitungNilaiAkhirTP(
@@ -186,6 +191,57 @@ export function bobotTpDiSemester(
     return tp.bobotMapel != null ? Number(tp.bobotMapel) : 1
   }
   return null
+}
+
+/** Bobot TP di semester ini sudah DIATUR guru (bukan bawaan)? Hanya bermakna bila TP berlaku di semester itu. */
+export function bobotTpDiaturGuru(
+  tp: {
+    bobotMapel?: number | null
+    bobotPerSemester?: Partial<Record<string, number>> | null
+  },
+): boolean {
+  const bps = tp.bobotPerSemester
+  if (bps && typeof bps === 'object' && Object.keys(bps).length > 0) return true
+  return tp.bobotMapel != null
+}
+
+/**
+ * Bobot EFEKTIF tiap TP dalam satu daftar TP mapel untuk satu semester (kunci = id TP; TP yang tidak
+ * berlaku di semester itu tidak ada di peta; pemanggil memakai `?? 0`).
+ * - Tidak ada TP yang diatur guru → semua berbobot sama (rata-rata biasa).
+ * - Semua diatur → bobot guru apa adanya (0 = tidak dihitung).
+ * - Diatur SEBAGIAN → TP yang belum diatur memakai RATA-RATA bobot TP yang sudah diatur (yang > 0), agar tidak
+ *   nyaris diabaikan karena bawaan 1 berhadapan dengan bobot puluhan (keputusan 2026-12-08, opsi A).
+ * Dipakai SEMUA perhitungan nilai akhir mapel; jangan memanggil bobotTpDiSemester langsung untuk itu.
+ */
+export function bobotEfektifPerTp(
+  tpList: {
+    id: string
+    semester?: string | null
+    bobotMapel?: number | null
+    bobotPerSemester?: Partial<Record<string, number>> | null
+  }[],
+  semester: string,
+): Map<string, number> {
+  const peta = new Map<string, number>()
+  const belumDiatur: string[] = []
+  const nilaiDiatur: number[] = []
+  for (const tp of tpList) {
+    const b = bobotTpDiSemester(tp, semester)
+    if (b == null) continue
+    const angka = Number.isFinite(b) ? b : 0
+    peta.set(tp.id, angka)
+    if (bobotTpDiaturGuru(tp)) {
+      if (angka > 0) nilaiDiatur.push(angka)
+    } else {
+      belumDiatur.push(tp.id)
+    }
+  }
+  if (belumDiatur.length && nilaiDiatur.length) {
+    const rata = nilaiDiatur.reduce((a, n) => a + n, 0) / nilaiDiatur.length
+    for (const id of belumDiatur) peta.set(id, rata)
+  }
+  return peta
 }
 
 /** Normalisasi dokumen TP lama → bentuk alokasi modern (tanpa menulis Firestore). */

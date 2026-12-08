@@ -17,6 +17,7 @@ import type {
   TujuanPembelajaran,
 } from '../../types/akademik'
 import {
+  bobotEfektifPerTp,
   bobotTpDiSemester,
   getCakupanTP,
   getMapelList,
@@ -68,13 +69,13 @@ function rataSlm(
   nilai: NilaiSlmKelas,
   semester: string,
 ): number | null {
+  const bobotTp = bobotEfektifPerTp(daftar, semester)
   return hitungNilaiAkhirMapel(
     daftar.map((tp) => {
       const slm = nilai[tp.id]?.[siswaId]?.slm
-      const bobot = bobotTpDiSemester(tp, semester)
       return {
         nilai: slm == null ? null : hitungNilaiAkhirTP(slm, null, tp),
-        bobot: bobot == null ? 0 : bobot,
+        bobot: bobotTp.get(tp.id) ?? 0,
       }
     }),
   )

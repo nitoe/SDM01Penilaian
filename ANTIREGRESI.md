@@ -1,3 +1,23 @@
+## §Nilai.Rumus.BobotTpSas25 — batas SAS 25% dan bobot TP efektif (2026-12-08)
+
+1. **SAS maksimal 25% per TP** (`BOBOT_SAS_MAKS = 25`). Jangan menaikkannya lagi ke 40: bobot besar hanya adil bila SAS merangkum semua mapel dan semua TP. Data TP lama dengan bobot > 25 otomatis dipotong saat dihitung (`bobotSlmSasEfektif`); tidak ada migrasi.
+2. **TP hanya SLM = 100% SLM.** Bagian SAS yang tidak ada tidak mengurangi nilai TP. TP tanpa SLM tidak menghasilkan nilai (STS/SAS tanpa SLM diabaikan). Dijaga `cek-rumus-akademik.mjs` dan `cek-rapor-sas.mjs`.
+3. **Bobot TP dalam nilai mapel selalu lewat `bobotEfektifPerTp(tpList, semester)`** (bukan `bobotTpDiSemester` langsung) di semua perhitungan nilai akhir mapel: tidak ada yang diatur → rata-rata biasa; semua diatur → bobot guru (0 = tidak dihitung); diatur sebagian → yang belum diatur memakai rata-rata bobot yang sudah diatur (> 0; bila semuanya 0 → 1). Fungsi hanya untuk perhitungan; tampilan bobot per TP boleh tetap memakai `bobotTpDiSemester`.
+4. Perhitungan baru yang menggabungkan TP menjadi nilai mapel wajib memakai fungsi pada butir 3; menambah jalur hitung sendiri berarti Leger, Laporan, dan Rapor bisa berbeda angka.
+
+---
+
+## §Kokurikuler.DeskripsiRapor — tab Deskripsi Rapor (2026-12-08)
+
+1. **Satu sumber isi rapor.** Deskripsi kokurikuler yang tercetak di rapor hanya berasal dari `kokurikuler_rapor` (ID `siswaId_tahunAjaran_semester`, field `deskripsi`), ditulis lewat `simpanKokurikulerBanyak` dari tab «Deskripsi Rapor». Jangan membuat koleksi/field kedua dan jangan menggabungkan otomatis STEM + 7KAIH ke rapor tanpa tindakan wali kelas.
+2. **Draf bukan simpanan.** `susunDraftDeskripsiKokurikuler` hanya mengisi kotak teks di layar; tidak pernah menyimpan, tidak dipanggil otomatis saat tab dibuka. «Susun draf untuk yang masih kosong» tidak boleh menimpa kotak berisi; «Susun draf» per siswa wajib konfirmasi bila kotak berisi.
+3. **Aturan kalimat (v2 §18):** setiap klausa DPL menyebut nama DPL; draf memuat tepat satu kalimat «masih perlu» (DPL level ≤ 2 diprioritaskan, lalu 7KAIH level ≤ 2, lalu kalimat umum). Dijaga `cek-deskripsi-kokurikuler.mjs`.
+4. **7KAIH tidak ditautkan ke DPL (§17.1).** Draf menyebut kebiasaan sebagai «7 Kebiasaan Anak Indonesia Hebat», bukan per DPL. 7KAIH `level: null` tidak dihitung dan tidak dianggap level 1 (§17.3).
+5. **Simpan hanya yang berubah** (seperti §17.5); mengosongkan kotak lalu menyimpan menghapus isi deskripsi siswa itu (dokumen tetap ada dengan deskripsi kosong).
+6. Admin hanya melihat; wali kelas yang menulis. Isian lama dari tab Kokurikuler di Kelengkapan Rapor memakai dokumen yang sama sehingga tetap tampil.
+
+---
+
 ## §Kokurikuler.SubdimensiProyek — STEM murni kokurikuler; subdimensi DPL dipilih per proyek (2026-12-08)
 
 1. **Proyek STEM tidak terikat mapel/TP.** `simpanProyekStem` tidak menerima atau memvalidasi `mapelTerlibat`; jangan mengembalikan syarat «minimal 2 mapel». Create menulis `mapelTerlibat: []` hanya karena `firestore.rules` mensyaratkan field-nya. Data lama dibiarkan dan tidak dipakai.

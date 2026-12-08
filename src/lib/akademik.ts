@@ -276,7 +276,7 @@ export async function saveTP(p: TpPayload): Promise<void> {
     namaTp: p.namaTp,
     cp: p.cp || '',
     tipe: p.tipe === 'kinerja' ? 'kinerja' : 'pengetahuan',
-    // Bobot dipaksa: SAS 0–40%, SLM = 100 − SAS (default 75/25)
+    // Bobot dipaksa: SAS 0–25%, SLM = 100 − SAS (default 75/25)
     bobotSlm: bobotSlmSasEfektif(p).slm,
     bobotSas: bobotSlmSasEfektif(p).sas,
     levels: p.levels,

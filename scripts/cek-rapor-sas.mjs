@@ -9,9 +9,9 @@ const cek = (n, ok) => { if (!ok) gagal++; console.log(`${ok ? 'LULUS' : 'GAGAL'
 
 // ── nilai SAS mapel ──
 const L = (d) => [{ min: 0, maks: 60, deskripsi: d[0] }, { min: 61, maks: 75, deskripsi: d[1] }, { min: 76, maks: 85, deskripsi: d[2] }, { min: 86, maks: 100, deskripsi: d[3] }]
-const tp1 = { id: 't1', tipe: 'pengetahuan', bobotSlm: 60, bobotSas: 40, bobotPerSemester: { 2: 60 }, levels: L(['a1', 'b1', 'c1', 'menerapkan hukum nun sukun']) }
-const tp2 = { id: 't2', tipe: 'pengetahuan', bobotSlm: 60, bobotSas: 40, bobotPerSemester: { 2: 40 }, levels: L(['mengenal pesan pokok', 'b2', 'c2', 'd2']) }
-const tp0 = { id: 't0', tipe: 'pengetahuan', bobotSlm: 60, bobotSas: 40, bobotPerSemester: { 2: 0 }, levels: L(['', '', '', '']) }
+const tp1 = { id: 't1', tipe: 'pengetahuan', bobotSlm: 75, bobotSas: 25, bobotPerSemester: { 2: 60 }, levels: L(['a1', 'b1', 'c1', 'menerapkan hukum nun sukun']) }
+const tp2 = { id: 't2', tipe: 'pengetahuan', bobotSlm: 75, bobotSas: 25, bobotPerSemester: { 2: 40 }, levels: L(['mengenal pesan pokok', 'b2', 'c2', 'd2']) }
+const tp0 = { id: 't0', tipe: 'pengetahuan', bobotSlm: 75, bobotSas: 25, bobotPerSemester: { 2: 0 }, levels: L(['', '', '', '']) }
 const data = {
   slm: { t1: { a: { slm: 70 }, b: { slm: 90 } }, t2: { a: { slm: 80 }, b: { slm: 40 } } },
   sts: {},
@@ -19,12 +19,12 @@ const data = {
   cakupanSas: new Set(['t1', 't2']),
 }
 const a = hitungSasMapel([tp1, tp2], data, 'a', '2')
-cek('SAS a: TP1 78, TP2 88 → mapel 82', a.nilaiAkhir === 82)
-cek('SAS a: capaian terbaik dari TP bernilai akhir tertinggi (TP2 = 88)', a.capaianTerbaik === 'd2')
-cek('SAS a: perlu peningkatan dari TP bernilai akhir terendah (TP1 = 78)', a.capaianPerluBimbingan === 'c1')
+cek('SAS a: TP1 75, TP2 85 (75/25) → mapel 79', a.nilaiAkhir === 79)
+cek('SAS a: capaian terbaik dari TP bernilai akhir tertinggi (TP2 = 85)', a.capaianTerbaik === 'c2')
+cek('SAS a: perlu peningkatan dari TP bernilai akhir terendah (TP1 = 75)', a.capaianPerluBimbingan === 'b1')
 cek('SAS: selaras dengan nilaiSasMapel', nilaiSasMapel([tp1, tp2], data, 'a', '2') === a.nilaiAkhir)
 const b = hitungSasMapel([tp1, tp2], data, 'b', '2')
-cek('SAS b: nilai akhir mapel hanya dari yang terisi (91×0,6 + 34×0,4 = 68)', b.nilaiAkhir === Math.round(0.6 * ((90 * 0.6) + (92 * 0.4)) + 0.4 * ((40 * 0.6) + (30 * 0.4))))
+cek('SAS b: nilai akhir mapel dari nilai TP (91 dan 38 setelah pembulatan per TP) berbobot 60/40 = 70', b.nilaiAkhir === 70)
 cek('SAS: siswa tanpa nilai → null dan tanpa capaian', hitungSasMapel([tp1], { ...data, slm: {}, sas: {} }, 'a', '2').nilaiAkhir === null)
 cek('SAS: TP tanpa cakupan SAS hanya memakai SLM', hitungSasMapel([tp1], { ...data, cakupanSas: new Set() }, 'a', '2').nilaiAkhir === 70)
 cek('SAS: STS lebih tinggi ditambahkan sebagai satu penugasan SLM (70 & 95 → 82,5 → 83)', hitungSasMapel([tp1], { ...data, cakupanSas: new Set(), sts: { t1: { a: { nilai: 95 } } } }, 'a', '2').nilaiAkhir === 83)
@@ -34,7 +34,10 @@ cek('SAS: SLM ditimpa manual (beda dari rata-rata komponen) dihitung satu penuga
 cek('SAS: STS tanpa SLM tidak menghasilkan nilai (SLM wajib)', hitungSasMapel([tp1], { ...data, slm: {}, cakupanSas: new Set(), sts: { t1: { a: { nilai: 95 } } } }, 'a', '2').nilaiAkhir === null)
 const tpD = { id: 'td', tipe: 'pengetahuan', bobotPerSemester: { 2: 100 }, levels: L(['a', 'b', 'c', 'd']) }
 cek('SAS: TP tanpa bobot tersimpan memakai default 75/25 (80 & 90 → 83)', hitungSasMapel([tpD], { slm: { td: { a: { slm: 80 } } }, sts: {}, sas: { td: { a: { nilai: 90 } } }, cakupanSas: new Set(['td']) }, 'a', '2').nilaiAkhir === 83)
-cek('SAS: bobot SAS > 40 dipaksa ke 40 (60/40) saat dihitung', hitungSasMapel([{ ...tpD, bobotSlm: 30, bobotSas: 70 }], { slm: { td: { a: { slm: 80 } } }, sts: {}, sas: { td: { a: { nilai: 90 } } }, cakupanSas: new Set(['td']) }, 'a', '2').nilaiAkhir === 84)
+cek('SAS: bobot SAS > 25 dipaksa ke 25 (75/25) saat dihitung (80 & 90 → 83)', hitungSasMapel([{ ...tpD, bobotSlm: 30, bobotSas: 70 }], { slm: { td: { a: { slm: 80 } } }, sts: {}, sas: { td: { a: { nilai: 90 } } }, cakupanSas: new Set(['td']) }, 'a', '2').nilaiAkhir === 83)
+cek('SAS: TP hanya SLM bernilai 100% SLM, TP ber-SAS 75/25, dirata-rata berbobot sama (80 dan 85 → 83)', hitungSasMapel([{ ...tpD, id: 'x1', bobotPerSemester: { 2: 50 } }, { ...tpD, id: 'x2', bobotPerSemester: { 2: 50 } }], { slm: { x1: { a: { slm: 80 } }, x2: { a: { slm: 80 } } }, sts: {}, sas: { x2: { a: { nilai: 100 } } }, cakupanSas: new Set(['x2']) }, 'a', '2').nilaiAkhir === 83)
+cek('SAS: bobot TP diatur sebagian → TP tanpa bobot memakai rata-rata yang diatur (nilai 90,80,60 bobot 40,20,[30] → 77,78 → 78)', hitungSasMapel([{ ...tpD, id: 'p1', bobotPerSemester: { 2: 40 } }, { ...tpD, id: 'p2', bobotPerSemester: { 2: 20 } }, { ...tpD, id: 'p3', bobotPerSemester: undefined, semester: '2' }], { slm: { p1: { a: { slm: 90 } }, p2: { a: { slm: 80 } }, p3: { a: { slm: 60 } } }, sts: {}, sas: {}, cakupanSas: new Set() }, 'a', '2').nilaiAkhir === 78)
+cek('SAS: bobot TP belum diatur sama sekali → rata-rata biasa (90, 80, 70, 60 → 75)', hitungSasMapel(['q1', 'q2', 'q3', 'q4'].map((id) => ({ ...tpD, id, bobotPerSemester: undefined, semester: '2' })), { slm: { q1: { a: { slm: 90 } }, q2: { a: { slm: 80 } }, q3: { a: { slm: 70 } }, q4: { a: { slm: 60 } } }, sts: {}, sas: {}, cakupanSas: new Set() }, 'a', '2').nilaiAkhir === 75)
 cek('SAS: TP berbobot 0 tidak dihitung', hitungSasMapel([tp0, tp1], { ...data, slm: { t0: { a: { slm: 5 } }, t1: { a: { slm: 70 } } }, sas: {}, cakupanSas: new Set() }, 'a', '2').nilaiAkhir === 70)
 cek('SAS: tanpa TP → kosong', hitungSasMapel([], data, 'a', '2').nilaiAkhir === null)
 
