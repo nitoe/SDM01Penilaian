@@ -1,3 +1,15 @@
+## 2026-12-08d — Kuesioner «Kegiatan Anak di Rumah»: dokumen gerbang tidak menyimpan uid staf (basis: package.json 0.1.0)
+
+### Latar
+- Dokumen `kuesioner_rumah_gerbang` dibaca publik oleh portal-orangtua (Tahap B) agar kartu «Kegiatan di Rumah» baru muncul setelah wali kelas membukanya. Field `diubahOleh` (uid staf) ikut terbaca publik dan tidak diperlukan.
+
+### Perubahan
+- `src/lib/kuesionerRumah.ts` (lengkap): `setGerbangRumah` tidak lagi menulis `diubahOleh`. Dokumen gerbang kini hanya berisi `kelas`, `tahunAjaran`, `semester`, `buka`, `updatedAt`. Gerbang lama yang masih punya `diubahOleh` tetap terbaca normal (field diabaikan) dan terbarui saat dibuka/ditutup lagi.
+- `ANTIREGRESI.md`: §Kuesioner.Rumah butir 10–11.
+- Tidak ada perubahan rules/functions; tidak perlu deploy ulang rules.
+
+---
+
 ## 2026-12-08c — Identitas Peserta Didik: foto dirapatkan ke tanda tangan kepala sekolah (basis: package.json 0.1.0)
 
 ### Latar

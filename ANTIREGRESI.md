@@ -23,6 +23,8 @@
 7. **Path foto tidak dipercaya mentah.** `foto` di dokumen diisi klien orang tua; UI wali hanya memakai path yang lolos `pathFotoSah` (awalan `kuesioner_rumah/{taSlug}/{semester}/{kelas}/{siswaId}/`, nama `{kebiasaanId}_{1|2}.jpg`). `tahunAjaran` di ID/path memakai `-` pengganti `/` (berbeda dari `idG7kaih` yang memakai `_`).
 8. **Penghapusan foto** setelah rapor semester selesai lewat tombol «Hapus foto semester ini» (wali kelas); dokumen jawaban dipertahankan, hanya `foto` dikosongkan dan `fotoDihapusAt` diisi. Tidak ada video. Dokumen `kuesioner_rumah` tidak bisa dihapus lewat rules.
 9. `loginOrtuPortal` memakai `aturanSiswaLms.js` (satu sumber aturan kunci/validasi). Wilayah `asia-southeast2` harus sama dengan klien portal. Portal harus tetap bisa dipakai baca-saja bila fungsi ini gagal.
+10. **Dokumen gerbang dibaca publik** (`kuesioner_rumah_gerbang`, `allow read: if true`): jangan menyimpan data pribadi atau uid staf di dalamnya. Isinya hanya `kelas`, `tahunAjaran`, `semester`, `buka`, `updatedAt`.
+11. **Portal-orangtua bergantung pada nama field gerbang** (`kelas`, `buka`, `tahunAjaran`, `semester`): portal mencari periode terbuka lewat query `kelas == … && buka == true`, lalu memakai `tahunAjaran`/`semester` dari dokumen itu. Mengubah nama/tipe field ini harus disertai perubahan `assets/kegiatan-rumah.js` di portal (ANTIREGRESI portal §35).
 
 ---
 
