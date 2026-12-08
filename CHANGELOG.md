@@ -1,3 +1,30 @@
+## 2026-12-08m — DPL: alur kompetensi BSKAP otomatis per kelas SD (basis: package.json 0.1.0)
+
+### Latar
+- Guru perlu deskripsi level DPL selaras Alur Perkembangan Kompetensi (Kepka BSKAP 058/H/KR/2025) tanpa mengetik manual 8 dimensi × 4 level.
+
+### Perubahan
+- Data `src/data/alurDplSd.ts`: 8 dimensi × subdimensi × Berkembang/Cakap/Mahir (jenjang SD/MI, Fase A–C).
+- Pemetaan ke 4 level observasi app: Belum Terlihat | Mulai Terlihat≈Berkembang | Berkembang Sesuai Harapan≈Cakap | Sangat Berkembang≈Mahir (batas 500 karakter).
+- `pastikanDplBaku`: seed baru + dokumen kosong otomatis terisi alur; **tidak menimpa** isian guru.
+- `isiDeskripsiDplDariAlur(kelas, { paksa? })` untuk isi kosong / timpa massal.
+- Tab DPL: tombol «Isi yang kosong» / «Timpa semua»; tiap dimensi punya panel alur resmi + «Isi dari alur».
+- Kelas 1–6 memakai rumusan SD yang sama (dokumen sumber per jenjang, bukan per fase).
+
+### File
+- `src/data/alurDplSd.ts` (baru)
+- `src/lib/kokurikuler.ts`
+- `src/pages/akademik/Kokurikuler.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja. Buka tab DPL → deskripsi kosong terisi otomatis.
+
+### Antiregresi
+- §Kokurikuler.AlurDpl
+
+---
+
 ## 2026-12-08l — Kokurikuler: DPL tanpa duplikat + tab DPL paling kiri (basis: package.json 0.1.0)
 
 ### Latar

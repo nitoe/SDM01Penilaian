@@ -1,3 +1,14 @@
+## §Kokurikuler.AlurDpl — Alur BSKAP otomatis, tidak menimpa isian guru (2026-12-08)
+
+1. Sumber teks: `src/data/alurDplSd.ts` (Kepka BSKAP 058/H/KR/2025, jenjang SD/MI). Jangan hardcode di komponen.
+2. **`pastikanDplBaku`** mengisi `levelDeskripsi` dari alur **hanya jika kosong**. Jangan menimpa deskripsi yang sudah diisi guru.
+3. **`isiDeskripsiDplDariAlur`**: default kosong saja; `paksa: true` butuh konfirmasi UI.
+4. Pemetaan level: 0 generik «Belum Terlihat»; 1≈Berkembang; 2≈Cakap; 3≈Mahir. Tetap 4 slot `DPL_LEVEL_LABEL`.
+5. Batas `BATAS_DPL_DESKRIPSI` (500) dijaga saat menggabung subdimensi.
+6. Kelas/tingkatan 1–6 → rumusan SD sama. Perluasan PAUD/SMP/SMA = file data terpisah, bukan mengubah kontrak Dpl.
+
+---
+
 ## §Kokurikuler.DplUnik — Satu nama DPL per kelas, seed deterministik (2026-12-08)
 
 1. **Seed DPL** memakai ID `dpl_{kelas}_{urutan}` (bukan `addDoc` acak). Jangan mengembalikan ID acak di `pastikanDplBaku`.

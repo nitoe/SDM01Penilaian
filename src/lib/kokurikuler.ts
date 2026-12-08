@@ -37,6 +37,10 @@ import {
   DAFTAR_KEBIASAAN_7KAIH,
   DPL_NAMA_BAKU,
 } from '../types/kokurikuler'
+import {
+  levelDeskripsiDariAlur,
+  levelDeskripsiKosong,
+} from '../data/alurDplSd'
 
 export interface PeriodeScope {
   tahunAjaran: string
@@ -157,12 +161,13 @@ export async function pastikanDplBaku(kelas: string): Promise<Dpl[]> {
     }
   }
 
-  // Seed nama baku yang belum ada (ID deterministik)
+  // Seed nama baku yang belum ada (ID deterministik) + deskripsi dari alur resmi SD
   for (let i = 0; i < DPL_NAMA_BAKU.length; i++) {
     const nama = DPL_NAMA_BAKU[i]
     const key = namaDplKey(nama)
     if (byName.has(key)) continue
     const id = idDplBaku(k, i + 1)
+    const dariAlur = levelDeskripsiDariAlur(nama, tingkatan) ?? ['', '', '', '']
     batch.set(
       doc(db, 'dpl', id),
       {
@@ -171,14 +176,13 @@ export async function pastikanDplBaku(kelas: string): Promise<Dpl[]> {
         nama,
         urutan: i + 1,
         aktif: false,
-        levelDeskripsi: ['', '', '', ''],
+        levelDeskripsi: dariAlur,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       },
       { merge: true },
     )
     ops++
-    // tandai agar batch kedua (jika ada) tidak menambah lagi di sesi ini
     byName.set(key, [
       {
         id,
@@ -187,15 +191,62 @@ export async function pastikanDplBaku(kelas: string): Promise<Dpl[]> {
         nama,
         urutan: i + 1,
         aktif: false,
-        levelDeskripsi: ['', '', '', ''],
+        levelDeskripsi: dariAlur,
       },
     ])
+  }
+
+  // Isi deskripsi kosong pada dokumen yang sudah ada (tidak menimpa isian guru)
+  for (const arr of byName.values()) {
+    const keep = pilihDplUtama(arr)
+    if (!levelDeskripsiKosong(keep.levelDeskripsi)) continue
+    const dariAlur = levelDeskripsiDariAlur(keep.nama, tingkatan)
+    if (!dariAlur) continue
+    batch.set(
+      doc(db, 'dpl', keep.id),
+      {
+        levelDeskripsi: dariAlur,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true },
+    )
+    ops++
   }
 
   if (ops > 0) {
     await batch.commit()
   }
   return getDplByKelas(k)
+}
+
+/**
+ * Isi `levelDeskripsi` dari alur BSKAP untuk DPL kelas ini.
+ * Default: hanya yang masih kosong. `paksa=true` menimpa semua.
+ * Mengembalikan jumlah dokumen yang diubah.
+ */
+export async function isiDeskripsiDplDariAlur(
+  kelas: string,
+  opts?: { paksa?: boolean },
+): Promise<number> {
+  const k = kelas.trim()
+  if (!k) return 0
+  const list = await getDplByKelas(k)
+  const tingkatan = tingkatanDariKelas(k)
+  const batch = writeBatch(db)
+  let n = 0
+  for (const d of list) {
+    if (!opts?.paksa && !levelDeskripsiKosong(d.levelDeskripsi)) continue
+    const dariAlur = levelDeskripsiDariAlur(d.nama, tingkatan)
+    if (!dariAlur) continue
+    batch.set(
+      doc(db, 'dpl', d.id),
+      { levelDeskripsi: dariAlur, updatedAt: serverTimestamp() },
+      { merge: true },
+    )
+    n++
+  }
+  if (n > 0) await batch.commit()
+  return n
 }
 
 export async function simpanDpl(input: {

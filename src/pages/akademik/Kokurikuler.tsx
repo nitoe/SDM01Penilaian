@@ -7,6 +7,7 @@ import { getSiswaList } from '../../lib/tahsinData'
 import { usePeriodeAkademik } from '../../lib/usePeriodeAkademik'
 import { getMapelList, getTPList } from '../../lib/akademik'
 import { tingkatanDariKelas } from '../../lib/akademikRumus'
+import { getAlurDimensi, levelDeskripsiDariAlur, levelDeskripsiKosong } from '../../data/alurDplSd'
 import { isAdminRole } from '../../lib/roles'
 import {
   bolehGenerateAi,
@@ -25,6 +26,7 @@ import {
   simpanG7kaihBanyak,
   simpanNilaiProyek,
   simpanProyekStem,
+  isiDeskripsiDplDariAlur,
 } from '../../lib/kokurikuler'
 import KuesionerRumahPanel from './KuesionerRumahPanel'
 import { getKuesionerRumahByKelas } from '../../lib/kuesionerRumah'
@@ -1534,6 +1536,30 @@ function TabDpl({
   const aktif = (dpl || []).filter((d) => d.aktif).length
   const total = (dpl || []).length
 
+  const [sibukAlur, setSibukAlur] = useState(false)
+
+  async function isiDariAlur(paksa: boolean) {
+    if (!bisaTulis) return
+    if (
+      paksa &&
+      !confirm('Timpa semua deskripsi level dengan alur resmi BSKAP (SD/MI)? Isian manual akan hilang.')
+    ) {
+      return
+    }
+    setSibukAlur(true)
+    try {
+      const n = await isiDeskripsiDplDariAlur(kelas, { paksa })
+      toast.show(
+        n > 0 ? `Deskripsi ${n} dimensi diisi dari alur resmi.` : 'Semua deskripsi sudah terisi.',
+      )
+      await muat()
+    } catch {
+      toast.show('Gagal mengisi dari alur.', true)
+    } finally {
+      setSibukAlur(false)
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -1542,14 +1568,36 @@ function TabDpl({
             Dimensi Profil Lulusan
           </h3>
           <p className="mt-2 text-[14px] leading-relaxed text-slate-600">
-            DPL yang diamati lewat proyek STEM. Aktifkan dimensi yang dipakai kelas ini,
-            lengkapi deskripsi tiap level bila perlu. Nantinya tab ini juga memuat alur
-            perkembangan kompetensi.
+            DPL yang diamati lewat proyek STEM. Deskripsi level diisi otomatis dari
+            Alur Perkembangan Kompetensi BSKAP (jenjang SD/MI) bila masih kosong.
+            Aktifkan dimensi yang dipakai kelas ini.
           </p>
           <p className="mt-2 text-[13px] text-muted">
-            {dpl === null ? 'Memuat…' : `${aktif} aktif dari ${total} dimensi · Kelas ${kelas}`}
+            {dpl === null
+              ? 'Memuat…'
+              : `${aktif} aktif dari ${total} dimensi · Kelas ${kelas} · sumber: Kepka BSKAP 058/H/KR/2025`}
           </p>
         </div>
+        {bisaTulis && dpl && dpl.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className={btnGhost}
+              disabled={sibukAlur}
+              onClick={() => void isiDariAlur(false)}
+            >
+              Isi yang kosong dari alur
+            </button>
+            <button
+              type="button"
+              className={btnGhostSm}
+              disabled={sibukAlur}
+              onClick={() => void isiDariAlur(true)}
+            >
+              Timpa semua dari alur
+            </button>
+          </div>
+        )}
       </div>
 
       {galat && <Notice tone="error">{galat}</Notice>}
@@ -1673,8 +1721,11 @@ function DplEditor({
     setLevels([...d.levelDeskripsi])
   }, [d])
 
+  const alur = getAlurDimensi(d.nama)
+  const kosong = levelDeskripsiKosong(levels)
+
   return (
-    <div className="space-y-2 border-t border-border px-3 py-3">
+    <div className="space-y-3 border-t border-border px-3 py-3">
       <label className="block text-[11px] font-medium text-slate-600">
         Nama dimensi
         <input
@@ -1709,6 +1760,29 @@ function DplEditor({
           />
         </label>
       ))}
+      {alur && (
+        <details className="rounded-lg border border-border/80 bg-slate-50/80 px-3 py-2">
+          <summary className="cursor-pointer text-[12px] font-medium text-slate-700">
+            Alur resmi BSKAP — {alur.judulResmi}
+          </summary>
+          <div className="mt-2 max-h-64 space-y-3 overflow-y-auto text-[12px] leading-relaxed text-slate-600">
+            {alur.subdimensi.map((s) => (
+              <div key={s.nama}>
+                <p className="font-semibold text-slate-800">{s.nama}</p>
+                <p>
+                  <span className="text-slate-500">Berkembang:</span> {s.berkembang}
+                </p>
+                <p>
+                  <span className="text-slate-500">Cakap:</span> {s.cakap}
+                </p>
+                <p>
+                  <span className="text-slate-500">Mahir:</span> {s.mahir}
+                </p>
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
       {bisaTulis && (
         <div className="flex flex-wrap gap-2">
           <button
@@ -1719,6 +1793,21 @@ function DplEditor({
           >
             Simpan
           </button>
+          {alur && (
+            <button
+              type="button"
+              className={btnGhostSm}
+              disabled={sibuk}
+              onClick={() => {
+                const isi = levelDeskripsiDariAlur(nama || d.nama, d.tingkatan)
+                if (!isi) return
+                if (!kosong && !confirm('Timpa deskripsi level dimensi ini dengan alur resmi?')) return
+                setLevels(isi)
+              }}
+            >
+              {kosong ? 'Isi dari alur' : 'Timpa dari alur'}
+            </button>
+          )}
           <button
             type="button"
             className={btnDangerGhostSm}
