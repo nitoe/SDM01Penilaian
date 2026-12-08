@@ -1,3 +1,30 @@
+## 2026-12-08n — DPL: pilih subdimensi target + alur menyesuaikan (basis: package.json 0.1.0)
+
+### Latar
+- Alur BSKAP per dimensi punya beberapa subdimensi; guru perlu menargetkan sebagian saja agar deskripsi level dan panel alur tidak “campur semua”.
+
+### Perubahan
+- Field baru `Dpl.subdimensiTarget: string[]` (nama subdimensi resmi).
+- `levelDeskripsiDariAlur(nama, tingkatan?, subdimensiTarget?)` hanya merangkai teks subdimensi terpilih.
+- UI editor DPL: centang subdimensi target, «Pilih semua», panel alur hanya menampilkan yang dicentang; deskripsi level bisa diisi/ditimpa sesuai pilihan.
+- Seed & isi-otomatis memakai daftar subdimensi dimensi; data lama (tanpa field) = semua subdimensi.
+- Simpan menolak 0 subdimensi target.
+
+### File
+- `src/types/kokurikuler.ts`
+- `src/data/alurDplSd.ts`
+- `src/lib/kokurikuler.ts`
+- `src/pages/akademik/Kokurikuler.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja (field opsional; rules create tetap hasAll field wajib lama).
+
+### Antiregresi
+- §Kokurikuler.SubdimensiTarget
+
+---
+
 ## 2026-12-08m — DPL: alur kompetensi BSKAP otomatis per kelas SD (basis: package.json 0.1.0)
 
 ### Latar

@@ -38,6 +38,7 @@ import {
   DPL_NAMA_BAKU,
 } from '../types/kokurikuler'
 import {
+  daftarNamaSubdimensi,
   levelDeskripsiDariAlur,
   levelDeskripsiKosong,
 } from '../data/alurDplSd'
@@ -61,6 +62,14 @@ function normalisasiLevelDeskripsi(raw: unknown): [string, string, string, strin
   ]
 }
 
+function normalisasiSubdimensiTarget(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .map((x) => potong(String(x ?? ''), 80))
+    .filter(Boolean)
+    .slice(0, 12)
+}
+
 function dariDocDpl(id: string, data: Record<string, unknown>): Dpl {
   return {
     id,
@@ -70,6 +79,7 @@ function dariDocDpl(id: string, data: Record<string, unknown>): Dpl {
     urutan: Number(data.urutan) || 0,
     aktif: data.aktif === true,
     levelDeskripsi: normalisasiLevelDeskripsi(data.levelDeskripsi),
+    subdimensiTarget: normalisasiSubdimensiTarget(data.subdimensiTarget),
   }
 }
 
@@ -167,7 +177,8 @@ export async function pastikanDplBaku(kelas: string): Promise<Dpl[]> {
     const key = namaDplKey(nama)
     if (byName.has(key)) continue
     const id = idDplBaku(k, i + 1)
-    const dariAlur = levelDeskripsiDariAlur(nama, tingkatan) ?? ['', '', '', '']
+    const targetSub = daftarNamaSubdimensi(nama)
+    const dariAlur = levelDeskripsiDariAlur(nama, tingkatan, targetSub) ?? ['', '', '', '']
     batch.set(
       doc(db, 'dpl', id),
       {
@@ -177,6 +188,7 @@ export async function pastikanDplBaku(kelas: string): Promise<Dpl[]> {
         urutan: i + 1,
         aktif: false,
         levelDeskripsi: dariAlur,
+        subdimensiTarget: targetSub,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       },
@@ -192,6 +204,7 @@ export async function pastikanDplBaku(kelas: string): Promise<Dpl[]> {
         urutan: i + 1,
         aktif: false,
         levelDeskripsi: dariAlur,
+        subdimensiTarget: targetSub,
       },
     ])
   }
@@ -200,12 +213,20 @@ export async function pastikanDplBaku(kelas: string): Promise<Dpl[]> {
   for (const arr of byName.values()) {
     const keep = pilihDplUtama(arr)
     if (!levelDeskripsiKosong(keep.levelDeskripsi)) continue
-    const dariAlur = levelDeskripsiDariAlur(keep.nama, tingkatan)
+    const targetSub =
+      keep.subdimensiTarget.length > 0
+        ? keep.subdimensiTarget
+        : daftarNamaSubdimensi(keep.nama)
+    const dariAlur = levelDeskripsiDariAlur(keep.nama, tingkatan, targetSub)
     if (!dariAlur) continue
     batch.set(
       doc(db, 'dpl', keep.id),
       {
         levelDeskripsi: dariAlur,
+        // backfill target bila belum ada
+        ...(keep.subdimensiTarget.length === 0 && targetSub.length > 0
+          ? { subdimensiTarget: targetSub }
+          : {}),
         updatedAt: serverTimestamp(),
       },
       { merge: true },
@@ -236,11 +257,19 @@ export async function isiDeskripsiDplDariAlur(
   let n = 0
   for (const d of list) {
     if (!opts?.paksa && !levelDeskripsiKosong(d.levelDeskripsi)) continue
-    const dariAlur = levelDeskripsiDariAlur(d.nama, tingkatan)
+    const targetSub =
+      d.subdimensiTarget.length > 0 ? d.subdimensiTarget : daftarNamaSubdimensi(d.nama)
+    const dariAlur = levelDeskripsiDariAlur(d.nama, tingkatan, targetSub)
     if (!dariAlur) continue
     batch.set(
       doc(db, 'dpl', d.id),
-      { levelDeskripsi: dariAlur, updatedAt: serverTimestamp() },
+      {
+        levelDeskripsi: dariAlur,
+        ...(d.subdimensiTarget.length === 0 && targetSub.length > 0
+          ? { subdimensiTarget: targetSub }
+          : {}),
+        updatedAt: serverTimestamp(),
+      },
       { merge: true },
     )
     n++
@@ -256,6 +285,7 @@ export async function simpanDpl(input: {
   urutan: number
   aktif: boolean
   levelDeskripsi: [string, string, string, string]
+  subdimensiTarget?: string[]
 }): Promise<string> {
   const tingkatan = tingkatanDariKelas(input.kelas)
   const data = {
@@ -265,6 +295,7 @@ export async function simpanDpl(input: {
     urutan: input.urutan,
     aktif: !!input.aktif,
     levelDeskripsi: normalisasiLevelDeskripsi(input.levelDeskripsi),
+    subdimensiTarget: normalisasiSubdimensiTarget(input.subdimensiTarget ?? []),
     updatedAt: serverTimestamp(),
   }
   if (input.id) {

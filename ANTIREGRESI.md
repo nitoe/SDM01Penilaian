@@ -1,3 +1,13 @@
+## §Kokurikuler.SubdimensiTarget — Pilih subdimensi, alur & deskripsi menyesuaikan (2026-12-08)
+
+1. Field `subdimensiTarget: string[]` di dokumen `dpl`. Kosong pada data lama = seluruh subdimensi alur dimensi itu.
+2. `levelDeskripsiDariAlur` dan panel «Alur kompetensi» **hanya** memakai subdimensi terpilih (`filterSubdimensiAlur`).
+3. Minimal satu subdimensi saat simpan dari UI wali.
+4. Mengubah centang boleh menawarkan perbarui deskripsi level; jangan menimpa diam-diam bila deskripsi sudah diisi manual tanpa konfirmasi.
+5. Seed baru mengisi `subdimensiTarget` dengan semua nama subdimensi resmi dimensi tersebut.
+
+---
+
 ## §Kokurikuler.AlurDpl — Alur BSKAP otomatis, tidak menimpa isian guru (2026-12-08)
 
 1. Sumber teks: `src/data/alurDplSd.ts` (Kepka BSKAP 058/H/KR/2025, jenjang SD/MI). Jangan hardcode di komponen.

@@ -38,6 +38,11 @@ export interface Dpl {
   aktif: boolean
   /** Empat kalimat deskripsi, satu per level (index 0 = Belum Terlihat). */
   levelDeskripsi: [string, string, string, string]
+  /**
+   * Nama subdimensi target (dari alur BSKAP) yang diamati di kelas ini.
+   * Kosong / tidak ada = seluruh subdimensi dimensi (kompatibel data lama).
+   */
+  subdimensiTarget: string[]
 }
 
 /** Keterkaitan mapel di proyek STEM (metadata saja; tidak menulis nilai_tp). */
