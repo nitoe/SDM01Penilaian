@@ -65,6 +65,26 @@ export const STEM_NILAI_RANGE = [
   { min: 90, maks: 100, label: 'A' },
 ] as const
 
+/**
+ * Foto bukti karya siswa per proyek STEM (dinilai AI lewat `nilaiProyekStemAi`).
+ * WAJIB sama dengan MAKS_FOTO_BUKTI_STEM di functions/nilaiProyekStemAi.js dan slot di firestore.rules.
+ */
+export const MAKS_FOTO_BUKTI_STEM = 6
+/** Batas karakter data URL satu foto (firestore.rules proyek_stem_bukti_foto); sisakan ruang. */
+export const BATAS_FOTO_BUKTI_KARAKTER = 440_000
+
+/** Koleksi `proyek_stem_bukti_foto`: satu foto bukti. ID `{proyekStemId}_{siswaId}_{slot}`. */
+export interface FotoBuktiStem {
+  id: string
+  proyekStemId: string
+  siswaId: string
+  kelas: string
+  /** '1'..'6' */
+  slot: string
+  /** data URL JPEG */
+  data: string
+}
+
 /** Aspek rubrik penilaian produk/proses proyek (bukan DPL, bukan nilai_tp). */
 export interface RubrikAspekStem {
   id: string

@@ -1,3 +1,30 @@
+## 2026-12-08h — Proyek STEM: Isi AI hanya Gemini + penilaian dari bukti foto (mesin tugas LMS v3) (basis: package.json 0.1.0)
+
+### Latar
+- Kolom «Isi AI» di Proyek STEM masih menawarkan Gemini dan OpenAI, dan hanya mengubah predikat huruf menjadi skor tanpa melihat karya siswa. Proyek LMS dan penilaian kini hanya memakai Gemini. Penilaian AI tugas LMS (bukti foto, rubrik beku, skor dihitung server) belum dipakai di proyek.
+- Kemungkinan penyebab fitur tidak dapat dipakai: (1) `generateNilaiProyekAi` terikat secret `OPENAI_API_KEY` lewat `opsiAi`, sehingga gagal dideploy/dijalankan bila secret itu tidak ada; (2) kolom Isi AI hanya tampil bila `bolehAi && bisaTulis` (akun AI harus berperan guru dan wali kelas proyek; akun admin hanya memantau). Penyebab pasti perlu dicek di log Cloud Functions; (2) kini dijelaskan lewat pemberitahuan di halaman.
+
+### Perubahan
+- `functions/nilaiProyekStemAi.js` (BARU): fungsi `nilaiProyekStemAi`. Klien hanya mengirim `proyekId` + `siswaId` (+ `kualitas`, `nilaiUlang`); server membaca rubrik proyek dan foto bukti, memetakan ke «tugas» sintetis, lalu memakai `nilaiTugasKonsisten` (penilaian-konsisten LMS v3, tidak disalin): rubrik beku, status butir dari AI, skor dihitung server, cek ganda adaptif, hasil tersimpan di cache bersama (`lms_nilai_ai_cache`). Hanya mengusulkan; tidak menulis nilai proyek. Nama siswa tidak dikirim ke Gemini. Secret hanya `GEMINI_API_KEY`.
+- `functions/index.js`: `generateNilaiProyekAi` (input langsung predikat → skor, tanpa bukti) kini Gemini-only: gerbang `bolehPemanggilAi`, model/pengaturan LMS (`KUALITAS.hemat`, `panggilGeminiMultimodal`), opsi sendiri dengan secret `GEMINI_API_KEY` saja. Parameter `provider` dari klien lama diabaikan. Ekspor `nilaiProyekStemAi` ditambahkan. Fungsi AI lain (TP, KKTP, aset, ekskul, rancang STEM, soal LMS) TIDAK diubah.
+- `firestore.rules`: koleksi baru `proyek_stem_bukti_foto/{proyekStemId_siswaId_slot}` (slot 1–6, data URL ≤ 450.000 karakter, baca admin + wali kelas, tulis wali kelas proyek; kelas dicocokkan dengan dokumen proyek).
+- `src/types/kokurikuler.ts`: `MAKS_FOTO_BUKTI_STEM`, `BATAS_FOTO_BUKTI_KARAKTER`, `FotoBuktiStem`.
+- `src/lib/buktiProyekStem.ts` (BARU): baca/simpan/hapus foto bukti, kompres foto ke JPEG (sisi terpanjang 1600 px).
+- `src/lib/generateAi.ts`: `generateNilaiProyekAi` tanpa pilihan penyedia; `nilaiProyekDariBuktiAi` (timeout klien 540 dtk).
+- `src/pages/akademik/ProyekStemDetail.tsx`: tombol OpenAI dihapus. Kolom Isi AI: «Isi dari predikat» (tanpa bukti) dan «Bukti & nilai AI» (panel unggah foto, pilihan mutu Hemat/Seimbang/Akurat, usulan skor + alasan per aspek, tombol «Terapkan skor ke kolom nilai», «Nilai ulang»). Skor baru tersimpan hanya setelah «Simpan nilai proyek». Pemberitahuan bila akun AI membuka proyek tanpa hak tulis.
+- `scripts/cek-nilai-proyek-stem-ai.mjs` (BARU): 7 uji lulus. `tsc -b` dan `vite build` bersih.
+
+### Catatan
+- `scripts/cek-generate-ai.mjs` sudah gagal SEBELUM perubahan ini (pagar `generateAsetAi` dan pemakai `lib/generateAi` sudah usang); tidak diubah.
+- `opsiAi` masih mengikat `OPENAI_API_KEY` untuk fungsi AI lain. Bila secret itu sudah dihapus, fungsi tersebut perlu dilepas dari OpenAI (belum dikerjakan; tidak diminta).
+- Hanya foto (maks. 6 per siswa); video bukti belum didukung. Foto bukti tidak ikut terhapus saat proyek dihapus.
+- Aspek rubrik tidak punya penanda «tidak dinilai dari foto»: AI mengusulkan semua aspek; aspek proses (mis. kolaborasi) perlu diperiksa guru (ditandai «perlu Anda periksa» bila keyakinan rendah).
+
+### Deploy
+- `firebase deploy --only firestore:rules`, `firebase deploy --only functions:nilaiProyekStemAi,functions:generateNilaiProyekAi`, lalu hosting. Rules dulu, agar unggah foto tidak ditolak.
+
+---
+
 ## 2026-12-08g — 7KAIH: tombol «Ambil dari isian orang tua» (sinkron ke tabel input nilai) (basis: package.json 0.1.0)
 
 ### Latar

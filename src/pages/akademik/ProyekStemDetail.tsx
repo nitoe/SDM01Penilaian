@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { PageHeader } from '../../components/ui'
 import { kelasSaya } from '../../lib/kelasSaya'
@@ -14,15 +14,24 @@ import {
 } from '../../lib/kokurikuler'
 import type { AppUser } from '../../types/user'
 import type { SiswaTahsin } from '../../types/tahsin'
-import type { Dpl, ProyekStem, RubrikAspekStem } from '../../types/kokurikuler'
+import type { Dpl, FotoBuktiStem, ProyekStem, RubrikAspekStem } from '../../types/kokurikuler'
 import {
   DPL_LEVEL_LABEL,
+  MAKS_FOTO_BUKTI_STEM,
   STEM_NILAI_RANGE,
   levelDplDariNilaiStem,
   predikatDariNilaiStem,
   rataNilaiProyek,
 } from '../../types/kokurikuler'
-import { bolehGenerateAi, generateNilaiProyekAi, PREDIKAT_NILAI_PROYEK, type ProviderAi } from '../../lib/generateAi'
+import {
+  bolehGenerateAi,
+  generateNilaiProyekAi,
+  nilaiProyekDariBuktiAi,
+  PREDIKAT_NILAI_PROYEK,
+  type HasilNilaiProyekBuktiAi,
+  type KualitasAiStem,
+} from '../../lib/generateAi'
+import { getFotoBukti, hapusFotoBukti, kompresFotoBukti, simpanFotoBukti, slotKosong } from '../../lib/buktiProyekStem'
 import {
   Notice,
   Spinner,
@@ -37,6 +46,9 @@ import {
 /**
  * Halaman detail proyek STEM: input nilai instrumen (rubrik 0–100) per siswa.
  * Rata-rata skor → level DPL otomatis untuk DPL yang terikat proyek.
+ * Isi AI (hanya akun AI, Gemini saja): (a) input langsung predikat → skor aspek tanpa bukti, atau
+ * (b) unggah foto bukti per siswa lalu «Nilai dari bukti» (mesin penilaian tugas LMS). AI hanya
+ * mengusulkan; nilai baru tersimpan setelah wali kelas menekan Simpan. ANTIREGRESI §Stem.NilaiAi.
  */
 export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
   const { proyekId = '' } = useParams<{ proyekId: string }>()
@@ -59,6 +71,13 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
   const [predikatAi, setPredikatAi] = useState<Record<string, string>>({})
   const [sibukAi, setSibukAi] = useState<string | null>(null)
   const bolehAi = bolehGenerateAi(profile.uid)
+  /** Panel bukti & penilaian AI dari bukti: siswa yang sedang dibuka. */
+  const [panelBukti, setPanelBukti] = useState<string | null>(null)
+  const [fotoBukti, setFotoBukti] = useState<Record<string, FotoBuktiStem[]>>({})
+  const [sibukBukti, setSibukBukti] = useState<string | null>(null)
+  const [galatBukti, setGalatBukti] = useState('')
+  const [kualitasAi, setKualitasAi] = useState<KualitasAiStem>('seimbang')
+  const [hasilBukti, setHasilBukti] = useState<Record<string, HasilNilaiProyekBuktiAi>>({})
 
   const periode = useMemo(
     () =>
@@ -205,7 +224,7 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
   }
 
 
-  async function isiNilaiAi(siswaId: string, namaSiswa: string, provider: ProviderAi) {
+  async function isiNilaiAi(siswaId: string, namaSiswa: string) {
     if (!bolehAi || !bisaTulis) {
       toast.show('Fitur AI tidak tersedia untuk akun Anda.', true)
       return
@@ -219,10 +238,9 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
       toast.show('Proyek belum punya aspek rubrik.', true)
       return
     }
-    setSibukAi(`${siswaId}:${provider}`)
+    setSibukAi(`${siswaId}:predikat`)
     try {
       const hasil = await generateNilaiProyekAi({
-        provider,
         predikat,
         namaSiswa,
         aspek: rubrik.map((r) => ({ id: r.id, nama: r.nama, mapel: r.mapel })),
@@ -238,13 +256,123 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
         return { ...prev, [siswaId]: row }
       })
       setUbah((prev) => new Set(prev).add(siswaId))
-      toast.show(`Nilai ${namaSiswa} diisi AI (${provider}, predikat ${predikat}). Simpan untuk menerapkan.`)
+      toast.show(`Nilai ${namaSiswa} diisi AI (Gemini, predikat ${predikat}). Simpan untuk menerapkan.`)
     } catch (e) {
       console.error(e)
       toast.show(e instanceof Error ? e.message : 'Gagal mengisi nilai lewat AI.', true)
     } finally {
       setSibukAi(null)
     }
+  }
+
+  async function bukaPanelBukti(siswaId: string) {
+    if (panelBukti === siswaId) {
+      setPanelBukti(null)
+      return
+    }
+    setPanelBukti(siswaId)
+    setGalatBukti('')
+    if (!proyek || fotoBukti[siswaId]) return
+    setSibukBukti(`${siswaId}:muat`)
+    try {
+      const f = await getFotoBukti(proyek.id, siswaId, proyek.kelas)
+      setFotoBukti((prev) => ({ ...prev, [siswaId]: f }))
+    } catch (e) {
+      console.error(e)
+      setGalatBukti('Gagal memuat foto bukti. Pastikan firestore.rules terbaru sudah di-deploy (proyek_stem_bukti_foto).')
+    } finally {
+      setSibukBukti(null)
+    }
+  }
+
+  async function unggahBukti(siswaId: string, files: FileList | null) {
+    if (!proyek || !bisaTulis || !files || files.length === 0) return
+    setGalatBukti('')
+    setSibukBukti(`${siswaId}:unggah`)
+    let daftar = [...(fotoBukti[siswaId] ?? [])]
+    let masuk = 0
+    try {
+      for (const file of Array.from(files)) {
+        const slot = slotKosong(daftar)
+        if (slot == null) {
+          setGalatBukti(`Maksimal ${MAKS_FOTO_BUKTI_STEM} foto per siswa. Hapus foto lama dulu.`)
+          break
+        }
+        const dataUrl = await kompresFotoBukti(file)
+        await simpanFotoBukti({ proyekStemId: proyek.id, siswaId, kelas: proyek.kelas, slot, dataUrl })
+        daftar = [
+          ...daftar,
+          { id: `${proyek.id}_${siswaId}_${slot}`, proyekStemId: proyek.id, siswaId, kelas: proyek.kelas, slot: String(slot), data: dataUrl },
+        ].sort((a, b) => Number(a.slot) - Number(b.slot))
+        masuk += 1
+      }
+      setFotoBukti((prev) => ({ ...prev, [siswaId]: daftar }))
+      // Bukti berubah → hasil AI sebelumnya tidak lagi sesuai.
+      if (masuk > 0) setHasilBukti((prev) => Object.fromEntries(Object.entries(prev).filter(([k]) => k !== siswaId)))
+      if (masuk > 0) toast.show(`${masuk} foto bukti tersimpan.`)
+    } catch (e) {
+      console.error(e)
+      setGalatBukti(e instanceof Error ? e.message : 'Gagal mengunggah foto bukti.')
+      setFotoBukti((prev) => ({ ...prev, [siswaId]: daftar }))
+    } finally {
+      setSibukBukti(null)
+    }
+  }
+
+  async function hapusBukti(siswaId: string, slot: string) {
+    if (!proyek || !bisaTulis) return
+    if (!window.confirm('Hapus foto bukti ini?')) return
+    setGalatBukti('')
+    setSibukBukti(`${siswaId}:hapus`)
+    try {
+      await hapusFotoBukti(proyek.id, siswaId, slot)
+      setFotoBukti((prev) => ({ ...prev, [siswaId]: (prev[siswaId] ?? []).filter((f) => f.slot !== slot) }))
+      setHasilBukti((prev) => Object.fromEntries(Object.entries(prev).filter(([k]) => k !== siswaId)))
+    } catch (e) {
+      console.error(e)
+      setGalatBukti('Gagal menghapus foto bukti.')
+    } finally {
+      setSibukBukti(null)
+    }
+  }
+
+  async function nilaiDariBukti(siswaId: string, namaSiswa: string, nilaiUlang: boolean) {
+    if (!proyek || !bolehAi || !bisaTulis) {
+      toast.show('Fitur AI tidak tersedia untuk akun Anda.', true)
+      return
+    }
+    if (!rubrik.length) {
+      toast.show('Proyek belum punya aspek rubrik.', true)
+      return
+    }
+    setGalatBukti('')
+    setSibukBukti(`${siswaId}:nilai`)
+    try {
+      const hasil = await nilaiProyekDariBuktiAi({ proyekId: proyek.id, siswaId, kualitas: kualitasAi, nilaiUlang })
+      setHasilBukti((prev) => ({ ...prev, [siswaId]: hasil }))
+      toast.show(`Usulan AI untuk ${namaSiswa} siap diperiksa. Klik «Terapkan skor» bila setuju.`)
+    } catch (e) {
+      console.error(e)
+      setGalatBukti(e instanceof Error ? e.message : 'Gagal menilai dari bukti lewat AI.')
+    } finally {
+      setSibukBukti(null)
+    }
+  }
+
+  function terapkanHasilBukti(siswaId: string, namaSiswa: string) {
+    const hasil = hasilBukti[siswaId]
+    if (!hasil) return
+    setSkor((prev) => {
+      const row = { ...(prev[siswaId] || {}) }
+      for (const a of hasil.aspek) {
+        if (!a.dinilaiAi || a.skor == null) continue
+        if (!rubrik.some((r) => r.id === a.id)) continue
+        row[a.id] = Math.max(0, Math.min(100, Math.round(a.skor)))
+      }
+      return { ...prev, [siswaId]: row }
+    })
+    setUbah((prev) => new Set(prev).add(siswaId))
+    toast.show(`Skor usulan AI untuk ${namaSiswa} dimasukkan ke kolom nilai. Periksa, lalu Simpan.`)
   }
 
   if (proyek === undefined) {
@@ -302,6 +430,12 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
       />
 
       {galat && <Notice tone="error">{galat}</Notice>}
+      {bolehAi && !bisaTulis && (
+        <Notice tone="warn">
+          Fitur Isi AI hanya tampil untuk wali kelas proyek ini yang masuk dengan akun berperan guru (bukan admin) dan
+          kelas {proyek.kelas} ada di daftar kelas wali akun tersebut. Akun admin hanya memantau.
+        </Notice>
+      )}
 
       {/* Ringkasan proyek */}
       <section className="card-soft space-y-2 p-4">
@@ -383,7 +517,7 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
                     <th className="min-w-[11rem] border-b border-border px-2 py-2.5 text-center">
                       <span className="block">Isi AI</span>
                       <span className="mt-0.5 block text-[10px] font-normal text-muted">
-                        predikat → skor
+                        predikat atau bukti
                       </span>
                     </th>
                   )}
@@ -398,8 +532,8 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
                   const level = levelDplDariNilaiStem(rata)
                   const predikat = predikatDariNilaiStem(rata)
                   return (
+                    <Fragment key={sw.id}>
                     <tr
-                      key={sw.id}
                       className="group border-t border-border transition-colors hover:bg-slate-50/80"
                     >
                       <td className="sticky left-0 z-10 max-w-[12rem] truncate border-b border-border/60 bg-white px-3 py-1.5 font-medium text-slate-800 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)] group-hover:bg-slate-50/80">
@@ -459,30 +593,49 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
                                 </option>
                               ))}
                             </select>
-                            <div className="flex gap-1">
-                              <button
-                                type="button"
-                                className={`${btnGhostSm} flex-1 !px-1.5 !py-1 text-[10.5px]`}
-                                disabled={sibukAi != null || !(predikatAi[sw.id] || '').trim()}
-                                title="Isi skor aspek lewat Gemini"
-                                onClick={() => void isiNilaiAi(sw.id, sw.nama, 'gemini')}
-                              >
-                                {sibukAi === `${sw.id}:gemini` ? '…' : 'Gemini'}
-                              </button>
-                              <button
-                                type="button"
-                                className={`${btnGhostSm} flex-1 !px-1.5 !py-1 text-[10.5px]`}
-                                disabled={sibukAi != null || !(predikatAi[sw.id] || '').trim()}
-                                title="Isi skor aspek lewat OpenAI"
-                                onClick={() => void isiNilaiAi(sw.id, sw.nama, 'openai')}
-                              >
-                                {sibukAi === `${sw.id}:openai` ? '…' : 'OpenAI'}
-                              </button>
-                            </div>
+                            <button
+                              type="button"
+                              className={`${btnGhostSm} w-full !px-1.5 !py-1 text-[10.5px]`}
+                              disabled={sibukAi != null || !(predikatAi[sw.id] || '').trim()}
+                              title="Isi skor aspek dari predikat lewat Gemini (tanpa bukti)"
+                              onClick={() => void isiNilaiAi(sw.id, sw.nama)}
+                            >
+                              {sibukAi === `${sw.id}:predikat` ? '…' : 'Isi dari predikat'}
+                            </button>
+                            <button
+                              type="button"
+                              className={`${btnGhostSm} w-full !px-1.5 !py-1 text-[10.5px]`}
+                              title="Unggah foto bukti karya dan nilai lewat Gemini"
+                              onClick={() => void bukaPanelBukti(sw.id)}
+                            >
+                              {panelBukti === sw.id ? 'Tutup bukti' : 'Bukti & nilai AI'}
+                            </button>
                           </div>
                         </td>
                       )}
                     </tr>
+                      {bolehAi && bisaTulis && panelBukti === sw.id && (
+                        <tr className="bg-slate-50/60">
+                          <td colSpan={rubrik.length + 4} className="border-b border-border/60 px-3 py-3">
+                            <PanelBuktiStem
+                              nama={sw.nama}
+                              rubrik={rubrik}
+                              foto={fotoBukti[sw.id]}
+                              hasil={hasilBukti[sw.id]}
+                              sibuk={sibukBukti}
+                              sibukKey={sw.id}
+                              galat={galatBukti}
+                              kualitas={kualitasAi}
+                              onKualitas={setKualitasAi}
+                              onUnggah={(f) => void unggahBukti(sw.id, f)}
+                              onHapus={(slot) => void hapusBukti(sw.id, slot)}
+                              onNilai={(ulang) => void nilaiDariBukti(sw.id, sw.nama, ulang)}
+                              onTerapkan={() => terapkanHasilBukti(sw.id, sw.nama)}
+                            />
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
                   )
                 })}
               </tbody>
@@ -514,7 +667,7 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
               <p className="text-[11.5px] text-muted">
                 Menyimpan juga mengisi level DPL terkait proyek dari rata-rata skor instrumen.
                 {bolehAi
-                  ? ' Kolom Isi AI: pilih predikat lalu Gemini/OpenAI mengisi skor aspek (masih perlu Simpan).'
+                  ? ' Kolom Isi AI (Gemini): dari predikat tanpa bukti, atau dari foto bukti karya. AI hanya mengusulkan; nilai baru tersimpan setelah Simpan.'
                   : ''}
               </p>
             </div>
@@ -526,6 +679,192 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
       )}
 
       {toast.node}
+    </div>
+  )
+}
+
+const KUALITAS_LABEL: Record<KualitasAiStem, string> = {
+  hemat: 'Hemat (paling murah)',
+  seimbang: 'Seimbang (disarankan)',
+  akurat: 'Akurat (paling teliti, paling mahal)',
+}
+
+/** Panel bukti foto + penilaian AI dari bukti untuk satu siswa. AI hanya mengusulkan; tidak menyimpan nilai. */
+function PanelBuktiStem(props: {
+  nama: string
+  rubrik: RubrikAspekStem[]
+  foto: FotoBuktiStem[] | undefined
+  hasil: HasilNilaiProyekBuktiAi | undefined
+  sibuk: string | null
+  sibukKey: string
+  galat: string
+  kualitas: KualitasAiStem
+  onKualitas: (k: KualitasAiStem) => void
+  onUnggah: (f: FileList | null) => void
+  onHapus: (slot: string) => void
+  onNilai: (ulang: boolean) => void
+  onTerapkan: () => void
+}) {
+  const { nama, foto, hasil, sibuk, sibukKey, galat } = props
+  const mukaSibuk = sibuk != null && sibuk.startsWith(`${sibukKey}:`)
+  const aksi = mukaSibuk ? sibuk.split(':')[1] : ''
+  const jumlah = foto?.length ?? 0
+  const penuh = jumlah >= MAKS_FOTO_BUKTI_STEM
+  return (
+    <div className="space-y-3 text-[12.5px]">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-semibold text-slate-800">Bukti karya — {nama}</p>
+        <p className="text-[11px] text-muted">
+          {jumlah}/{MAKS_FOTO_BUKTI_STEM} foto. Foto dikompres otomatis; pastikan karya dan tulisan terlihat jelas.
+        </p>
+      </div>
+
+      {foto === undefined && aksi === 'muat' && <Spinner />}
+      {foto && foto.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {foto.map((f) => (
+            <figure key={f.id} className="relative">
+              <img
+                src={f.data}
+                alt={`Bukti ${f.slot} — ${nama}`}
+                className="h-24 w-24 rounded-lg border border-border object-cover"
+              />
+              <button
+                type="button"
+                className="absolute right-1 top-1 rounded bg-white/90 px-1.5 text-[11px] font-semibold text-rose-700 shadow"
+                disabled={mukaSibuk}
+                aria-label={`Hapus bukti ${f.slot}`}
+                onClick={() => props.onHapus(f.slot)}
+              >
+                ✕
+              </button>
+            </figure>
+          ))}
+        </div>
+      )}
+      {foto && foto.length === 0 && (
+        <p className="text-[11.5px] text-muted">Belum ada foto bukti untuk siswa ini.</p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <label
+          className={`${btnGhostSm} cursor-pointer ${penuh || mukaSibuk || foto === undefined ? 'pointer-events-none opacity-50' : ''}`}
+        >
+          {aksi === 'unggah' ? 'Mengunggah…' : 'Tambah foto'}
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            className="sr-only"
+            disabled={penuh || mukaSibuk || foto === undefined}
+            onChange={(e) => {
+              props.onUnggah(e.target.files)
+              e.target.value = ''
+            }}
+          />
+        </label>
+        <select
+          className={`${selectCls} py-1 text-[11.5px]`}
+          value={props.kualitas}
+          disabled={mukaSibuk}
+          aria-label="Tingkat mutu analisis AI"
+          onChange={(e) => props.onKualitas(e.target.value as KualitasAiStem)}
+        >
+          {(Object.keys(KUALITAS_LABEL) as KualitasAiStem[]).map((k) => (
+            <option key={k} value={k}>
+              {KUALITAS_LABEL[k]}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          className={btnPrimary}
+          disabled={mukaSibuk || jumlah === 0}
+          onClick={() => props.onNilai(false)}
+        >
+          {aksi === 'nilai' ? 'Menganalisis… (bisa beberapa menit)' : 'Nilai dari bukti'}
+        </button>
+        {hasil && (
+          <button type="button" className={btnGhostSm} disabled={mukaSibuk} onClick={() => props.onNilai(true)}>
+            Nilai ulang
+          </button>
+        )}
+      </div>
+
+      {galat && <Notice tone="error">{galat}</Notice>}
+
+      {hasil && (
+        <div className="space-y-2 rounded-lg border border-border bg-white p-3">
+          {hasil.ringkasan && <p className="leading-relaxed text-slate-700">{hasil.ringkasan}</p>}
+          <ul className="space-y-1.5">
+            {hasil.aspek.map((a) => (
+              <li key={a.id} className="rounded-md bg-slate-50 px-2.5 py-1.5">
+                <div className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="font-medium text-slate-800">{a.nama}</span>
+                  {a.dinilaiAi && a.skor != null ? (
+                    <span className="tabular-nums font-semibold text-slate-900">{a.skor}</span>
+                  ) : (
+                    <span className="text-[11px] text-amber-700">tidak dinilai AI — isi manual</span>
+                  )}
+                  {a.keyakinan && a.dinilaiAi && (
+                    <span className="text-[10.5px] text-muted">keyakinan {a.keyakinan}</span>
+                  )}
+                  {a.perluDicek && (
+                    <span className="rounded bg-amber-100 px-1.5 text-[10.5px] font-medium text-amber-800">
+                      perlu Anda periksa
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11.5px] leading-relaxed text-slate-600">
+                  {a.dinilaiAi ? a.alasan : a.catatanMode}
+                </p>
+                {a.penyesuaian.length > 0 && (
+                  <p className="text-[10.5px] text-muted">{a.penyesuaian.join(' ')}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+          {(hasil.kekuatan.length > 0 || hasil.poinPerbaikan.length > 0) && (
+            <div className="grid gap-2 text-[11.5px] text-slate-600 sm:grid-cols-2">
+              {hasil.kekuatan.length > 0 && (
+                <div>
+                  <p className="font-semibold text-slate-700">Kekuatan karya</p>
+                  <ul className="list-disc pl-4">
+                    {hasil.kekuatan.map((x, i) => (
+                      <li key={i}>{x}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {hasil.poinPerbaikan.length > 0 && (
+                <div>
+                  <p className="font-semibold text-slate-700">Yang dapat diperbaiki</p>
+                  <ul className="list-disc pl-4">
+                    {hasil.poinPerbaikan.map((x, i) => (
+                      <li key={i}>{x}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="button"
+              className={btnPrimary}
+              disabled={mukaSibuk || !hasil.aspek.some((a) => a.dinilaiAi && a.skor != null)}
+              onClick={props.onTerapkan}
+            >
+              Terapkan skor ke kolom nilai
+            </button>
+            <p className="text-[11px] text-muted">
+              {hasil.jumlahFoto} foto dianalisis
+              {hasil.biaya ? ` · taksiran biaya ± Rp ${hasil.biaya.rp.toLocaleString('id-ID')}` : ''}
+              {hasil.model ? ` · ${hasil.model}` : ''}. Skor baru tersimpan setelah tombol Simpan nilai proyek.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

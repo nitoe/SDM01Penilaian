@@ -183,7 +183,8 @@ export type PredikatNilaiProyek = (typeof PREDIKAT_NILAI_PROYEK)[number]
  * Hanya UID_GENERATE_AI + EMAIL_GENERATE_AI.
  */
 export async function generateNilaiProyekAi(input: {
-  provider: ProviderAi
+  /** Diabaikan server (hanya Gemini); dipertahankan agar kompatibel dengan server lama saat deploy bertahap. */
+  provider?: 'gemini'
   predikat: PredikatNilaiProyek | string
   namaSiswa: string
   aspek: { id: string; nama: string; mapel?: string }[]
@@ -192,6 +193,61 @@ export async function generateNilaiProyekAi(input: {
   const panggil = httpsCallable<typeof input, { nilai: Record<string, number> }>(
     getFunctions(app, REGION_FUNGSI),
     'generateNilaiProyekAi',
+  )
+  try {
+    const res = await panggil({ ...input, provider: 'gemini' })
+    return res.data
+  } catch (e) {
+    throw new Error(pesan(e))
+  }
+}
+
+/** Tingkat mutu analisis bukti (sama dengan penilaian tugas LMS): menukar ketelitian dengan biaya. */
+export type KualitasAiStem = 'hemat' | 'seimbang' | 'akurat'
+
+/** Hasil AI satu aspek rubrik dari bukti foto. `skor` null bila aspek tidak dapat dinilai dari foto. */
+export interface HasilAspekBuktiAi {
+  id: string
+  nama: string
+  dinilaiAi: boolean
+  skor: number | null
+  keyakinan: 'tinggi' | 'sedang' | 'rendah' | null
+  perluDicek: boolean
+  alasan: string
+  pengamatan: string
+  kekurangan: string
+  penyesuaian: string[]
+  catatanMode: string
+}
+
+export interface HasilNilaiProyekBuktiAi {
+  siswaId: string
+  aspek: HasilAspekBuktiAi[]
+  ringkasan: string
+  kekuatan: string[]
+  poinPerbaikan: string[]
+  jumlahFoto: number
+  model: string | null
+  kualitas: KualitasAiStem
+  biaya: { usd: number; rp: number } | null
+}
+
+/**
+ * Usulan skor aspek rubrik proyek dari FOTO BUKTI yang sudah diunggah (mesin penilaian tugas LMS v3).
+ * Hanya mengusulkan; tidak menyimpan nilai. Server membaca rubrik dan foto sendiri dari Firestore.
+ * Timeout klien dinaikkan (analisis dapat memakan beberapa menit; fungsi server dibatasi 540 dtk).
+ */
+export async function nilaiProyekDariBuktiAi(input: {
+  proyekId: string
+  siswaId: string
+  kualitas?: KualitasAiStem
+  nilaiUlang?: boolean
+}): Promise<HasilNilaiProyekBuktiAi> {
+  pastikanBerhak()
+  const panggil = httpsCallable<typeof input, HasilNilaiProyekBuktiAi>(
+    getFunctions(app, REGION_FUNGSI),
+    'nilaiProyekStemAi',
+    { timeout: 540_000 },
   )
   try {
     const res = await panggil(input)

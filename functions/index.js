@@ -24,6 +24,7 @@ import {
   susunPromptStem,
   susunPromptTp,
 } from './generateAi.js'
+import { KUALITAS, panggilGeminiMultimodal } from './nilaiTugasLmsAi.js'
 import {
   mintaModelBuku,
   mintaSampulBuku,
@@ -275,30 +276,49 @@ export const generateStemAi = onCall(opsiAi, async (request) => {
   }
 })
 
-/** Isi skor aspek rubrik proyek STEM dari predikat huruf (D…A+). Hanya akun AI terdaftar. */
-export const generateNilaiProyekAi = onCall(opsiAi, async (request) => {
-  const provider = pastikanAi(request)
-  const prompt = susunPromptNilaiProyek(request.data || {})
-  if (!prompt.ok) throw new HttpsError('invalid-argument', prompt.pesan)
-  try {
-    const json = await mintaModel(provider, kunciProvider(provider), prompt.sistem, prompt.user)
-    const hasil = normalisasiNilaiProyek(json, {
-      aspekIdsSah: prompt.aspekIdsSah,
-      min: prompt.min,
-      max: prompt.max,
-    })
-    logger.info('generateNilaiProyekAi', {
-      uid: request.auth.uid,
-      provider,
-      predikat: prompt.predikat,
-      aspek: prompt.aspekIdsSah.size,
-    })
-    return hasil
-  } catch (err) {
-    logger.error('generateNilaiProyekAi gagal', { pesan: err?.message })
-    throw new HttpsError('internal', err?.message || 'Gagal mengisi nilai proyek lewat AI.')
-  }
-})
+/**
+ * Isi skor aspek rubrik proyek STEM dari predikat huruf (D…A+) TANPA bukti (input langsung, seperti «Predikat AI»
+ * di tugas LMS). Hanya akun AI terdaftar. Hanya Gemini: tidak memakai secret OPENAI_API_KEY, sehingga fungsi ini
+ * tetap dapat dideploy walau secret itu tidak ada. Parameter `provider` dari klien lama diabaikan.
+ * Penilaian dari BUKTI foto: `nilaiProyekStemAi` (nilaiProyekStemAi.js). ANTIREGRESI §Stem.NilaiAi.
+ */
+export const generateNilaiProyekAi = onCall(
+  { region: 'asia-southeast2', maxInstances: 2, timeoutSeconds: 180, secrets: ['GEMINI_API_KEY'] },
+  async (request) => {
+    if (!request.auth) throw new HttpsError('unauthenticated', 'Masuk dulu.')
+    if (!bolehPemanggilAi(request.auth)) {
+      logger.warn('generateNilaiProyekAi ditolak: akun tidak berhak', { uid: request.auth.uid })
+      throw new HttpsError('permission-denied', 'Fitur ini tidak tersedia untuk akun Anda.')
+    }
+    const prompt = susunPromptNilaiProyek(request.data || {})
+    if (!prompt.ok) throw new HttpsError('invalid-argument', prompt.pesan)
+    try {
+      // `mulai` digeser agar anggaran waktu panggilan (480 dtk) tersisa ±150 dtk: muat dalam batas fungsi 180 dtk.
+      const r = await panggilGeminiMultimodal(
+        process.env.GEMINI_API_KEY || '',
+        [{ text: prompt.user }],
+        prompt.sistem,
+        KUALITAS.hemat.models,
+        { kualitas: 'hemat', mulai: Date.now() - 330_000 },
+      )
+      const hasil = normalisasiNilaiProyek(r.json, {
+        aspekIdsSah: prompt.aspekIdsSah,
+        min: prompt.min,
+        max: prompt.max,
+      })
+      logger.info('generateNilaiProyekAi', {
+        uid: request.auth.uid,
+        model: r.model,
+        predikat: prompt.predikat,
+        aspek: prompt.aspekIdsSah.size,
+      })
+      return hasil
+    } catch (err) {
+      logger.error('generateNilaiProyekAi gagal', { pesan: err?.message })
+      throw new HttpsError('internal', err?.message || 'Gagal mengisi nilai proyek lewat AI.')
+    }
+  },
+)
 
 /**
  * Rilis otomatis rapor STS yang sudah dijadwalkan.
@@ -627,5 +647,6 @@ export { simpanJawabanOfflineKuis } from './simpanJawabanOfflineKuis.js'
 export { sinkronNilaiKuisLms } from './sinkronNilaiKuisLms.js'
 export { sinkronNilaiTugasLms } from './sinkronNilaiTugasLms.js'
 export { nilaiTugasLmsAi, predikatTugasLmsAi } from './nilaiTugasLmsAi.js'
+export { nilaiProyekStemAi } from './nilaiProyekStemAi.js'
 export { resetJawabanKuisLms } from './resetJawabanKuisLms.js'
 export { klasifikasiDomainTkaLmsAi } from './klasifikasiDomainTkaLmsAi.js'

@@ -1,3 +1,15 @@
+## §Stem.NilaiAi — Isi AI Proyek STEM: Gemini saja, input langsung atau dari bukti foto (2026-12-08)
+
+1. **Hanya Gemini.** `generateNilaiProyekAi` dan `nilaiProyekStemAi` terikat HANYA `GEMINI_API_KEY` (opsi sendiri, bukan `opsiAi`). Jangan mengembalikan tombol/penyedia OpenAI di `ProyekStemDetail.tsx` dan jangan memakai `opsiAi` untuk dua fungsi ini (secret OpenAI yang hilang akan menggagalkan deploy).
+2. **Gerbang berlapis, tidak boleh dilonggarkan.** Server: `bolehPemanggilAi(request.auth)` (UID + email) di kedua fungsi. Klien: `bolehGenerateAi(profile.uid)` satu pintu; tombol Isi AI tampil hanya bila `bolehAi && bisaTulis` (wali kelas proyek, bukan admin). Nilai tetap hanya dapat disimpan wali kelas (rules `nilai_proyek_stem`).
+3. **AI hanya mengusulkan.** Hasil AI masuk ke kolom nilai (state klien) lewat «Terapkan skor ke kolom nilai» / «Isi dari predikat»; tersimpan hanya setelah «Simpan nilai proyek». Fungsi server TIDAK menulis `nilai_proyek_stem` atau `kokurikuler`.
+4. **Dari bukti = mesin tugas LMS v3, bukan salinan.** `nilaiProyekStemAi` memanggil `nilaiTugasKonsisten` dengan «tugas» sintetis (`susunTugasStem`): aspek → kategori (`sumber: 'bukti'`), deskripsi level A → indikator (≤ 300 karakter), rentang A 90–100 / B 84–89 / C 75–83 / D 61–74. JANGAN memasukkan baris «A: … D: …» ke `instruksi` (ikut dipecah menjadi butir). Mengubah mesin LMS (VERSI_TUGAS) otomatis berlaku di sini.
+5. **Server membaca bukti sendiri.** Klien hanya mengirim `proyekId` + `siswaId`; rubrik dari `proyek_stem`, foto dari `proyek_stem_bukti_foto` (ID `{proyekId}_{siswaId}_{slot}`, slot 1–6). Foto yang proyek/siswa/kelasnya tidak cocok dibuang (`bahanDariFoto`). Nama siswa tidak dikirim ke Gemini. `MAKS_FOTO_BUKTI_STEM` = 6 harus sama di `types/kokurikuler.ts`, `functions/nilaiProyekStemAi.js`, dan slot di rules.
+6. **Rules foto bukti**: baca admin + wali kelas; tulis hanya wali kelas proyek (kelas dicocokkan ke dokumen proyek); update hanya `data`/`updatedAt` (mengganti foto = hapus lalu simpan ke slot kosong, lihat `slotKosong`); data URL ≤ 450.000 karakter (klien memakai batas 440.000). Query klien wajib `where kelas + proyekStemId + siswaId`.
+7. **Aspek yang tidak dapat dinilai** (`dinilaiAi: false`) berskor `null` dan TIDAK menimpa kolom nilai saat «Terapkan skor».
+8. Cache hasil (`lms_nilai_ai_cache`) dipakai bersama LMS dan dikunci oleh isi bukti + rubrik: bukti sama → hasil sama; «Nilai ulang» (`nilaiUlang: true`) menggantikan cache.
+9. Pengujian: `node scripts/cek-nilai-proyek-stem-ai.mjs` harus lulus.
+
 ## §Rapor.Pelengkap — Kelengkapan Rapor: Pelengkap Rapor (2026-12-08)
 
 1. **Nama menu «Kelengkapan Rapor»**, bukan «… SAS»: SAS tidak punya rapor; yang dicetak adalah rapor semester ganjil/genap. Jangan mengembalikan frasa «Rapor SAS» pada teks yang tampil ke pengguna.

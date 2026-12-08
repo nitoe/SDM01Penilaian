@@ -570,6 +570,37 @@ service cloud.firestore {
       allow delete: if waliKelasSendiri(resource.data.kelas);
     }
 
+    // ---- Bukti foto Proyek STEM (untuk penilaian AI, nilaiProyekStemAi) -------------
+    // Satu foto per dokumen `{proyekStemId}_{siswaId}_{slot}`, data URL JPEG ≤ 450.000 karakter, slot '1'..'6'
+    // (MAKS_FOTO_BUKTI_STEM di src/types/kokurikuler.ts dan functions/nilaiProyekStemAi.js). Hanya wali kelas
+    // proyek yang menulis; admin membaca. Query klien WAJIB where kelas + proyekStemId + siswaId. Cloud Function
+    // membaca lewat Admin SDK. Tidak menyentuh nilai_proyek_stem / nilai_tp / SLM.
+    match /proyek_stem_bukti_foto/{id} {
+      allow read: if isAdmin() || waliKelasSendiri(resource.data.kelas);
+      allow create: if waliKelasSendiri(request.resource.data.kelas)
+                    && request.resource.data.keys().hasOnly(
+                         ['proyekStemId', 'siswaId', 'kelas', 'slot', 'data', 'createdAt', 'updatedAt'])
+                    && request.resource.data.keys().hasAll(
+                         ['proyekStemId', 'siswaId', 'kelas', 'slot', 'data', 'createdAt', 'updatedAt'])
+                    && request.resource.data.slot in ['1', '2', '3', '4', '5', '6']
+                    && id == request.resource.data.proyekStemId + '_' + request.resource.data.siswaId
+                             + '_' + request.resource.data.slot
+                    && request.resource.data.data is string
+                    && request.resource.data.data.size() > 0
+                    && request.resource.data.data.size() <= 450000
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.updatedAt == request.time
+                    && get(/databases/$(database)/documents/proyek_stem/$(request.resource.data.proyekStemId)).data.kelas
+                         == request.resource.data.kelas;
+      allow update: if waliKelasSendiri(resource.data.kelas)
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['data', 'updatedAt'])
+                    && request.resource.data.data is string
+                    && request.resource.data.data.size() > 0
+                    && request.resource.data.data.size() <= 450000
+                    && request.resource.data.updatedAt == request.time;
+      allow delete: if waliKelasSendiri(resource.data.kelas);
+    }
+
 match /g7kaih/{id} {
       allow read: if isAdmin() || waliKelasSendiri(resource.data.kelas);
       allow create: if waliKelasSendiri(request.resource.data.kelas)
