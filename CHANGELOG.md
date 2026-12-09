@@ -1,3 +1,39 @@
+## 2026-12-08p — Kokurikuler: draf deskripsi rapor memakai capaian DPL dari alur (subdimensi proyek) dan rata-rata antarproyek (basis: package.json 0.1.0)
+
+### Latar
+- Tab «Deskripsi Rapor» (2026-12-08b) menyusun draf dari level DPL dan teks level tersimpan; untuk DPL yang sama di dua proyek ia memakai level terendah. Keputusan sekolah: satu proyek STEM per semester, bila suatu saat ada dua maka dipakai nilai rata-rata. Capaian DPL juga harus dirangkai dari alur kompetensi menurut subdimensi yang dipilih pada proyek (2026-12-08o), bukan dari teks tersimpan yang dibatasi 500 karakter.
+
+### Perubahan
+- `src/lib/capaianStemRumus.ts` (baru, murni): `buktiStemPerDpl` mengubah data proyek siswa menjadi satu entri per DPL:
+  - level = rata-rata skor proyek yang memuat DPL itu (satu proyek = level proyek itu); cadangan rata-rata level tersimpan bila skor tidak ada;
+  - subdimensi = gabungan pilihan semua proyek yang memuat DPL itu (proyek tanpa pilihan = seluruh subdimensi);
+  - level 3–4: kalimat capaian dari alur BSKAP (`capaianDimensiPadaLevel`), dihitung ulang; level 1–2: nama subdimensi yang perlu dikembangkan (kalimat alur level rendah menggambarkan yang sudah dilakukan, bukan kebutuhan).
+  - `susunDrafDenganBatas` menjaga draf ≤ 2000 karakter dengan memadatkan kalimat capaian per DPL (subdimensi paling belakang dibuang, tidak memotong kata) sebelum teks dipotong di batas kalimat.
+- `DeskripsiRaporPanel.tsx`: memakai modul di atas (membaca skor proyek lewat `getNilaiProyekByProyek`), daftar bukti menampilkan rata-rata skor, teks pengantar disesuaikan. Alur simpan, konfirmasi timpa, dan hak akses tidak berubah.
+- `deskripsiKokurikulerRumus.ts`: field opsional `penghubung` pada `BuktiStem` (bawaan tetap «terlihat dari», sehingga draf berbasis frasa bukti wali tidak berubah); capaian dari alur memakai «yaitu», mis. «berkembang sesuai harapan dalam Kolaborasi, yaitu menunjukkan kepedulian …».
+- Perbaikan: `levelDplDariNilaiStem` kini membulatkan skor. Rata-rata pecahan (mis. 83,5 atau 74,5) jatuh di celah antar rentang bilangan bulat dan sebelumnya salah menjadi level 4.
+- Uji: `scripts/cek-capaian-stem.mts` baru (`npx tsx scripts/cek-capaian-stem.mts`, 12 uji); `cek-deskripsi-kokurikuler.mjs` bertambah satu uji untuk `penghubung`.
+
+### Tidak berubah
+- `firestore.rules`, `functions/`, rapor, Kelengkapan Rapor. Draf tetap hanya titik awal: tidak disimpan otomatis. Aturan kalimat v2 §18 («masih perlu» tepat satu kalimat, 7KAIH tidak ditautkan ke DPL) tidak berubah.
+- Fitur AI proyek STEM masih ditunda (terpisah).
+
+### File
+- `src/lib/capaianStemRumus.ts` (baru)
+- `src/lib/deskripsiKokurikulerRumus.ts`
+- `src/pages/akademik/DeskripsiRaporPanel.tsx`
+- `src/types/kokurikuler.ts`
+- `scripts/cek-capaian-stem.mts` (baru), `scripts/cek-deskripsi-kokurikuler.mjs`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hanya hosting.
+
+### Antiregresi
+- §Kokurikuler.CapaianStemDraf
+
+---
+
 ## 2026-12-08c — Nilai rapor: batas bobot SAS 40% → 25%; bobot TP yang diatur sebagian (basis: package.json 0.1.0)
 
 ### Latar

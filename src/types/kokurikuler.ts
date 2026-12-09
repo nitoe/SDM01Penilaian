@@ -247,7 +247,9 @@ export function rataNilaiProyek(
  */
 export function levelDplDariNilaiStem(n: number | null | undefined): LevelDpl | null {
   if (n == null || Number.isNaN(n)) return null
-  const v = Math.max(0, Math.min(100, Number(n)))
+  // Dibulatkan seperti predikatDariNilaiStem: rata-rata pecahan (mis. 83,5) jatuh di celah antar rentang
+  // bilangan bulat dan sebelumnya salah menjadi level 4.
+  const v = Math.max(0, Math.min(100, Math.round(Number(n))))
   for (let i = 0; i < STEM_NILAI_RANGE.length; i++) {
     const r = STEM_NILAI_RANGE[i]
     if (v >= r.min && v <= r.maks) return (i + 1) as LevelDpl

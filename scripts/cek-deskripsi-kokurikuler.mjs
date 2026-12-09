@@ -49,6 +49,12 @@ uji('DPL sama di dua proyek: level terendah menentukan', (() => {
   return t.includes('masih perlu dikembangkan dalam Kolaborasi, terutama terkait kurang') && !t.includes('sangat berkembang')
 })())
 
+uji('penghubung kustom dipakai bila diberikan; bawaan tetap «terlihat dari»', (() => {
+  const a = susun([{ dplNama: 'Kolaborasi', level: 4, deskripsi: 'Menunjukkan kepedulian', penghubung: 'yaitu' }], [])
+  const b = susun([{ dplNama: 'Kolaborasi', level: 4, deskripsi: 'Menunjukkan kepedulian' }], [])
+  return a.includes('Kolaborasi, yaitu menunjukkan kepedulian') && b.includes('Kolaborasi, terlihat dari menunjukkan kepedulian')
+})())
+
 if (gagal) {
   console.log(`\n${gagal} uji GAGAL`)
   process.exit(1)

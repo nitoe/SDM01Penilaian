@@ -19,6 +19,11 @@ export interface BuktiStem {
   level: number
   /** Deskripsi level yang ditulis wali (atau kalimat level DPL); boleh kosong. */
   deskripsi: string
+  /**
+   * Kata penghubung sebelum deskripsi pada klausa capaian. Bawaan «terlihat dari» (cocok untuk frasa bukti
+   * yang ditulis wali); kalimat capaian dari alur BSKAP berawal kata kerja, mis. «yaitu».
+   */
+  penghubung?: string
 }
 
 export interface Bukti7kaih {
@@ -86,7 +91,8 @@ export function susunDraftDeskripsiKokurikuler(stem: BuktiStem[], kebiasaan: Buk
   const klausa = dplCapaian.map((g) => {
     const bukti = buktiDari(g, false)
     const verba = VERBA_DPL[g.levelMin] ?? 'berkembang dalam'
-    return `${verba} ${g.nama}${bukti ? `, terlihat dari ${bukti}` : ''}`
+    const hubung = rapikan(g.entri.find((e) => rapikan(e.deskripsi))?.penghubung ?? '') || 'terlihat dari'
+    return `${verba} ${g.nama}${bukti ? `, ${hubung} ${bukti}` : ''}`
   })
   const kalimatDpl = klausa.length ? `Ananda ${klausa.join(', serta ')}.` : ''
 

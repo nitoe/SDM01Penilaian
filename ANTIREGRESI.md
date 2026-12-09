@@ -1,3 +1,16 @@
+## §Kokurikuler.CapaianStemDraf — bukti STEM per DPL: rata-rata antarproyek, kalimat dari alur (2026-12-08)
+
+1. **Satu entri per DPL per siswa** ke `susunDraftDeskripsiKokurikuler` (lewat `buktiStemPerDpl` / `susunDrafDenganBatas`). Jangan mengirim satu entri per proyek: komposer memakai level terendah untuk DPL yang sama (uji lama «DPL sama di dua proyek»), sedangkan keputusan sekolah adalah **rata-rata**.
+2. **Level DPL** = rata-rata skor aspek (`rataNilaiProyek`) proyek yang memuat DPL itu → `levelDplDariNilaiStem`. Satu proyek per semester = level proyek itu. Cadangan bila skor tidak ada: rata-rata level tersimpan di `kokurikuler`.
+3. **Subdimensi** = gabungan pilihan semua proyek yang memuat DPL itu (urutan alur resmi); proyek tanpa pilihan = seluruh subdimensi (`[]`).
+4. **Isi bukti:** level 3–4 = `capaianDimensiPadaLevel` (dihitung ulang dari alur, bukan `NilaiDplStem.deskripsi` yang hanya salinan ≤ 500 karakter), dengan `penghubung: 'yaitu'`. Level 1–2 = «aspek {nama subdimensi}»; jangan memakai kalimat alur level rendah pada klausa «masih perlu» (menggambarkan yang sudah dilakukan, dan kalimat level 1 «belum menunjukkan indikator dimensi X» menyebut dimensi dua kali).
+5. **`penghubung` opsional** pada `BuktiStem`; bawaan «terlihat dari» harus tetap, karena bukti ketikan wali berbentuk frasa nominal dan dijaga `cek-deskripsi-kokurikuler.mjs`.
+6. **Panjang ≤ `BATAS_KOKURIKULER` (2000):** kalimat capaian per DPL dipadatkan bertahap (1000 → … → 120, subdimensi paling belakang dibuang, tidak pernah memotong kata); cadangan terakhir memotong di batas kalimat. Textarea memakai `maxLength` yang sama, jadi jangan mengandalkannya untuk memotong draf.
+7. `levelDplDariNilaiStem` membulatkan skor (`Math.round`). Jangan dihapus: rata-rata pecahan (83,5; 74,5) jatuh di celah `STEM_NILAI_RANGE` dan menjadi level 4.
+8. Draf tetap hanya titik awal (§Kokurikuler.DeskripsiRapor butir 2): tidak menyimpan, tidak otomatis. Dijaga `scripts/cek-capaian-stem.mts`.
+
+---
+
 ## §Nilai.Rumus.BobotTpSas25 — batas SAS 25% dan bobot TP efektif (2026-12-08)
 
 1. **SAS maksimal 25% per TP** (`BOBOT_SAS_MAKS = 25`). Jangan menaikkannya lagi ke 40: bobot besar hanya adil bila SAS merangkum semua mapel dan semua TP. Data TP lama dengan bobot > 25 otomatis dipotong saat dihitung (`bobotSlmSasEfektif`); tidak ada migrasi.
@@ -30,7 +43,7 @@
 8. **Lokasi modul:** `src/lib/alurDplSd.ts`. **Jangan menaruh kode di `src/data/`**: `.gitignore` memuat `src/data/` (data siswa), file di sana tidak ter-commit dan build dari GitHub gagal.
 9. `simpanDpl` menimpa `subdimensiTarget` menjadi `[]` bila tidak diteruskan. Setiap pemanggil (simpanForm, DplEditor) wajib meneruskan nilai yang ada.
 10. Tab DPL tidak memilih subdimensi (hanya aktif/nonaktif, referensi alur, deskripsi level referensi kelas). UI rubrik tidak menautkan mapel; field `RubrikAspekStem.mapel` legacy tetap dibaca.
-11. **Belum dikerjakan:** AI proyek (`generateStemAi`, `functions/`) masih meminta mapel/TP; klien mengabaikan hasil mapel dan memilih seluruh subdimensi DPL dari AI. Perombakannya terpisah (hanya akun `arif.azwar79@gmail.com`). Rakitan deskripsi kokurikuler akhir (DPL + 7KAIH → `kokurikuler_rapor`) juga tahap berikutnya.
+11. **Belum dikerjakan:** AI proyek (`generateStemAi`, `functions/`) masih meminta mapel/TP; klien mengabaikan hasil mapel dan memilih seluruh subdimensi DPL dari AI. Perombakannya terpisah (hanya akun `arif.azwar79@gmail.com`). Rakitan deskripsi kokurikuler akhir: lihat §Kokurikuler.DeskripsiRapor dan §Kokurikuler.CapaianStemDraf.
 
 ---
 

@@ -1,21 +1,28 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { getKokurikulerKelas, simpanKokurikulerBanyak } from '../../lib/raporData'
+import { adaBukti, type Bukti7kaih } from '../../lib/deskripsiKokurikulerRumus'
 import {
-  adaBukti,
-  susunDraftDeskripsiKokurikuler,
-  type Bukti7kaih,
-  type BuktiStem,
-} from '../../lib/deskripsiKokurikulerRumus'
-import { getDplByKelas, getG7kaihByKelas, getNilaiDplByProyek, getProyekStemByKelas } from '../../lib/kokurikuler'
+  buktiStemPerDpl,
+  susunDrafDenganBatas,
+  type BahanDplProyek,
+  type BuktiStemPerDpl,
+} from '../../lib/capaianStemRumus'
+import {
+  getDplByKelas,
+  getG7kaihByKelas,
+  getNilaiDplByProyek,
+  getNilaiProyekByProyek,
+  getProyekStemByKelas,
+} from '../../lib/kokurikuler'
 import { getSiswaList } from '../../lib/tahsinData'
 import { BATAS_KOKURIKULER } from '../../types/raporData'
-import { DAFTAR_KEBIASAAN_7KAIH, DPL_LEVEL_LABEL } from '../../types/kokurikuler'
+import { DAFTAR_KEBIASAAN_7KAIH, DPL_LEVEL_LABEL, rataNilaiProyek } from '../../types/kokurikuler'
 import type { Dpl, G7kaih } from '../../types/kokurikuler'
 import type { SiswaTahsin } from '../../types/tahsin'
 import type { AppUser } from '../../types/user'
 import { Notice, Spinner, btnGhost, btnGhostSm, btnPrimary, inputCls } from './shared'
 
-type BuktiSiswa = { stem: (BuktiStem & { proyekJudul: string })[]; kebiasaan: Bukti7kaih[] }
+type BuktiSiswa = { stem: BuktiStemPerDpl[]; bahan: BahanDplProyek[]; kebiasaan: Bukti7kaih[] }
 
 /**
  * Tab «Deskripsi Rapor» di menu Kokurikuler: satu deskripsi kokurikuler per siswa per semester, yang tercetak
@@ -40,6 +47,7 @@ export default function DeskripsiRaporPanel({
 }) {
   const [siswa, setSiswa] = useState<SiswaTahsin[] | null>(null)
   const [bukti, setBukti] = useState<Record<string, BuktiSiswa>>({})
+  const [dplKelas, setDplKelas] = useState<Dpl[]>([])
   const [tersimpan, setTersimpan] = useState<Record<string, string>>({})
   const [teks, setTeks] = useState<Record<string, string>>({})
   const [galat, setGalat] = useState('')
@@ -56,28 +64,28 @@ export default function DeskripsiRaporPanel({
         getKokurikulerKelas(kelas, periode),
       ])
       const nilaiPerProyek = await Promise.all(proyek.map((p) => getNilaiDplByProyek(p.id, kelas)))
-      const dplPeta = new Map<string, Dpl>(dpl.map((d) => [d.id, d]))
+      const skorPerProyek = await Promise.all(proyek.map((p) => getNilaiProyekByProyek(p.id, kelas)))
 
       const hasil: Record<string, BuktiSiswa> = {}
       for (const sw of s) {
-        const stem: BuktiSiswa['stem'] = []
-        proyek.forEach((p, i) => {
-          const perDpl = nilaiPerProyek[i]?.[sw.id] ?? {}
-          for (const [dplId, n] of Object.entries(perDpl)) {
-            const d = dplPeta.get(dplId)
-            if (!d) continue
-            stem.push({
-              dplNama: d.nama,
-              level: n.level,
-              deskripsi: n.deskripsi?.trim() || d.levelDeskripsi[n.level - 1] || '',
-              proyekJudul: p.judul,
-            })
+        // Satu bahan per proyek: skor siswa (untuk rata-rata antarproyek) + level tersimpan sebagai cadangan.
+        const bahan: BahanDplProyek[] = proyek.map((p, i) => {
+          const n = skorPerProyek[i]?.find((x) => x.siswaId === sw.id)
+          const levelTersimpan: Record<string, number> = {}
+          for (const [dplId, nd] of Object.entries(nilaiPerProyek[i]?.[sw.id] ?? {})) levelTersimpan[dplId] = nd.level
+          return {
+            judul: p.judul,
+            dplId: p.dplId,
+            subdimensiDpl: p.subdimensiDpl,
+            skorSiswa: n ? rataNilaiProyek(n.nilai) : null,
+            levelTersimpan,
           }
         })
-        hasil[sw.id] = { stem, kebiasaan: buktiKebiasaan(g7[sw.id]) }
+        hasil[sw.id] = { stem: buktiStemPerDpl(dpl, bahan), bahan, kebiasaan: buktiKebiasaan(g7[sw.id]) }
       }
 
       setSiswa(s)
+      setDplKelas(dpl)
       setBukti(hasil)
       setTersimpan(desk)
       setTeks({ ...desk })
@@ -103,7 +111,7 @@ export default function DeskripsiRaporPanel({
 
   const susunUntuk = (id: string): string => {
     const b = bukti[id]
-    return b ? susunDraftDeskripsiKokurikuler(b.stem, b.kebiasaan) : ''
+    return b ? susunDrafDenganBatas(dplKelas, b.bahan, b.kebiasaan).teks : ''
   }
 
   function susunSatu(id: string) {
@@ -168,8 +176,9 @@ export default function DeskripsiRaporPanel({
       <div className="card-soft space-y-1 p-4">
         <p className="text-[13px] font-semibold text-slate-800">Deskripsi kokurikuler untuk rapor · {labelPeriode}</p>
         <p className="text-[12px] text-muted">
-          Satu deskripsi per siswa; inilah yang tercetak di kolom kokurikuler rapor semester. Bukti diambil dari nilai
-          DPL Proyek STEM dan level 7KAIH. «Susun draf» hanya titik awal: tinjau dan sunting sebelum menyimpan. 7KAIH
+          Satu deskripsi per siswa; inilah yang tercetak di kolom kokurikuler rapor semester. Capaian DPL dirangkai dari
+          alur kompetensi menurut subdimensi yang dipilih pada proyek; bila ada lebih dari satu proyek, skor DPL
+          yang sama dirata-rata. Dipadukan dengan level 7KAIH. «Susun draf» hanya titik awal: tinjau dan sunting sebelum menyimpan. 7KAIH
           yang belum diisi tidak dihitung.
         </p>
         <p className="text-[12px] text-muted">
@@ -218,7 +227,9 @@ export default function DeskripsiRaporPanel({
                       <ul className="list-disc space-y-0.5 pl-4 text-slate-700">
                         {b.stem.map((x, i) => (
                           <li key={i}>
-                            <b>{x.dplNama}</b> ({DPL_LEVEL_LABEL[x.level - 1]}) — {x.deskripsi || '(tanpa deskripsi)'}{' '}
+                            <b>{x.dplNama}</b> ({DPL_LEVEL_LABEL[x.level - 1]}
+                            {x.skor != null ? `, rata-rata skor ${x.skor}` : ''}) —{' '}
+                            {x.deskripsi || '(tanpa deskripsi)'}{' '}
                             <span className="text-muted">· {x.proyekJudul}</span>
                           </li>
                         ))}

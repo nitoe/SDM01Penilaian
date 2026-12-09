@@ -35,7 +35,6 @@ import {
   isiDeskripsiDplDariAlur,
   subdimensiProyekUntukDpl,
 } from '../../lib/kokurikuler'
-import DeskripsiRaporPanel from './DeskripsiRaporPanel'
 import KuesionerRumahPanel from './KuesionerRumahPanel'
 import { getKuesionerRumahByKelas } from '../../lib/kuesionerRumah'
 import { rencanaSinkron } from '../../lib/kuesionerRumahRumus'
@@ -70,10 +69,10 @@ import {
   useToast,
 } from './shared'
 
-type TabId = 'stem' | 'dpl' | '7kaih' | 'deskripsi'
+type TabId = 'stem' | 'dpl' | '7kaih'
 
 /**
- * Kokurikuler — Proyek STEM (+ panel DPL), 7KAIH, dan tab Deskripsi Rapor (deskripsi akhir yang tercetak di rapor).
+ * Kokurikuler — dua tab: Proyek STEM (+ panel DPL) dan 7KAIH.
  * Hanya wali kelas yang menulis; admin mode pantauan (baca saja).
  * Keterkaitan mapel/TP di STEM TIDAK menulis ke nilai_tp/SLM.
  */
@@ -185,7 +184,6 @@ export default function Kokurikuler({ profile }: { profile: AppUser }) {
             { id: 'dpl', label: 'DPL' },
             { id: 'stem', label: 'Proyek STEM' },
             { id: '7kaih', label: '7KAIH' },
-            { id: 'deskripsi', label: 'Deskripsi Rapor' },
           ]}
           aktif={tab}
           onUbah={(id) => setTab(id as TabId)}
@@ -210,16 +208,6 @@ export default function Kokurikuler({ profile }: { profile: AppUser }) {
           )}
           {tab === '7kaih' && (
             <Tab7Kaih
-              kelas={kelas}
-              periode={periode}
-              labelPeriode={periodeAk.label}
-              bisaTulis={bisaTulis}
-              profile={profile}
-              toast={toast}
-            />
-          )}
-          {tab === 'deskripsi' && (
-            <DeskripsiRaporPanel
               kelas={kelas}
               periode={periode}
               labelPeriode={periodeAk.label}
