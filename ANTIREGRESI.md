@@ -1,3 +1,19 @@
+## §Kokurikuler.MenuSamping — menu samping lokal, rute per bagian, konfirmasi perubahan (2026-12-09)
+
+1. **Navigasi Kokurikuler = menu samping lokal + rute**, bukan `Tabs`. Bagian: `dpl`, `stem`, `7kaih`, `deskripsi` pada `/akademik/kokurikuler/:bagian?` (kosong = `stem`). Jangan menambah submenu ke sidebar global (`Layout.tsx`) dan jangan mengembalikan baris tab di layar lebar; di layar sempit menu tampil sebagai baris tab.
+2. **Kelas lewat `?kelas=`.** Shell menjaga `?kelas=` sama dengan kelas terpilih. Semua tautan ke daftar proyek (termasuk «kembali» dari `ProyekStemDetail`) membawa `?kelas=`. Selektor kelas hanya untuk `admin || kelasBoleh.length > 1`; wali satu kelas hanya melihat label kelas (aturan lama tetap).
+3. **Rute `/akademik/kokurikuler/proyek/:proyekId` tidak boleh bentrok** dengan `:bagian?`; nilai `bagian` yang tidak dikenal jatuh ke `stem`.
+4. **Konfirmasi sebelum membuang isian.** `Tab7Kaih` dan `DeskripsiRaporPanel` melaporkan jumlah siswa yang berubah lewat `onBelumTersimpan` (dan menolnya saat dilepas); shell meminta konfirmasi saat pindah bagian atau kelas bila > 0. Jangan menghapus pelaporan ini atau menjadikannya dependensi yang tidak stabil (`setBelumTersimpan` dipakai langsung).
+5. **Ringkasan di menu hanya membaca** (`getDplByKelas`, `getProyekStemByKelas`, `getSiswaList`, `getG7kaihByKelas`, `getKokurikulerKelas`) dan tiap bacaan boleh gagal tanpa mengganggu yang lain. Setiap bagian memanggil `onBerubah` hanya setelah simpan/hapus berhasil. Ringkasan tidak boleh menulis data.
+6. **Logika tidak berubah** dari pemecahan berkas: `TabStem`, `TabDpl`, `Tab7Kaih` memuat kode lama; jalur simpan tetap `simpanProyekStem`, `simpanDpl`, `simpanG7kaihBanyak` (hanya siswa yang berubah), `simpanKokurikulerBanyak` (hanya siswa yang berubah). Admin tetap hanya-baca (`bisaTulis` false: tanpa tombol simpan, `readOnly` pada kotak deskripsi).
+7. **Huruf besar bersifat lokal.** Ukuran lebih besar berasal dari `kokurikuler/ui.tsx`; `shared.tsx` jangan diubah untuk keperluan ini (dipakai halaman Akademik lain). Jangan menaruh dua utilitas `text-[..px]` pada satu `className` yang juga memuat `inputCls`/`selectCls` (konflik urutan CSS); turunkan variannya dari `ui.tsx` seperti `selectNilai`/`selectKolom` di `Tab7Kaih`.
+8. **Bilah aksi** (`BilahAksi`) menempel hanya di layar lebar (`lg:sticky lg:top-16`); di HP tidak menempel dan 7KAIH/Deskripsi menyediakan tombol Simpan tambahan di bawah. Jangan menjadikannya `fixed bottom-0` (tertutup navigasi bawah).
+9. **7KAIH:** sel level tetap `<select>` (angka 1–4 bisa diketik), kolom «Isi…» menimpa/mengosongkan seluruh kolom; panel isian orang tua dibuka lewat `Laci` dengan `KuesionerRumahPanel modeLaci` dan perilaku `onTerapkan` tidak berubah (hanya mengisi layar, simpan tetap manual).
+10. **Bagian «Deskripsi Rapor» wajib tetap ada di menu** (`bagian = deskripsi`): tanpanya `DeskripsiRaporPanel` tidak terjangkau dan jalur isi kolom kokurikuler rapor hilang. Jangan menghapusnya saat menyunting `Kokurikuler.tsx`; sebelum menimpa file ini pastikan memakai versi repo terbaru.
+11. **Deskripsi Rapor:** draf (`susunUntuk`/`susunSemuaKosong`) tetap hanya mengisi kotak teks, tidak menyimpan, dan tidak menyentuh kotak berisi saat «masih kosong» (aturan §Kokurikuler.DeskripsiRapor tetap berlaku).
+
+---
+
 ## §Kokurikuler.CapaianStemDraf — bukti STEM per DPL: rata-rata antarproyek, kalimat dari alur (2026-12-08)
 
 1. **Satu entri per DPL per siswa** ke `susunDraftDeskripsiKokurikuler` (lewat `buktiStemPerDpl` / `susunDrafDenganBatas`). Jangan mengirim satu entri per proyek: komposer memakai level terendah untuk DPL yang sama (uji lama «DPL sama di dua proyek»), sedangkan keputusan sekolah adalah **rata-rata**.

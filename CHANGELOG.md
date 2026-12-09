@@ -1,3 +1,40 @@
+## 2026-12-09a — Kokurikuler: menu samping lokal, rute per bagian, 7KAIH dan Deskripsi Rapor lebih lega (basis: package.json 0.1.0)
+
+### Latar
+- Layout Kokurikuler terasa penuh sesak: tinggi layar habis oleh header, judul halaman, bar kelas, baris tab, dan paragraf pengantar sebelum isi muncul; banyak teks 10–12px; tab 7KAIH menumpuk paragraf, legenda, panel isian orang tua, dan tabel 26 siswa dengan tombol Simpan di paling bawah; tab Deskripsi Rapor berupa 26 kartu yang harus digulir.
+
+### Perubahan
+- **Menu samping lokal** di dalam halaman Kokurikuler (bukan di sidebar global, `Layout.tsx` tidak disentuh): kelas, periode, dan empat bagian (DPL, Proyek STEM, 7KAIH, Deskripsi Rapor) dengan ringkasan progres (aktif DPL, jumlah proyek, 7KAIH terisi/siswa, deskripsi tersimpan/siswa). Ringkasan hanya membaca data dan diperbarui lewat `onBerubah` setelah simpan. Di layar sempit (< lg) menu menjadi baris tab. Bar kelas, baris tab, dan judul ganda dihapus.
+- **Rute per bagian:** `/akademik/kokurikuler/:bagian?` dengan `bagian` = `dpl` | `stem` | `7kaih` | `deskripsi`; tanpa bagian = `stem` (tautan lama tetap berfungsi). Kelas dibawa lewat `?kelas=`; tautan «kembali» dari `ProyekStemDetail` kini ke `/akademik/kokurikuler/stem?kelas=…` (sebelumnya kelas hilang).
+- **Berkas dipecah:** `Kokurikuler.tsx` kini hanya shell. Isi lama dipindah tanpa mengubah logika ke `kokurikuler/TabStem.tsx`, `kokurikuler/TabDpl.tsx`, `kokurikuler/Tab7Kaih.tsx`; baru `kokurikuler/ui.tsx` (varian lokal `inputCls`/`selectCls`/tombol/`Notice` dengan huruf lebih besar, `Bantuan`, `BilahAksi`, `Laci`). `shared.tsx` tidak diubah.
+- **Ukuran huruf:** teks 10–12px di bagian Kokurikuler dan `ProyekStemDetail` dinaikkan ke 12–14px; keterangan panjang dipindah ke lipatan «Petunjuk».
+- **7KAIH:** bilah aksi (Ambil dari isian orang tua, Opsi, Isian orang tua, Simpan 7KAIH, Batalkan) menempel di atas pada layar lebar; di HP tombol Simpan tambahan ada di bawah tabel. Panel isian orang tua (`KuesionerRumahPanel`, prop baru `modeLaci`) dibuka sebagai laci samping. Sel level lebih besar (15px), kolom dipadatkan agar tabel muat di 1440px; menu kolom «Atur semua…» menjadi «Isi…».
+- **Deskripsi Rapor:** daftar siswa di kiri (titik status: tersimpan / belum disimpan / belum disusun; pilihan dropdown di HP) dan editor satu siswa di kanan dengan Sebelumnya/Berikutnya; bukti dan kotak teks berdampingan hanya di layar ≥ 2xl. Bilah aksi memuat «Susun draf yang masih kosong» dan «Simpan perubahan (n)».
+- **DPL dan Proyek STEM:** paragraf pengantar yang berulang diganti ringkasan satu baris; huruf dan jarak kartu disesuaikan.
+- **Konfirmasi perpindahan:** bila ada isian 7KAIH/Deskripsi yang belum disimpan, berpindah bagian atau kelas meminta konfirmasi (sebelumnya berganti tab membuang isian tanpa pesan).
+- `App.tsx`: rute Kokurikuler menjadi `/akademik/kokurikuler/:bagian?`; rute `/akademik/kokurikuler/proyek/:proyekId` tidak berubah.
+- **Tab Deskripsi Rapor dipertahankan.** `Kokurikuler.tsx` pada commit `7fa79ec` tidak lagi memuat tab «Deskripsi Rapor» (penghapusan itu tidak tercatat di entri 2026-12-08p), sehingga `DeskripsiRaporPanel` tidak terjangkau dari menu mana pun. Di shell baru bagian ini tersedia lagi (`/akademik/kokurikuler/deskripsi`). `DeskripsiRaporPanel.tsx` digabung dengan perubahan 2026-12-08p (`capaianStemRumus`, rata-rata skor antarproyek, bukti per DPL); jalur simpan tidak berubah.
+- Tidak ada perubahan pada `firestore.rules`, Cloud Functions, struktur data, atau rumus.
+
+### Pengujian
+- Dibuat di atas commit `7fa79ec`. `npm run build` (tsc + vite) lolos; `scripts/cek-deskripsi-kokurikuler.mjs` dan `scripts/cek-capaian-stem.mts` tetap lulus (logika tidak disentuh). Halaman dijalankan di Chromium headless dengan data tiruan (bukan Firebase): empat bagian di 1440px dan 390px tanpa galat runtime; uji perilaku: rute bawaan, penghitung perubahan, konfirmasi pindah bagian (batal dan setuju), isi data yang dikirim saat Simpan 7KAIH dan Simpan Deskripsi, laci terbuka/tutup (Esc), mode admin hanya-baca, tabel 7KAIH tanpa gulir samping di 1440px.
+- Belum diuji dengan data Firestore asli dan perangkat sungguhan.
+
+### File
+- `src/App.tsx`
+- `src/pages/akademik/Kokurikuler.tsx`
+- `src/pages/akademik/kokurikuler/ui.tsx`, `TabStem.tsx`, `TabDpl.tsx`, `Tab7Kaih.tsx` (baru)
+- `src/pages/akademik/DeskripsiRaporPanel.tsx`, `KuesionerRumahPanel.tsx`, `ProyekStemDetail.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hanya hosting.
+
+### Antiregresi
+- §Kokurikuler.MenuSamping (baru); §Kokurikuler.UiStem butir tentang tab utama dan bar pemilih kelas digantikan olehnya.
+
+---
+
 ## 2026-12-08p — Kokurikuler: draf deskripsi rapor memakai capaian DPL dari alur (subdimensi proyek) dan rata-rata antarproyek (basis: package.json 0.1.0)
 
 ### Latar

@@ -20,7 +20,7 @@ import { DAFTAR_KEBIASAAN_7KAIH, DPL_LEVEL_LABEL, rataNilaiProyek } from '../../
 import type { Dpl, G7kaih } from '../../types/kokurikuler'
 import type { SiswaTahsin } from '../../types/tahsin'
 import type { AppUser } from '../../types/user'
-import { Notice, Spinner, btnGhost, btnGhostSm, btnPrimary, inputCls } from './shared'
+import { Bantuan, BilahAksi, Notice, Spinner, btnGhost, btnGhostSm, btnPrimary, inputCls, selectCls } from './kokurikuler/ui'
 
 type BuktiSiswa = { stem: BuktiStemPerDpl[]; bahan: BahanDplProyek[]; kebiasaan: Bukti7kaih[] }
 
@@ -37,6 +37,8 @@ export default function DeskripsiRaporPanel({
   bisaTulis,
   profile,
   toast,
+  onBerubah,
+  onBelumTersimpan,
 }: {
   kelas: string
   periode: { tahunAjaran: string; semester: '1' | '2' }
@@ -44,7 +46,12 @@ export default function DeskripsiRaporPanel({
   bisaTulis: boolean
   profile: AppUser
   toast: { show: (m: string, err?: boolean) => void }
+  /** Dipanggil setelah deskripsi tersimpan, agar ringkasan di menu samping diperbarui. */
+  onBerubah?: () => void
+  /** Jumlah siswa yang berubah dan belum disimpan; dipakai untuk konfirmasi saat berpindah bagian. */
+  onBelumTersimpan?: (n: number) => void
 }) {
+  const [aktifId, setAktifId] = useState('')
   const [siswa, setSiswa] = useState<SiswaTahsin[] | null>(null)
   const [bukti, setBukti] = useState<Record<string, BuktiSiswa>>({})
   const [dplKelas, setDplKelas] = useState<Dpl[]>([])
@@ -109,6 +116,11 @@ export default function DeskripsiRaporPanel({
     return ids
   }, [siswa, teks, tersimpan])
 
+  useEffect(() => {
+    onBelumTersimpan?.(berubah.length)
+  }, [berubah.length, onBelumTersimpan])
+  useEffect(() => () => onBelumTersimpan?.(0), [onBelumTersimpan])
+
   const susunUntuk = (id: string): string => {
     const b = bukti[id]
     return b ? susunDrafDenganBatas(dplKelas, b.bahan, b.kebiasaan).teks : ''
@@ -155,6 +167,7 @@ export default function DeskripsiRaporPanel({
       setTersimpan((t) => ({ ...t, ...data }))
       setTeks((t) => ({ ...t, ...data }))
       toast.show(`Deskripsi ${berubah.length} siswa tersimpan.`)
+      onBerubah?.()
     } catch (e) {
       console.error(e)
       toast.show('Gagal menyimpan deskripsi.', true)
@@ -169,109 +182,188 @@ export default function DeskripsiRaporPanel({
   }
 
   const terisi = siswa.filter((s) => (tersimpan[s.id] ?? '').trim()).length
+  const idxAktif = Math.max(0, siswa.findIndex((s) => s.id === aktifId))
+  const sw = siswa[idxAktif]
+  const b = bukti[sw.id] ?? { stem: [], kebiasaan: [] }
+  const nilai = teks[sw.id] ?? ''
+  const statusDari = (id: string) =>
+    berubah.includes(id) ? 'Belum disimpan' : (tersimpan[id] ?? '').trim() ? 'Tersimpan' : 'Belum disusun'
+  const warnaStatus = (st: string) =>
+    st === 'Belum disimpan'
+      ? 'bg-amber-100 text-amber-800'
+      : st === 'Tersimpan'
+        ? 'bg-emerald-100 text-emerald-800'
+        : 'bg-slate-100 text-slate-600'
+  const titikStatus = (st: string) =>
+    st === 'Belum disimpan' ? 'bg-amber-500' : st === 'Tersimpan' ? 'bg-emerald-500' : 'bg-slate-300'
+  const statusAktif = statusDari(sw.id)
 
   return (
     <div className="space-y-4">
       {galat && <Notice tone="error">{galat}</Notice>}
-      <div className="card-soft space-y-1 p-4">
-        <p className="text-[13px] font-semibold text-slate-800">Deskripsi kokurikuler untuk rapor · {labelPeriode}</p>
-        <p className="text-[12px] text-muted">
-          Satu deskripsi per siswa; inilah yang tercetak di kolom kokurikuler rapor semester. Capaian DPL dirangkai dari
-          alur kompetensi menurut subdimensi yang dipilih pada proyek; bila ada lebih dari satu proyek, skor DPL
-          yang sama dirata-rata. Dipadukan dengan level 7KAIH. «Susun draf» hanya titik awal: tinjau dan sunting sebelum menyimpan. 7KAIH
-          yang belum diisi tidak dihitung.
-        </p>
-        <p className="text-[12px] text-muted">
-          Tersimpan {terisi} dari {siswa.length} siswa.
-          {bisaTulis ? '' : ' Mode pantauan: hanya wali kelas yang dapat mengubah.'}
+
+      <BilahAksi>
+        <p className="text-[14px] text-slate-700">
+          Tersimpan <b className="tabular-nums">{terisi}</b> dari {siswa.length} siswa
+          {bisaTulis ? '' : ' · Mode pantauan: hanya wali kelas yang dapat mengubah'}
         </p>
         {bisaTulis && (
-          <div className="flex flex-wrap items-center gap-2 pt-1">
+          <div className="flex flex-wrap items-center gap-2">
             <button type="button" className={btnGhost} onClick={susunSemuaKosong}>
-              Susun draf untuk yang masih kosong
+              Susun draf yang masih kosong
             </button>
             <button type="button" className={btnPrimary} disabled={sibuk || !berubah.length} onClick={() => void simpan()}>
-              {sibuk ? 'Menyimpan…' : berubah.length ? `Simpan perubahan (${berubah.length} siswa)` : 'Simpan perubahan'}
+              {sibuk ? 'Menyimpan…' : berubah.length ? `Simpan perubahan (${berubah.length})` : 'Simpan perubahan'}
             </button>
           </div>
         )}
-      </div>
+      </BilahAksi>
 
-      <div className="space-y-3">
-        {siswa.map((sw) => {
-          const b = bukti[sw.id] ?? { stem: [], kebiasaan: [] }
-          const nilai = teks[sw.id] ?? ''
-          const ubah = berubah.includes(sw.id)
-          const status = ubah ? 'Belum disimpan' : (tersimpan[sw.id] ?? '').trim() ? 'Tersimpan' : 'Belum disusun'
-          return (
-            <section key={sw.id} className="card-soft space-y-2 p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[13px] font-semibold text-slate-800">{sw.nama}</p>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                    ubah ? 'bg-amber-100 text-amber-800' : status === 'Tersimpan' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
-                  }`}
-                >
-                  {status}
-                </span>
-              </div>
+      <Bantuan>
+        <p>
+          Satu deskripsi per siswa semester {labelPeriode}; inilah yang tercetak di kolom kokurikuler rapor. Capaian DPL
+          dirangkai dari alur kompetensi menurut subdimensi yang dipilih pada proyek; bila ada lebih dari satu proyek,
+          skor DPL yang sama dirata-rata. Dipadukan dengan level 7KAIH; 7KAIH yang belum diisi tidak dihitung.
+        </p>
+        <p>«Susun draf» hanya titik awal: tinjau dan sunting sebelum menyimpan. Hanya siswa yang berubah yang disimpan.</p>
+      </Bantuan>
 
-              <details className="rounded-lg border border-border/70 bg-slate-50/60 px-3 py-2 text-[12px]">
-                <summary className="cursor-pointer font-medium text-slate-700">
-                  Bukti ({b.stem.length} DPL STEM · {b.kebiasaan.length} kebiasaan 7KAIH)
-                </summary>
-                <div className="mt-2 space-y-2">
-                  <div>
-                    <p className="font-semibold text-slate-700">Proyek STEM</p>
-                    {b.stem.length ? (
-                      <ul className="list-disc space-y-0.5 pl-4 text-slate-700">
-                        {b.stem.map((x, i) => (
-                          <li key={i}>
-                            <b>{x.dplNama}</b> ({DPL_LEVEL_LABEL[x.level - 1]}
-                            {x.skor != null ? `, rata-rata skor ${x.skor}` : ''}) —{' '}
-                            {x.deskripsi || '(tanpa deskripsi)'}{' '}
-                            <span className="text-muted">· {x.proyekJudul}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-muted">Belum ada nilai DPL Proyek STEM untuk siswa ini semester ini.</p>
-                    )}
-                  </div>
-                  <div>
-                    <p className="font-semibold text-slate-700">7KAIH</p>
-                    {b.kebiasaan.length ? (
-                      <ul className="list-disc space-y-0.5 pl-4 text-slate-700">
-                        {b.kebiasaan.map((x) => (
-                          <li key={x.label}>
-                            {x.label}: {DPL_LEVEL_LABEL[x.level - 1]}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-muted">Belum ada level 7KAIH untuk siswa ini semester ini.</p>
-                    )}
-                  </div>
+      <div className="grid gap-4 lg:grid-cols-[250px_minmax(0,1fr)]">
+        {/* Daftar siswa: kolom di layar lebar, pilihan ringkas di layar sempit */}
+        <div className="lg:hidden">
+          <select
+            className={`${selectCls} w-full`}
+            value={sw.id}
+            aria-label="Pilih siswa"
+            onChange={(e) => setAktifId(e.target.value)}
+          >
+            {siswa.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.nama} · {statusDari(s.id)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <nav
+          aria-label="Daftar siswa"
+          className="card-soft hidden max-h-[calc(100vh-11rem)] self-start overflow-y-auto p-1.5 lg:sticky lg:top-[8.5rem] lg:block"
+        >
+          <ul className="space-y-0.5">
+            {siswa.map((s) => {
+              const st = statusDari(s.id)
+              const aktif = s.id === sw.id
+              return (
+                <li key={s.id}>
+                  <button
+                    type="button"
+                    onClick={() => setAktifId(s.id)}
+                    aria-current={aktif ? 'true' : undefined}
+                    title={st}
+                    className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[14px] transition ${
+                      aktif ? 'bg-muh-50 font-semibold text-muh-800' : 'text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${titikStatus(st)}`} aria-hidden="true" />
+                    <span className="min-w-0 flex-1 truncate">{s.nama}</span>
+                    <span className="sr-only">{st}</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </nav>
+
+        {/* Editor satu siswa */}
+        <section className="card-soft space-y-4 p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+              <h3 className="truncate text-[16px] font-semibold text-slate-900">{sw.nama}</h3>
+              <span className={`rounded-full px-2.5 py-0.5 text-[12px] font-medium ${warnaStatus(statusAktif)}`}>
+                {statusAktif}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                className={btnGhostSm}
+                disabled={idxAktif === 0}
+                onClick={() => setAktifId(siswa[idxAktif - 1].id)}
+              >
+                ‹ Sebelumnya
+              </button>
+              <span className="text-[13px] tabular-nums text-muted">
+                {idxAktif + 1}/{siswa.length}
+              </span>
+              <button
+                type="button"
+                className={btnGhostSm}
+                disabled={idxAktif === siswa.length - 1}
+                onClick={() => setAktifId(siswa[idxAktif + 1].id)}
+              >
+                Berikutnya ›
+              </button>
+            </div>
+          </div>
+
+          <div className="grid gap-4 2xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+            <details open className="rounded-lg border border-border/70 bg-slate-50/60 px-4 py-3 text-[14px] 2xl:self-start">
+              <summary className="cursor-pointer text-[14px] font-medium text-slate-800">
+                Bukti ({b.stem.length} DPL STEM · {b.kebiasaan.length} kebiasaan 7KAIH)
+              </summary>
+              <div className="mt-3 space-y-3">
+                <div>
+                  <p className="font-semibold text-slate-700">Proyek STEM</p>
+                  {b.stem.length ? (
+                    <ul className="list-disc space-y-1 pl-5 text-slate-700">
+                      {b.stem.map((x, i) => (
+                        <li key={i}>
+                          <b>{x.dplNama}</b> ({DPL_LEVEL_LABEL[x.level - 1]}
+                          {x.skor != null ? `, rata-rata skor ${x.skor}` : ''}) —{' '}
+                          {x.deskripsi || '(tanpa deskripsi)'}{' '}
+                          <span className="text-muted">· {x.proyekJudul}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-muted">Belum ada nilai DPL Proyek STEM untuk siswa ini semester ini.</p>
+                  )}
                 </div>
-              </details>
+                <div>
+                  <p className="font-semibold text-slate-700">7KAIH</p>
+                  {b.kebiasaan.length ? (
+                    <ul className="list-disc space-y-1 pl-5 text-slate-700">
+                      {b.kebiasaan.map((x) => (
+                        <li key={x.label}>
+                          {x.label}: {DPL_LEVEL_LABEL[x.level - 1]}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-muted">Belum ada level 7KAIH untuk siswa ini semester ini.</p>
+                  )}
+                </div>
+              </div>
+            </details>
 
+            <div className="space-y-2">
               <textarea
-                className={`${inputCls} min-h-24`}
-                rows={4}
+                className={`${inputCls} min-h-64 leading-relaxed`}
+                rows={10}
                 maxLength={BATAS_KOKURIKULER}
                 value={nilai}
                 readOnly={!bisaTulis}
+                aria-label={`Deskripsi kokurikuler ${sw.nama}`}
                 placeholder="Deskripsi kokurikuler: sebutkan nama dimensi secara eksplisit, sertakan capaian dan area yang masih perlu dikembangkan."
                 onChange={(e) => setTeks((t) => ({ ...t, [sw.id]: e.target.value }))}
               />
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] text-muted">
+                <span className="text-[13px] tabular-nums text-muted">
                   {nilai.length}/{BATAS_KOKURIKULER}
                 </span>
                 {bisaTulis && (
                   <button
                     type="button"
-                    className={btnGhostSm}
+                    className={btnGhost}
                     disabled={!adaBukti(b.stem, b.kebiasaan)}
                     title={adaBukti(b.stem, b.kebiasaan) ? '' : 'Belum ada bukti untuk disusun'}
                     onClick={() => susunSatu(sw.id)}
@@ -280,9 +372,19 @@ export default function DeskripsiRaporPanel({
                   </button>
                 )}
               </div>
-            </section>
-          )
-        })}
+              {bisaTulis && (
+                <button
+                  type="button"
+                  className={`${btnPrimary} w-full lg:hidden`}
+                  disabled={sibuk || !berubah.length}
+                  onClick={() => void simpan()}
+                >
+                  {sibuk ? 'Menyimpan…' : berubah.length ? `Simpan perubahan (${berubah.length})` : 'Simpan perubahan'}
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   )

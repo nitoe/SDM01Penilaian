@@ -193,7 +193,8 @@ export default function App() {
             <Route path="/akademik/rapor-sas" element={profile ? <Rapor profile={profile} jenis="sas" /> : null} />
             <Route path="/akademik/kelengkapan-rapor" element={profile ? <KelengkapanRapor profile={profile} /> : null} />
             <Route path="/akademik/publikasi-sts" element={profile ? <PublikasiSts profile={profile} /> : null} />
-            <Route path="/akademik/kokurikuler" element={profile ? <Kokurikuler profile={profile} /> : null} />
+            {/* Kokurikuler: satu halaman dengan menu samping; :bagian = dpl | stem | 7kaih | deskripsi (kosong = stem) */}
+            <Route path="/akademik/kokurikuler/:bagian?" element={profile ? <Kokurikuler profile={profile} /> : null} />
             <Route
               path="/akademik/kokurikuler/proyek/:proyekId"
               element={profile ? <ProyekStemDetail profile={profile} /> : null}
