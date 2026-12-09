@@ -1,3 +1,15 @@
+## §Kokurikuler.DimensiDariDpl — dimensi ditentukan di menu DPL, subdimensi di proyek STEM (2026-12-09)
+
+1. **Satu penentu dimensi:** status aktif dimensi hanya diubah di menu DPL (saklar). `TabStem.simpanForm` TIDAK boleh mengaktifkan/menonaktifkan dimensi; ia hanya boleh menyimpan deskripsi level yang berubah dengan `aktif` tetap (`aktif: d.aktif`).
+2. **Pilihan di proyek = subdimensi.** Dimensi proyek (`dplId`) diturunkan dari subdimensi yang dicentang (`subPilih`): dimensi masuk `dplPilih` saat subdimensi pertamanya dicentang dan keluar saat yang terakhir dikosongkan (`ubahSubdimensi`). Struktur data `dplId` + `subdimensiDpl` tidak berubah (proyek lama kompatibel).
+3. **Aturan 2–4 dimensi per proyek tetap** (validasi di `simpanForm` dan batas 4 di `ubahSubdimensi`).
+4. **Yang tampil di langkah «Dimensi»:** dimensi aktif, ditambah dimensi nonaktif yang sudah dipakai proyek yang sedang disunting (ditandai «nonaktif di menu DPL» dan datanya tidak dibuang). Dimensi nonaktif lain hanya disebut dalam catatan dengan tautan ke menu DPL.
+5. **Bantuan AI hanya memilih dari dimensi aktif** (`dplUntukAi` disaring `aktif`; saran dimensi nonaktif diabaikan; minimal 3 dimensi aktif).
+6. **Blok «Input skor proyek» di langkah Penilaian hanya untuk proyek tersimpan (`editId`)**; input skor per siswa tetap di halaman `/akademik/kokurikuler/proyek/:id`.
+7. **Teks di menu DPL harus konsisten** dengan butir 1–2 (dimensi dipilih di DPL, subdimensi di proyek); jangan menulis ulang bahwa dimensi dipilih/diaktifkan lewat proyek.
+
+---
+
 ## §Kokurikuler.TabDpl — halaman penjelas dengan alur kompetensi; deskripsi level bukan isian utama (2026-12-09)
 
 1. **Pengantar «Apa itu DPL dan alur kompetensi?» tetap ada** dan terbuka bagi guru yang belum menutupnya: guru umumnya belum mengenal DPL dan alur. Jangan menghapusnya atau menggantinya dengan catatan «hanya referensi».

@@ -97,8 +97,8 @@ export default function TabDpl({
         </p>
         <p>Yang perlu Anda lakukan:</p>
         <ol className="list-decimal space-y-1 pl-5">
-          <li>Di halaman ini, aktifkan dimensi yang dipakai kelas Anda.</li>
-          <li>Di Proyek STEM, pilih dimensi dan subdimensi yang diamati pada proyek itu.</li>
+          <li>Di halaman ini, aktifkan dimensi yang dipakai kelas Anda. Hanya dimensi aktif yang tampil di Proyek STEM.</li>
+          <li>Di Proyek STEM, pilih subdimensi yang ingin dikembangkan pada proyek itu (pilih 2 sampai 4 dimensi).</li>
           <li>
             Isi nilai proyek. Level DPL dan kalimat capaian di rapor dirangkai otomatis dari alur, jadi tidak perlu
             menulis deskripsi level sendiri.
@@ -315,7 +315,7 @@ function DplDetail({
         <div className="flex items-center gap-3">
           <span className="max-w-[16rem] text-right text-[13px] leading-snug text-slate-600">
             {d.aktif ? 'Dipakai di kelas ini' : 'Tidak dipakai di kelas ini'}
-            <span className="block text-muted">Dimensi aktif muncul sebagai pilihan di Proyek STEM</span>
+            <span className="block text-muted">Hanya dimensi aktif yang bisa dipakai di Proyek STEM</span>
           </span>
           <button
             type="button"
@@ -341,7 +341,7 @@ function DplDetail({
         <div>
           <h4 className="text-[15px] font-semibold text-slate-900">Alur kompetensi: {alur.judulResmi}</h4>
           <p className="mt-1 text-[14px] leading-relaxed text-slate-600">
-            Tiga tahap capaian untuk setiap subdimensi. Subdimensi yang diamati dipilih saat merancang Proyek STEM,
+            Tiga tahap capaian untuk setiap subdimensi. Subdimensi yang ingin dikembangkan dipilih saat merancang Proyek STEM,
             bukan di sini.
           </p>
           <div className="mt-3 hidden overflow-x-auto rounded-xl border border-border md:block">

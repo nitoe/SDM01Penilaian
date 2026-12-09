@@ -1,3 +1,32 @@
+## 2026-12-09c — Dimensi ditentukan di menu DPL, subdimensi dipilih di proyek STEM; formulir proyek dirombak (basis: package.json 0.1.0)
+
+### Latar
+- Penetapan dimensi bertumpang tindih: menu DPL punya saklar aktif/nonaktif, tetapi menyimpan proyek STEM juga otomatis mengaktifkan dimensi yang dipilih, dan AI boleh memilih dimensi nonaktif. Pilihan dimensi di formulir proyek berupa chip kecil yang mudah terlewat, dengan subdimensi baru muncul setelah chip diklik.
+- Formulir proyek: langkah berupa tombol kecil di dalam kartu bertingkat, teks bantuan kecil, dan langkah «Penilaian» memuat «Input skor proyek» yang hanya menampilkan pesan «simpan dulu» untuk proyek baru.
+
+### Perubahan
+- **Mekanisme:** dimensi dipakai kelas ditentukan HANYA di menu DPL (saklar aktif). Menyimpan proyek tidak lagi mengubah status aktif dimensi (`TabStem.simpanForm` hanya menyimpan deskripsi level yang berubah, dengan `aktif` tetap). Bantuan AI hanya memilih dari dimensi aktif (minimal 3 dimensi aktif) dan mengabaikan saran dimensi nonaktif.
+- **Langkah «Dimensi» (menggantikan «DPL & Subdimensi»):** menampilkan semua dimensi aktif sebagai kartu berisi daftar subdimensi (dua kolom di layar lebar). Dimensi ikut proyek bila minimal satu subdimensinya dicentang; mencentang menambah dimensi, mengosongkan subdimensi terakhir mengeluarkannya. Aturan 2–4 dimensi per proyek tetap (penghitung berwarna; dimensi ke-5 ditolak dengan pesan). Dimensi nonaktif tidak tampil kecuali sudah dipakai proyek lama (tampil dengan label «nonaktif di menu DPL» agar data tidak hilang). Tautan ke menu DPL tersedia.
+- **Kerangka formulir:** bilah aksi di atas (Daftar proyek, judul, Batal, Simpan proyek; menempel di layar lebar) dan menu langkah vertikal di kiri dengan status (Identitas ✓, Dimensi n, Penilaian n aspek, Bantuan AI); di HP menjadi baris tab. Tombol Sebelumnya/Lanjut tetap di dasar isi. Teks label naik ke 13px.
+- **Langkah «Penilaian»:** blok «Input skor proyek» hanya tampil untuk proyek yang sudah tersimpan; proyek baru melihat penjelasan bahwa skor diisi lewat «Isi nilai» pada daftar.
+- **Menu DPL:** teks pengantar dan saklar disesuaikan («Hanya dimensi aktif yang bisa dipakai di Proyek STEM»; subdimensi dipilih di proyek).
+- Data tidak berubah (`dplId`, `subdimensiDpl`); proyek lama dibuka seperti sebelumnya. Tidak ada perubahan pada `firestore.rules`, Cloud Functions, atau rumus. Halaman «Isi nilai» (`ProyekStemDetail`) belum disentuh (tahap berikutnya).
+
+### Pengujian
+- `npm run build` lolos. Di Chromium headless dengan data tiruan: hanya dimensi aktif tampil (6 kartu, 18 subdimensi); penghitung 0→2 dimensi; dimensi ke-5 ditolak; mengosongkan subdimensi terakhir mengeluarkan dimensi; simpan proyek mengirim `dplId` 3 dimensi dan tidak memanggil `simpanDpl`; mode edit proyek lama menampilkan 2 dimensi terpilih; blok skor tidak tampil pada proyek baru; uji 7KAIH/Deskripsi/DPL sebelumnya tetap lulus. Belum diuji dengan data Firestore asli dan alur AI sungguhan (hanya logika penyaringan dimensi aktif yang diubah).
+
+### File
+- `src/pages/akademik/kokurikuler/TabStem.tsx`, `src/pages/akademik/kokurikuler/TabDpl.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hanya hosting.
+
+### Antiregresi
+- §Kokurikuler.DimensiDariDpl (baru)
+
+---
+
 ## 2026-12-09b — Tab DPL dibuat mudah dipahami; sidebar utama bisa diciutkan menjadi ikon (basis: package.json 0.1.0)
 
 ### Latar
