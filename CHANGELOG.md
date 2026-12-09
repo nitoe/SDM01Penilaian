@@ -1,3 +1,36 @@
+## 2026-12-10a — Tabel input skor proyek STEM: tampilan lebih rapi dan profesional (basis: package.json 0.1.0)
+
+### Latar
+- Tabel «Isi nilai» proyek STEM terlihat generik: nama aspek bergaris titik-titik, skor dan hasil otomatis bercampur tanpa pembeda, semua sel berwarna sama sehingga nilai rendah/tinggi tidak terbaca sekilas, angka rata-rata memakai titik desimal (92.25) dengan predikat menempel di bawahnya, level DPL hanya teks, dan bilah simpan melayang memakai kaca buram serta bayangan besar (menyimpang dari DESIGN.md).
+
+### Perubahan
+- **Komponen tampilan baru `kokurikuler/NilaiStemUi.tsx`** (tanpa logika/akses data): `kelasWarnaSkor`, `formatAngka`, `LencanaPredikat`, `MeterDpl`, `BilahProgres`, `Tombol`, `IkonInfo`, `IkonCentang`.
+- **`ProyekStemDetail.tsx`** (hanya bagian tabel dan bilah di atas/bawahnya):
+  - kepala dua tingkat: kelompok «Skor aspek · skala 0–100» dan «Dihitung otomatis» (kolom Rata-rata dan DPL berlatar biru muda agar jelas bukan isian); nama aspek berupa tombol dengan ikon info, mata pelajaran lama (bila ada) di bawahnya;
+  - kolom siswa: nomor urut, nama (boleh turun baris, tidak dipotong), centang hijau bila semua aspek terisi, «n/N» bila baru sebagian, «Belum disimpan» di bawah nama bila baris berubah (menggantikan titik ●);
+  - isian skor diwarnai menurut rentang: merah (D, 0–74), ambar (C), sky (B), hijau (A); isian kosong netral; panah spinner angka dihilangkan;
+  - Rata-rata memakai format Indonesia (92,25) dengan lencana predikat berwarna; level DPL tampil sebagai meter 4 segmen + nama level;
+  - baris baru «Rata kelas» (rata-rata per aspek dan rata-rata Rata-rata, dari seluruh siswa, bukan hanya yang tampil);
+  - ringkasan «n dari N siswa lengkap» dilengkapi bilah progres; tombol penyaring menampilkan keadaan aktif (`aria-pressed`); petunjuk papan ketik memakai keycap dan disembunyikan di layar kecil;
+  - mode pantauan/baca (admin): skor tampil sebagai sel berwarna, bukan isian nonaktif;
+  - kolom siswa lebih sempit di HP; bilah simpan memakai `card-soft` tanpa blur/bayangan besar dan naik di atas navigasi bawah HP.
+- Tidak ada perubahan pada data, `firestore.rules`, Cloud Functions, rumus Rata/predikat/level DPL, jalur simpan (`simpanNilaiProyek`, `simpanNilaiDpl`), fungsi AI, panel bukti foto, navigasi keyboard, tempel dari Excel, maupun halaman lain.
+
+### Pengujian
+- `npm run build` lolos. Di Chromium headless dengan data tiruan (desktop, akun AI, admin, HP 390px): warna isian per rentang, «Belum disimpan», Enter/Shift+Enter, tempel dua dimensi, penyaring membekukan baris, laci rubrik, simpan menampilkan notifikasi, tanpa galat konsol. Belum diuji dengan data Firestore asli atau AI sungguhan.
+
+### File
+- `src/pages/akademik/kokurikuler/NilaiStemUi.tsx` (baru), `src/pages/akademik/ProyekStemDetail.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hanya hosting.
+
+### Antiregresi
+- §Kokurikuler.TabelNilai (baru)
+
+---
+
 ## 2026-12-09e — Kartu proyek STEM: status dan progres penilaian, aksi utama jelas, Edit/Hapus dipindah ke menu (basis: package.json 0.1.0)
 
 ### Latar

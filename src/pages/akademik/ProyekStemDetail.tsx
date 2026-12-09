@@ -41,11 +41,20 @@ import {
   btnGhost,
   btnGhostSm,
   btnPrimary,
-  inputSempitCls,
   selectCls,
   useToast,
 } from './shared'
 import { Laci } from './kokurikuler/ui'
+import {
+  BilahProgres,
+  IkonCentang,
+  IkonInfo,
+  LencanaPredikat,
+  MeterDpl,
+  Tombol,
+  formatAngka,
+  kelasWarnaSkor,
+} from './kokurikuler/NilaiStemUi'
 
 /**
  * Halaman detail proyek STEM: input nilai instrumen (rubrik 0–100) per siswa.
@@ -515,6 +524,23 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
 
   const tampil = siswa ? (hanyaBelum ? siswa.filter((sw) => hanyaBelum.has(sw.id)) : siswa) : []
 
+  // Ringkasan tampilan (tidak disimpan): jumlah siswa lengkap dan rata-rata kelas per aspek.
+  const jumlahLengkap = siswa ? siswa.filter((sw) => lengkap(sw.id)).length : 0
+  const rataAspek = rubrik.map((r) => {
+    const nilai = (siswa ?? [])
+      .map((sw) => skor[sw.id]?.[r.id])
+      .filter((v): v is number => typeof v === 'number')
+    return {
+      id: r.id,
+      n: nilai.length,
+      rata: nilai.length ? nilai.reduce((x, y) => x + y, 0) / nilai.length : null,
+    }
+  })
+  const rataSiswaSemua = (siswa ?? [])
+    .map((sw) => rataNilaiProyek(Object.fromEntries(rubrik.map((r) => [r.id, skor[sw.id]?.[r.id] ?? null]))))
+    .filter((v): v is number => v != null)
+  const rataKelas = rataSiswaSemua.length ? rataSiswaSemua.reduce((x, y) => x + y, 0) / rataSiswaSemua.length : null
+
   return (
     <div className="space-y-5">
       <PageHeader
@@ -595,18 +621,22 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
 
       {siswa && siswa.length > 0 && rubrik.length > 0 && (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[14px] text-slate-700">
-              <b className="tabular-nums">{siswa.filter((sw) => lengkap(sw.id)).length}</b> dari {siswa.length} siswa
-              lengkap pada {rubrik.length} aspek
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <div className="min-w-[14rem] flex-1 space-y-1.5">
+              <p className="text-[14px] text-slate-700">
+                <b className="tabular-nums text-slate-900">{jumlahLengkap}</b> dari {siswa.length} siswa lengkap pada{' '}
+                {rubrik.length} aspek
+              </p>
+              <BilahProgres lengkap={jumlahLengkap} total={siswa.length} />
+            </div>
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" className={btnGhostSm} onClick={() => setRubrikBuka('semua')}>
                 Rubrik penilaian
               </button>
               <button
                 type="button"
-                className={btnGhostSm}
+                aria-pressed={hanyaBelum !== null}
+                className={`${btnGhostSm} ${hanyaBelum ? '!border-muh-300 !bg-muh-50 !text-muh-700' : ''}`}
                 onClick={() =>
                   setHanyaBelum(
                     hanyaBelum ? null : new Set(siswa.filter((sw) => !lengkap(sw.id)).map((sw) => sw.id)),
@@ -618,49 +648,72 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
             </div>
           </div>
           {bisaTulis && (
-            <p className="text-[13px] text-muted">
-              Cepat: Enter atau panah bawah pindah ke siswa berikutnya pada aspek yang sama. Angka dari Excel dapat
-              ditempel (Ctrl+V) di sel mana pun. Klik nama aspek untuk melihat rubriknya.
+            <p className="hidden flex-wrap items-center gap-x-1.5 gap-y-1.5 text-[13px] leading-relaxed text-muted md:flex">
+              <Tombol>Enter</Tombol> atau <Tombol>↓</Tombol> pindah ke siswa berikutnya pada aspek yang sama.
+              Angka dari Excel dapat ditempel (<Tombol>Ctrl</Tombol>+<Tombol>V</Tombol>) di sel mana pun. Klik nama
+              aspek untuk melihat rubriknya.
             </p>
           )}
-          <div className="overflow-x-auto rounded-xl border border-border bg-white shadow-sm">
-            <table ref={tabelRef} className="w-full min-w-[40rem] border-separate border-spacing-0 text-left text-[14px]">
-              <thead className="bg-slate-50 text-[13px] font-semibold text-slate-600">
+          <div className="card-soft overflow-x-auto">
+            <table ref={tabelRef} className="w-full min-w-[44rem] border-separate border-spacing-0 text-left text-[14px]">
+              <thead className="text-[13px] font-semibold text-slate-600">
                 <tr>
-                  <th className="sticky left-0 z-10 min-w-[10rem] border-b border-border bg-slate-50 px-3 py-2.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)]">
+                  <th
+                    rowSpan={2}
+                    className="sticky left-0 z-10 min-w-[9.5rem] border-b border-border bg-slate-50 px-2.5 py-3 align-bottom shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)] md:min-w-[14rem] md:px-4"
+                  >
                     Siswa
                   </th>
-                  {rubrik.map((r) => (
+                  <th
+                    colSpan={rubrik.length}
+                    className="border-b border-l border-border bg-slate-50 px-3 py-2 text-center"
+                  >
+                    Skor aspek <span className="font-normal text-muted">· skala 0–100</span>
+                  </th>
+                  <th
+                    colSpan={2}
+                    className="border-b border-l border-border bg-muh-50 px-3 py-2 text-center text-muh-700"
+                  >
+                    Dihitung otomatis
+                  </th>
+                  {bolehAi && bisaTulis && (
+                    <th
+                      rowSpan={2}
+                      className="min-w-[11rem] border-b border-l border-border bg-slate-50 px-2 py-2.5 text-center align-bottom"
+                    >
+                      <span className="block">Isi AI</span>
+                      <span className="mt-0.5 block text-[13px] font-normal text-muted">predikat atau bukti</span>
+                    </th>
+                  )}
+                </tr>
+                <tr>
+                  {rubrik.map((r, kolom) => (
                     <th
                       key={r.id}
-                      className="min-w-[5.5rem] border-b border-border px-2 py-2.5 text-center"
-                      title={r.mapel ? `Mapel: ${r.mapel}` : undefined}
+                      className={`min-w-[7.5rem] border-b border-border bg-slate-50 px-2 py-2 text-center align-bottom ${
+                        kolom === 0 ? 'border-l' : ''
+                      }`}
                     >
                       <button
                         type="button"
-                        className="mx-auto block max-w-[8rem] leading-snug underline decoration-dotted underline-offset-2 hover:text-muh-800"
+                        className="group/asp mx-auto flex max-w-[10rem] flex-col items-center gap-0.5 rounded-md px-1.5 py-1 text-slate-800 transition hover:bg-white hover:text-muh-700"
                         title="Lihat rubrik aspek ini"
                         onClick={() => setRubrikBuka(r.id)}
                       >
-                        {r.nama}
+                        <span className="text-center leading-snug">
+                          {r.nama}
+                          <IkonInfo className="ml-1 inline h-3.5 w-3.5 align-[-2px] text-slate-400 group-hover/asp:text-muh-600" />
+                        </span>
+                        {r.mapel && <span className="text-[12px] font-normal leading-tight text-muted">{r.mapel}</span>}
                       </button>
-                      {r.mapel && (
-                        <span className="mt-0.5 block text-[13px] font-normal text-muted">{r.mapel}</span>
-                      )}
                     </th>
                   ))}
-                  <th className="min-w-[4rem] border-b border-border px-2 py-2.5 text-center">Rata</th>
-                  <th className="min-w-[7rem] border-b border-border px-2 py-2.5 text-center">
-                    DPL otomatis
+                  <th className="min-w-[8rem] border-b border-l border-border bg-muh-50 px-2 py-2.5 text-center align-bottom">
+                    Rata-rata
                   </th>
-                  {bolehAi && bisaTulis && (
-                    <th className="min-w-[11rem] border-b border-border px-2 py-2.5 text-center">
-                      <span className="block">Isi AI</span>
-                      <span className="mt-0.5 block text-[13px] font-normal text-muted">
-                        predikat atau bukti
-                      </span>
-                    </th>
-                  )}
+                  <th className="min-w-[10rem] border-b border-border bg-muh-50 px-2 py-2.5 text-center align-bottom">
+                    DPL
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -671,55 +724,84 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
                   )
                   const level = levelDplDariNilaiStem(rata)
                   const predikat = predikatDariNilaiStem(rata)
+                  const terisi = rubrik.filter((r) => row[r.id] != null).length
+                  const noUrut = siswa.indexOf(sw) + 1
                   return (
                     <Fragment key={sw.id}>
-                    <tr
-                      className="group border-t border-border transition-colors hover:bg-slate-50/80"
-                    >
-                      <td className="sticky left-0 z-10 max-w-[12rem] truncate border-b border-border/60 bg-white px-3 py-1.5 font-medium text-slate-800 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)] group-hover:bg-slate-50/80">
-                        {sw.nama}
-                        {ubah.has(sw.id) && (
-                          <span className="ml-1.5 text-[13px] text-amber-700">●</span>
-                        )}
+                    <tr className="group transition-colors hover:bg-slate-50/70">
+                      <td className="sticky left-0 z-10 min-w-[9.5rem] border-b border-border/70 bg-white px-2.5 py-2 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)] group-hover:bg-slate-50 md:min-w-[14rem] md:px-4">
+                        <div className="flex items-center gap-2 md:gap-3">
+                          <span className="w-5 shrink-0 text-right text-[13px] tabular-nums text-muted">{noUrut}</span>
+                          <div className="min-w-0 flex-1">
+                            <span className="block font-medium leading-snug text-slate-900">{sw.nama}</span>
+                            {ubah.has(sw.id) && (
+                              <span className="mt-0.5 block text-[12px] font-medium text-amber-800">Belum disimpan</span>
+                            )}
+                          </div>
+                          {lengkap(sw.id) ? (
+                            <span className="shrink-0 text-emerald-700" title="Semua aspek sudah terisi">
+                              <IkonCentang />
+                              <span className="sr-only">Semua aspek sudah terisi</span>
+                            </span>
+                          ) : (
+                            terisi > 0 && (
+                              <span
+                                className="shrink-0 text-[12px] tabular-nums text-muted"
+                                title={`${terisi} dari ${rubrik.length} aspek terisi`}
+                              >
+                                {terisi}/{rubrik.length}
+                              </span>
+                            )
+                          )}
+                        </div>
                       </td>
                       {rubrik.map((r, kolom) => (
-                        <td key={r.id} className="border-b border-border/60 px-2 py-1.5 text-center">
-                          <input
-                            type="number"
-                            min={0}
-                            max={100}
-                            inputMode="numeric"
-                            className={`${inputSempitCls} mx-auto w-[4.25rem] text-center tabular-nums`}
-                            value={row[r.id] ?? ''}
-                            disabled={!bisaTulis}
-                            placeholder="—"
-                            data-baris={baris}
-                            data-kolom={kolom}
-                            onKeyDown={(e) => tekanSel(e, baris, kolom, tampil.length)}
-                            onPaste={(e) => tempelSel(e, baris, kolom, tampil)}
-                            onChange={(e) => setNilaiAspek(sw.id, r.id, e.target.value)}
-                          />
+                        <td
+                          key={r.id}
+                          className={`border-b border-border/70 px-2 py-2 text-center ${kolom === 0 ? 'border-l' : ''}`}
+                        >
+                          {bisaTulis ? (
+                            <input
+                              type="number"
+                              min={0}
+                              max={100}
+                              inputMode="numeric"
+                              className={`h-9 w-[4.5rem] rounded-lg border px-1 text-center text-[14px] font-medium tabular-nums outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-muh-500 focus:ring-2 focus:ring-muh-500/20 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${kelasWarnaSkor(row[r.id])}`}
+                              value={row[r.id] ?? ''}
+                              placeholder="—"
+                              aria-label={`${r.nama} — ${sw.nama}`}
+                              data-baris={baris}
+                              data-kolom={kolom}
+                              onKeyDown={(e) => tekanSel(e, baris, kolom, tampil.length)}
+                              onPaste={(e) => tempelSel(e, baris, kolom, tampil)}
+                              onChange={(e) => setNilaiAspek(sw.id, r.id, e.target.value)}
+                            />
+                          ) : (
+                            <span
+                              className={`inline-flex h-9 w-[4.5rem] items-center justify-center rounded-lg border text-[14px] font-medium tabular-nums ${kelasWarnaSkor(row[r.id])}`}
+                            >
+                              {row[r.id] ?? '—'}
+                            </span>
+                          )}
                         </td>
                       ))}
-                      <td className="border-b border-border/60 px-2 py-1.5 text-center tabular-nums text-slate-700">
-                        {rata != null ? rata : '—'}
-                        {predikat && (
-                          <span className="mt-0.5 block text-[13px] font-normal text-muted">
-                            {predikat}
-                          </span>
+                      <td className="border-b border-l border-border/70 bg-muh-50/50 px-3 py-2 text-center">
+                        {rata != null ? (
+                          <div className="flex items-center justify-center gap-2">
+                            <span className="text-[15px] font-semibold tabular-nums text-slate-900">
+                              {formatAngka(rata)}
+                            </span>
+                            <LencanaPredikat predikat={predikat} nilai={rata} />
+                          </div>
+                        ) : (
+                          <span className="text-muted">—</span>
                         )}
                       </td>
-                      <td className="border-b border-border/60 px-2 py-1.5 text-center text-[13px] text-slate-600">
-                        {level != null ? (
-                          <span className="font-medium text-slate-800">
-                            {level}. {DPL_LEVEL_LABEL[level - 1]}
-                          </span>
-                        ) : (
-                          <span className="text-muted">Belum diisi</span>
-                        )}
+                      <td className="border-b border-border/70 bg-muh-50/50 px-2 py-2 text-center">
+                        <MeterDpl level={level} />
                       </td>
                       {bolehAi && bisaTulis && (
-                        <td className="border-b border-border/60 px-2 py-1.5">
+                        <td className="border-b border-l border-border/70 px-2 py-2">
                           <div className="flex flex-col items-stretch gap-1 min-w-[10rem]">
                             <select
                               className={`${selectCls} w-full py-1 text-center text-[13px]`}
@@ -760,7 +842,7 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
                     </tr>
                       {bolehAi && bisaTulis && panelBukti === sw.id && (
                         <tr className="bg-slate-50/60">
-                          <td colSpan={rubrik.length + 4} className="border-b border-border/60 px-3 py-3">
+                          <td colSpan={rubrik.length + 4} className="border-b border-border/70 px-3 py-3">
                             <PanelBuktiStem
                               nama={sw.nama}
                               rubrik={rubrik}
@@ -783,11 +865,32 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
                   )
                 })}
               </tbody>
+              <tfoot>
+                <tr className="text-[13px] font-semibold text-slate-700">
+                  <td className="sticky left-0 z-10 bg-slate-50 px-2.5 py-2.5 text-slate-600 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)] md:px-4">
+                    <span className="pl-7 md:pl-8">Rata kelas</span>
+                  </td>
+                  {rataAspek.map((a, kolom) => (
+                    <td
+                      key={a.id}
+                      className={`bg-slate-50 px-2 py-2.5 text-center tabular-nums ${kolom === 0 ? 'border-l border-border' : ''}`}
+                      title={`${a.n} dari ${siswa.length} siswa terisi`}
+                    >
+                      {formatAngka(a.rata, 1)}
+                    </td>
+                  ))}
+                  <td className="border-l border-border bg-muh-50 px-3 py-2.5 text-center tabular-nums">
+                    {formatAngka(rataKelas, 1)}
+                  </td>
+                  <td className="bg-muh-50" />
+                  {bolehAi && bisaTulis && <td className="border-l border-border bg-slate-50" />}
+                </tr>
+              </tfoot>
             </table>
           </div>
 
           {bisaTulis && (
-            <div className="sticky bottom-3 z-20 flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-white/95 px-4 py-3 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-white/90">
+            <div className="card-soft sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 flex flex-wrap items-center gap-3 px-4 py-3 md:bottom-3">
               <button
                 type="button"
                 className={btnPrimary}

@@ -1,3 +1,16 @@
+## §Kokurikuler.TabelNilai — tampilan tabel «Isi nilai» proyek STEM (2026-12-10)
+
+1. **Perubahan tampilan tidak boleh menyentuh logika.** `setNilaiAspek`, `tempelSel`, `tekanSel`, `simpanSemua`, rumus Rata/predikat/level DPL, jalur AI, dan panel bukti foto tetap seperti §Kokurikuler.IsiNilai dan §Stem.NilaiAi. Atribut `data-baris`/`data-kolom` pada isian dan `colSpan={rubrik.length + 4}` baris panel bukti harus tetap (jumlah kolom: siswa + aspek + Rata-rata + DPL + Isi AI).
+2. **Warna = skala 4 level DESIGN.md** (merah, ambar, sky, hijau) lewat `kelasWarnaSkor`/`LencanaPredikat`/`MeterDpl`, yang memakai `levelDplDariNilaiStem` (jadi ikut `STEM_NILAI_RANGE`). Jangan menulis ambang 74/83/89 di komponen, jangan menambah warna lain, dan jangan memakai biru merek atau hijau untuk arti selain skala ini.
+3. **Mode tulis memakai `<input type="number">` tanpa spinner** (panah atas/bawah dipakai pindah baris, bukan mengubah angka); **mode baca (bukan `bisaTulis`) memakai `<span>`**, bukan isian `disabled`.
+4. **Nomor urut dihitung dari urutan `siswa` penuh** (tetap saat penyaring «Hanya yang belum lengkap» aktif); **«Rata kelas» dihitung dari seluruh siswa**, bukan dari baris yang tampil. Keduanya hanya tampilan, tidak disimpan.
+5. **Kolom «Dihitung otomatis» (Rata-rata, DPL) bersifat baca-saja** dan berlatar `bg-muh-50`; jangan dijadikan isian. Rata-rata memakai `formatAngka` (koma desimal).
+6. **Bilah simpan** memakai `card-soft`, tanpa `backdrop-blur`/bayangan besar (DESIGN.md), `sticky` (bukan `fixed`) dengan `bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-3` agar tidak tertutup navigasi bawah HP (`md:hidden` di Layout).
+7. **Petunjuk papan ketik (Enter, ↓, Ctrl+V) disembunyikan di bawah `md`** karena tidak relevan pada layar sentuh; isi petunjuknya tidak boleh dihapus di layar lebar.
+8. **`NilaiStemUi.tsx` hanya tampilan**: tanpa impor Firebase/lib data dan tanpa state penyimpanan.
+
+---
+
 ## §Kokurikuler.KartuProyek — kartu proyek STEM dengan status/progres dan menu aksi (2026-12-09)
 
 1. **Aksi utama kartu = menilai** (tombol menuju `/akademik/kokurikuler/proyek/:id?kelas=…`); «Edit» dan «Hapus» hanya di menu «⋯» (dan hanya bila `bisaTulis`). Jangan mengembalikan tombol Hapus berdampingan dengan aksi utama; konfirmasi `confirm` di `TabStem.hapus` tidak boleh dihapus.
