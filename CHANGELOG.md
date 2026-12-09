@@ -1,3 +1,34 @@
+## 2026-12-09e — Kartu proyek STEM: status dan progres penilaian, aksi utama jelas, Edit/Hapus dipindah ke menu (basis: package.json 0.1.0)
+
+### Latar
+- Kartu proyek terasa generik: tiga lencana (aspek/DPL/langkah) tidak berarti bagi guru, tombol «Isi nilai», «Edit», dan «Hapus» berjejer dengan bobot serupa (risiko salah klik «Hapus»), tanggal tampil mentah (2026-11-02 – 2026-11-06), dan tidak ada petunjuk sejauh mana proyek sudah dinilai.
+
+### Perubahan
+- **Komponen baru `kokurikuler/KartuProyek.tsx`** menggantikan markup kartu di `TabStem.tsx`:
+  - judul, tanggal berformat Indonesia («2–6 Nov 2026», «28 Okt – 3 Nov 2026»), jumlah pertemuan, aspek, dan langkah dalam satu baris;
+  - label status penilaian: Belum dinilai / Sedang dinilai / Selesai dinilai / Rubrik belum disusun;
+  - dimensi sebagai lencana berwarna dengan jumlah subdimensi (daftar subdimensi di tooltip);
+  - bilah progres «n dari N siswa lengkap» (hijau = semua aspek terisi, kuning = baru sebagian);
+  - tombol utama menyesuaikan keadaan: Mulai menilai / Lanjutkan menilai / Lihat nilai (Isi nilai bila tanpa data progres); proyek tanpa rubrik diarahkan menyusun rubrik lewat Edit;
+  - «Edit proyek» dan «Hapus proyek» dipindah ke menu «⋯» (tutup dengan Esc atau klik di luar); konfirmasi hapus tetap.
+- **`TabStem.tsx`**: efek baru memuat progres per proyek (daftar siswa + `getNilaiProyekByProyek` per proyek; hanya membaca; bila gagal kartu tetap tampil tanpa progres), dan daftar memakai `KartuProyek`.
+- Tidak ada perubahan pada data, `firestore.rules`, Cloud Functions, rumus, formulir proyek, atau halaman «Isi nilai».
+
+### Pengujian
+- `npm run build` lolos. Di Chromium headless dengan data tiruan: label status, progres 13 dari 26 siswa (5 sebagian), label tombol, format tanggal, kartu tanpa rubrik, menu aksi (buka, Esc, Edit membuka formulir, Hapus menampilkan konfirmasi), tombol utama membuka halaman «Isi nilai», tampilan HP; uji formulir dimensi sebelumnya tetap lulus. Belum diuji dengan data Firestore asli.
+
+### File
+- `src/pages/akademik/kokurikuler/KartuProyek.tsx` (baru), `src/pages/akademik/kokurikuler/TabStem.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hanya hosting.
+
+### Antiregresi
+- §Kokurikuler.KartuProyek (baru)
+
+---
+
 ## 2026-12-09d — Input skor proyek: satu tempat di halaman «Isi nilai»; rubrik sesuai kebutuhan, navigasi keyboard, penyaring, tempel dari Excel (basis: package.json 0.1.0)
 
 ### Latar

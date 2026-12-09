@@ -10,6 +10,7 @@ import type { TujuanPembelajaran } from '../../../types/akademik'
 import type { AppUser } from '../../../types/user'
 import type { SiswaTahsin } from '../../../types/tahsin'
 import { type Dpl, type ProyekStem, type RubrikAspekStem, DPL_LEVEL_LABEL, STEM_NILAI_RANGE } from '../../../types/kokurikuler'
+import KartuProyek, { type ProgresProyek } from './KartuProyek'
 import { Notice, Spinner, btnGhost, btnGhostSm, btnPrimary, btnPrimarySm, btnDangerGhostSm, inputCls, selectCls, BilahAksi } from './ui'
 
 type StemSubTab = 'identitas' | 'tujuan' | 'instrumen' | 'ai'
@@ -102,6 +103,46 @@ export default function TabStem({
   useEffect(() => {
     void muat()
   }, [muat])
+
+  // Progres penilaian per proyek untuk kartu daftar (hanya membaca; gagal = kartu tampil tanpa progres).
+  const [progres, setProgres] = useState<Record<string, ProgresProyek> | null | undefined>(undefined)
+  useEffect(() => {
+    if (!proyek) return
+    if (proyek.length === 0) {
+      setProgres({})
+      return
+    }
+    let batal = false
+    void (async () => {
+      try {
+        const [daftarSiswa, ...semuaNilai] = await Promise.all([
+          getSiswaList(kelas, { role: 'guru_akademik', kelasAmpu: [kelas] }),
+          ...proyek.map((p) => getNilaiProyekByProyek(p.id, kelas)),
+        ])
+        if (batal) return
+        const hasil: Record<string, ProgresProyek> = {}
+        proyek.forEach((p, i) => {
+          const aspek = (p.rubrik ?? []).map((r) => r.id)
+          const nilaiPerSiswa = new Map(semuaNilai[i].map((n) => [n.siswaId, n.nilai]))
+          let lengkap = 0
+          let sebagian = 0
+          for (const sw of daftarSiswa) {
+            const nilai = nilaiPerSiswa.get(sw.id)
+            const terisi = aspek.filter((id) => nilai?.[id] != null).length
+            if (aspek.length > 0 && terisi === aspek.length) lengkap++
+            else if (terisi > 0) sebagian++
+          }
+          hasil[p.id] = { total: daftarSiswa.length, lengkap, sebagian }
+        })
+        setProgres(hasil)
+      } catch {
+        if (!batal) setProgres(null)
+      }
+    })()
+    return () => {
+      batal = true
+    }
+  }, [proyek, kelas])
 
   function resetForm() {
     setEditId(null)
@@ -774,108 +815,19 @@ export default function TabStem({
           )}
 
           <ul className="space-y-4">
-            {(proyek || []).map((p) => {
-              const nScaffold = p.scaffolding?.length ?? 0
-              const nRubrik = p.rubrik?.length ?? p.daftarNilai?.length ?? 0
-              const nDpl = p.dplId?.length ?? 0
-              return (
-                <li
-                  key={p.id}
-                  className="overflow-hidden rounded-2xl border border-border/80 bg-white shadow-sm transition-shadow hover:shadow-md"
-                >
-                  <div className="p-5 sm:p-6">
-                    <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="min-w-0 flex-1 space-y-3">
-                        <div>
-                          <Link
-                            to={`/akademik/kokurikuler/proyek/${p.id}?kelas=${encodeURIComponent(kelas)}`}
-                            className="block text-[17px] font-semibold leading-snug text-slate-900 hover:text-muh-700"
-                          >
-                            {p.judul}
-                          </Link>
-                          <p className="mt-1.5 text-[13px] text-slate-500">
-                            <span className="font-medium text-slate-700">
-                              {p.jumlahPertemuan || '—'} pertemuan
-                            </span>
-                            {p.tanggalMulai ? (
-                              <>
-                                <span className="mx-1.5 text-slate-300">·</span>
-                                {p.tanggalMulai}
-                                {p.tanggalSelesai ? ` – ${p.tanggalSelesai}` : ''}
-                              </>
-                            ) : null}
-                          </p>
-                        </div>
-
-                        {p.deskripsi ? (
-                          <p className="line-clamp-2 text-[13.5px] leading-relaxed text-slate-600">
-                            {p.deskripsi}
-                          </p>
-                        ) : null}
-
-                        <div className="flex flex-wrap gap-2">
-                          <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-[13px] font-medium text-slate-700">
-                            {nRubrik} aspek
-                          </span>
-                          <span className="rounded-lg bg-muh-50 px-2.5 py-1 text-[13px] font-medium text-muh-800">
-                            {nDpl} DPL
-                          </span>
-                          {nScaffold > 0 && (
-                            <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-[13px] font-medium text-slate-700">
-                              {nScaffold} langkah
-                            </span>
-                          )}
-                        </div>
-
-                        {p.dplId.length > 0 && (
-                          <div className="flex flex-wrap gap-1.5">
-                            {p.dplId.map((id) => {
-                              const d = (dpl || []).find((x) => x.id === id)
-                              if (!d) return null
-                              const sub = subdimensiProyekUntukDpl(p, d)
-                              const jumlah = sub.length > 0 ? sub.length : daftarNamaSubdimensi(d.nama).length
-                              return (
-                                <span
-                                  key={id}
-                                  title={sub.length > 0 ? sub.join(', ') : 'Seluruh subdimensi'}
-                                  className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[13px] text-slate-700"
-                                >
-                                  {d.nama} · {jumlah} subdimensi
-                                </span>
-                              )
-                            })}
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="flex shrink-0 flex-col gap-2 sm:items-end">
-                        <Link
-                          to={`/akademik/kokurikuler/proyek/${p.id}?kelas=${encodeURIComponent(kelas)}`}
-                          className={`${btnPrimary} text-center`}
-                        >
-                          Isi nilai
-                        </Link>
-                        {bisaTulis && (
-                          <div className="flex flex-wrap gap-2">
-                            <button type="button" className={btnGhostSm} onClick={() => bukaFormEdit(p)}>
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              className={btnDangerGhostSm}
-                              disabled={sibuk}
-                              onClick={() => void hapus(p.id)}
-                            >
-                              Hapus
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </li>
-              )
-            })}
+            {(proyek || []).map((p) => (
+              <KartuProyek
+                key={p.id}
+                p={p}
+                dpl={dpl || []}
+                kelas={kelas}
+                progres={progres === null ? null : progres?.[p.id]}
+                bisaTulis={bisaTulis}
+                sibuk={sibuk}
+                onEdit={() => bukaFormEdit(p)}
+                onHapus={() => void hapus(p.id)}
+              />
+            ))}
           </ul>
 
         </>

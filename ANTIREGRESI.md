@@ -1,3 +1,12 @@
+## §Kokurikuler.KartuProyek — kartu proyek STEM dengan status/progres dan menu aksi (2026-12-09)
+
+1. **Aksi utama kartu = menilai** (tombol menuju `/akademik/kokurikuler/proyek/:id?kelas=…`); «Edit» dan «Hapus» hanya di menu «⋯» (dan hanya bila `bisaTulis`). Jangan mengembalikan tombol Hapus berdampingan dengan aksi utama; konfirmasi `confirm` di `TabStem.hapus` tidak boleh dihapus.
+2. **Progres penilaian bersifat tampilan saja**: dihitung di `TabStem` dari `getNilaiProyekByProyek` + daftar siswa, «lengkap» = semua aspek rubrik proyek terisi. Kegagalan memuat progres tidak boleh menghalangi daftar proyek (kartu tampil tanpa progres). Jangan memindahkan penulisan nilai ke komponen ini.
+3. **Proyek tanpa rubrik** menampilkan «Rubrik belum disusun» dan petunjuk ke Edit; tombolnya tetap bisa membuka halaman «Isi nilai».
+4. **Format tanggal** lewat `rentangTanggal`; bila format bukan `yyyy-mm-dd` tampilkan apa adanya (jangan membuang data lama).
+
+---
+
 ## §Kokurikuler.IsiNilai — input skor proyek hanya di halaman «Isi nilai» (2026-12-09)
 
 1. **Skor proyek hanya diisi di `ProyekStemDetail`** (`/akademik/kokurikuler/proyek/:id`). Formulir proyek (`TabStem`) tidak boleh memuat tabel skor atau memanggil `simpanNilaiProyek`; ia hanya merancang rubrik dan menampilkan kartu ringkasan dengan tautan ke halaman itu. Alasan: menyimpan skor dari formulir tidak memperbarui level DPL (`simpanNilaiDpl`) dan tidak punya Rata/predikat/AI/bukti.
