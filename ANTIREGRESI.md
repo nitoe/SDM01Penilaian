@@ -1,3 +1,13 @@
+## §Kokurikuler.IsiNilai — input skor proyek hanya di halaman «Isi nilai» (2026-12-09)
+
+1. **Skor proyek hanya diisi di `ProyekStemDetail`** (`/akademik/kokurikuler/proyek/:id`). Formulir proyek (`TabStem`) tidak boleh memuat tabel skor atau memanggil `simpanNilaiProyek`; ia hanya merancang rubrik dan menampilkan kartu ringkasan dengan tautan ke halaman itu. Alasan: menyimpan skor dari formulir tidak memperbarui level DPL (`simpanNilaiDpl`) dan tidak punya Rata/predikat/AI/bukti.
+2. **Rubrik (deskripsi rentang) harus tersedia di tempat menilai**: laci rubrik di halaman «Isi nilai» (klik nama aspek atau «Rubrik penilaian»). Pemetaan `STEM_NILAI_RANGE[i]` ↔ `deskripsiRentang[i]` sama dengan editor aspek di formulir.
+3. **Navigasi keyboard**: sel skor memakai `data-baris`/`data-kolom`; Enter/↓ ke siswa berikutnya, Shift+Enter/↑ ke sebelumnya pada aspek yang sama (panah atas/bawah sengaja tidak mengubah angka).
+4. **Tempel dari spreadsheet hanya mengisi layar** (menandai siswa berubah), tidak menyimpan; angka di luar 0–100 atau bukan angka dilewati dan dilaporkan; satu nilai tanpa tab/baris baru tidak dicegat; baris/kolom berlebih diabaikan. Penyimpanan tetap lewat «Simpan nilai» (jalur yang sama: `simpanNilaiProyek` lalu `simpanNilaiDpl`).
+5. **Penyaring «Hanya yang belum lengkap»** membekukan daftar siswa saat dinyalakan; jangan mengubahnya menjadi penyaring yang dihitung ulang terus-menerus (baris hilang saat nilai diketik).
+
+---
+
 ## §Kokurikuler.DimensiDariDpl — dimensi ditentukan di menu DPL, subdimensi di proyek STEM (2026-12-09)
 
 1. **Satu penentu dimensi:** status aktif dimensi hanya diubah di menu DPL (saklar). `TabStem.simpanForm` TIDAK boleh mengaktifkan/menonaktifkan dimensi; ia hanya boleh menyimpan deskripsi level yang berubah dengan `aktif` tetap (`aktif: d.aktif`).

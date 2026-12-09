@@ -1,3 +1,33 @@
+## 2026-12-09d — Input skor proyek: satu tempat di halaman «Isi nilai»; rubrik sesuai kebutuhan, navigasi keyboard, penyaring, tempel dari Excel (basis: package.json 0.1.0)
+
+### Latar
+- Tabel skor di langkah «Penilaian» formulir proyek menduplikasi halaman «Isi nilai» (`/akademik/kokurikuler/proyek/:id`) dan lebih lemah: tanpa Rata/level DPL otomatis, AI, atau foto bukti (menyimpan skor di formulir tidak memperbarui level DPL). Ruangnya sempit (di balik sidebar, menu Kokurikuler, menu langkah, dan panel rubrik) sehingga kolom terpotong, dan bercampur dengan edit aspek rubrik (risiko salah klik «Hapus»). Rubrik (deskripsi rentang) hanya ada di formulir, bukan di halaman tempat menilai.
+
+### Perubahan
+- **Formulir proyek (`TabStem.tsx`)**: langkah «Penilaian» hanya untuk merancang rubrik. Tabel skor, panel «Rubrik cepat», dan tombol «Simpan skor» dihapus; untuk proyek tersimpan tampil kartu «Skor siswa» (n dari N siswa lengkap pada m aspek) dengan tombol «Buka halaman Isi nilai». Props `judul`, `periode`, `toast` panel itu dihapus karena tidak terpakai.
+- **Halaman «Isi nilai» (`ProyekStemDetail.tsx`)**:
+  - klik nama aspek di judul kolom membuka laci rubrik aspek itu (rentang 0–74 D … 90–100 A beserta deskripsinya); tombol «Rubrik penilaian» membuka semua aspek;
+  - Enter / panah bawah pindah ke siswa berikutnya pada aspek yang sama, Shift+Enter / panah atas ke sebelumnya;
+  - penghitung «n dari N siswa lengkap» dan tombol «Hanya yang belum lengkap» (daftar dibekukan saat dinyalakan agar baris tidak hilang saat mengetik);
+  - tempel dari Excel/spreadsheet (beberapa angka dipisah baris/tab) di sel mana pun: mengisi ke bawah menurut siswa yang tampil dan ke kanan menurut aspek; angka desimal koma dibulatkan; yang bukan angka 0–100 dilewati; baris/kolom berlebih diabaikan; hasilnya dilaporkan lewat notifikasi. Hanya mengisi layar, tersimpan lewat «Simpan nilai». Menempel satu nilai memakai perilaku bawaan;
+  - teks tabel dan keterangan dinaikkan (12–12,5px → 13–14px).
+- Fungsi AI, foto bukti, rumus Rata/predikat/level DPL, dan jalur simpan (`simpanNilaiProyek`, `simpanNilaiDpl`) tidak diubah. Tidak ada perubahan pada `firestore.rules`, Cloud Functions, atau struktur data.
+
+### Pengujian
+- `npm run build` lolos. Di Chromium headless dengan data tiruan: penghitung progres; laci rubrik per aspek dan semua aspek; Enter/panah; tempel kolom, tempel dua dimensi dengan nilai tidak valid dan desimal koma, tempel satu nilai tidak dicegat; simpan menampilkan notifikasi; penyaring hidup/mati; formulir menampilkan kartu ringkasan tanpa tabel dan tautannya membuka halaman «Isi nilai»; uji formulir dimensi, 7KAIH, Deskripsi, dan DPL sebelumnya tetap lulus. Belum diuji dengan data Firestore asli, AI sungguhan, atau foto bukti.
+
+### File
+- `src/pages/akademik/kokurikuler/TabStem.tsx`, `src/pages/akademik/ProyekStemDetail.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hanya hosting.
+
+### Antiregresi
+- §Kokurikuler.IsiNilai (baru)
+
+---
+
 ## 2026-12-09c — Dimensi ditentukan di menu DPL, subdimensi dipilih di proyek STEM; formulir proyek dirombak (basis: package.json 0.1.0)
 
 ### Latar

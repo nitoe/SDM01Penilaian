@@ -5,11 +5,11 @@ import { getMapelList, getTPList } from '../../../lib/akademik'
 import { tingkatanDariKelas } from '../../../lib/akademikRumus'
 import { capaianDimensiPadaLevel, daftarNamaSubdimensi, getAlurDimensi } from '../../../lib/alurDplSd'
 import { bolehGenerateAi, generateStemAi, type ProviderAi } from '../../../lib/generateAi'
-import { getDplByKelas, getNilaiProyekByProyek, getProyekStemByKelas, hapusProyekStem, pastikanDplBaku, simpanDpl, simpanNilaiProyek, simpanProyekStem, subdimensiProyekUntukDpl } from '../../../lib/kokurikuler'
+import { getDplByKelas, getNilaiProyekByProyek, getProyekStemByKelas, hapusProyekStem, pastikanDplBaku, simpanDpl, simpanProyekStem, subdimensiProyekUntukDpl } from '../../../lib/kokurikuler'
 import type { TujuanPembelajaran } from '../../../types/akademik'
 import type { AppUser } from '../../../types/user'
 import type { SiswaTahsin } from '../../../types/tahsin'
-import { type Dpl, type ProyekStem, type RubrikAspekStem, DPL_LEVEL_LABEL, STEM_NILAI_RANGE, predikatDariNilaiStem } from '../../../types/kokurikuler'
+import { type Dpl, type ProyekStem, type RubrikAspekStem, DPL_LEVEL_LABEL, STEM_NILAI_RANGE } from '../../../types/kokurikuler'
 import { Notice, Spinner, btnGhost, btnGhostSm, btnPrimary, btnPrimarySm, btnDangerGhostSm, inputCls, selectCls, BilahAksi } from './ui'
 
 type StemSubTab = 'identitas' | 'tujuan' | 'instrumen' | 'ai'
@@ -673,11 +673,8 @@ export default function TabStem({
                 rubrik={rubrik}
                 setRubrik={setRubrik}
                 editId={editId}
-                judul={judul}
                 kelas={kelas}
-                periode={periode}
                 bisaTulis={bisaTulis}
-                toast={toast}
               />
               )}
               {subTab === 'ai' && bolehAi && (
@@ -992,25 +989,17 @@ function InstrumenPenilaianPanel({
   rubrik,
   setRubrik,
   editId,
-  judul,
   kelas,
-  periode,
   bisaTulis,
-  toast,
 }: {
   rubrik: RubrikAspekStem[]
   setRubrik: (v: RubrikAspekStem[] | ((prev: RubrikAspekStem[]) => RubrikAspekStem[])) => void
   editId: string | null
-  judul: string
   kelas: string
-  periode: { tahunAjaran: string; semester: '1' | '2' }
   bisaTulis: boolean
-  toast: { show: (m: string, err?: boolean) => void }
 }) {
   const [siswa, setSiswa] = useState<SiswaTahsin[] | null>(null)
   const [nilaiMap, setNilaiMap] = useState<Record<string, Record<string, number | null>>>({})
-  const [tampilRubrik, setTampilRubrik] = useState(true)
-  const [sibukNilai, setSibukNilai] = useState(false)
   const [editAspekId, setEditAspekId] = useState<string | null>(null)
 
   useEffect(() => {
@@ -1063,50 +1052,10 @@ function InstrumenPenilaianPanel({
     setEditAspekId(id)
   }
 
-  async function simpanSemuaNilai() {
-    if (!editId) {
-      toast.show('Simpan proyek dulu (tab Identitas/Tujuan) sebelum mengisi skor.', true)
-      return
-    }
-    if (!rubrik.length) {
-      toast.show('Tambah minimal satu aspek rubrik.', true)
-      return
-    }
-    setSibukNilai(true)
-    try {
-      const list = siswa || []
-      for (const s of list) {
-        const nilai = nilaiMap[s.id] || {}
-        await simpanNilaiProyek({
-          proyekStemId: editId,
-          siswaId: s.id,
-          kelas,
-          semester: periode.semester,
-          tahunAjaran: periode.tahunAjaran,
-          nilai,
-        })
-      }
-      toast.show('Skor proyek tersimpan.')
-    } catch (e) {
-      console.error(e)
-      toast.show(e instanceof Error ? e.message : 'Gagal menyimpan skor.', true)
-    } finally {
-      setSibukNilai(false)
-    }
-  }
-
-  function setNilaiSiswa(siswaId: string, aspekId: string, raw: string) {
-    const trimmed = raw.trim()
-    let v: number | null = null
-    if (trimmed !== '') {
-      const n = Math.round(Number(trimmed))
-      if (Number.isFinite(n)) v = Math.max(0, Math.min(100, n))
-    }
-    setNilaiMap((m) => ({
-      ...m,
-      [siswaId]: { ...(m[siswaId] || {}), [aspekId]: v },
-    }))
-  }
+  /** Siswa yang semua aspeknya sudah bernilai (hanya untuk ringkasan; input skor di halaman «Isi nilai»). */
+  const jmlLengkap = (siswa || []).filter(
+    (s) => rubrik.length > 0 && rubrik.every((r) => nilaiMap[s.id]?.[r.id] != null),
+  ).length
 
   return (
     <div className="space-y-4">
@@ -1188,135 +1137,26 @@ function InstrumenPenilaianPanel({
         </ul>
       </div>
 
-      {/* Tabel nilai + rubrik samping: hanya untuk proyek yang sudah tersimpan */}
+      {/* Input skor ada di halaman «Isi nilai» (satu tempat untuk menilai, dengan Rata, level DPL, AI, dan bukti) */}
       {editId ? (
-      <div>
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[14px] font-semibold text-slate-800">
-            Input skor proyek {judul ? `· ${judul}` : ''}
+        <div className="rounded-xl border border-border bg-slate-50/60 px-4 py-4">
+          <p className="text-[15px] font-semibold text-slate-900">Skor siswa</p>
+          <p className="mt-1 text-[14px] leading-relaxed text-slate-600">
+            {siswa === null
+              ? 'Memuat…'
+              : `${jmlLengkap} dari ${siswa.length} siswa sudah lengkap pada ${rubrik.length} aspek. `}
+            Skor diisi di halaman khusus; di sana level DPL ikut terisi otomatis dari rata-rata skor.
           </p>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              className={btnGhostSm}
-              onClick={() => setTampilRubrik((v) => !v)}
-            >
-              {tampilRubrik ? 'Sembunyikan rubrik' : 'Tampilkan rubrik'}
-            </button>
-            {bisaTulis && editId && (
-              <button
-                type="button"
-                className={btnPrimarySm}
-                disabled={sibukNilai || !rubrik.length}
-                onClick={() => void simpanSemuaNilai()}
-              >
-                {sibukNilai ? 'Menyimpan…' : 'Simpan skor'}
-              </button>
-            )}
-          </div>
+          <Link
+            to={`/akademik/kokurikuler/proyek/${editId}?kelas=${encodeURIComponent(kelas)}`}
+            className={`${btnPrimary} mt-3 inline-block`}
+          >
+            Buka halaman Isi nilai →
+          </Link>
+          <p className="mt-2 text-[13px] text-muted">
+            Simpan dulu perubahan rubrik di formulir ini; membuka halaman itu meninggalkan formulir.
+          </p>
         </div>
-
-        {!editId && (
-          <Notice tone="warn">
-            Simpan proyek terlebih dahulu agar skor per siswa dapat disimpan.
-          </Notice>
-        )}
-
-        {editId && rubrik.length > 0 && (
-          <div className={`grid gap-3 ${tampilRubrik ? 'lg:grid-cols-[1fr_280px]' : ''}`}>
-            <div className="overflow-x-auto rounded-lg border border-border">
-              <table className="min-w-full text-left text-[13px]">
-                <thead className="bg-slate-50 text-[12px] font-semibold text-slate-600">
-                  <tr>
-                    <th className="sticky left-0 bg-slate-50 px-2 py-2">Siswa</th>
-                    {rubrik.map((a) => (
-                      <th key={a.id} className="whitespace-nowrap px-2 py-2">
-                        {a.nama}
-                      </th>
-                    ))}
-                    <th className="px-2 py-2">Rata-rata</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(siswa || []).map((s) => {
-                    const row = nilaiMap[s.id] || {}
-                    const nums = rubrik
-                      .map((a) => row[a.id])
-                      .filter((v): v is number => typeof v === 'number')
-                    const avg =
-                      nums.length > 0
-                        ? Math.round(nums.reduce((a, b) => a + b, 0) / nums.length)
-                        : null
-                    return (
-                      <tr key={s.id} className="border-t border-border">
-                        <td className="sticky left-0 bg-white px-2 py-1.5 font-medium text-slate-800">
-                          {s.nama}
-                        </td>
-                        {rubrik.map((a) => (
-                          <td key={a.id} className="px-1 py-1">
-                            <input
-                              type="number"
-                              min={0}
-                              max={100}
-                              className={`${inputCls} w-16 px-1.5 py-1 text-center`}
-                              value={row[a.id] ?? ''}
-                              disabled={!bisaTulis}
-                              onChange={(e) => setNilaiSiswa(s.id, a.id, e.target.value)}
-                              title={predikatDariNilaiStem(row[a.id]) || ''}
-                            />
-                          </td>
-                        ))}
-                        <td className="px-2 py-1.5 text-slate-600">
-                          {avg != null ? (
-                            <span>
-                              {avg}
-                              <span className="ml-1 text-[12px] text-muted">
-                                {predikatDariNilaiStem(avg)}
-                              </span>
-                            </span>
-                          ) : (
-                            '—'
-                          )}
-                        </td>
-                      </tr>
-                    )
-                  })}
-                  {siswa && siswa.length === 0 && (
-                    <tr>
-                      <td colSpan={rubrik.length + 2} className="px-2 py-3 text-muted">
-                        Belum ada data siswa di kelas ini.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            {tampilRubrik && (
-              <aside className="max-h-[480px] space-y-2 overflow-y-auto rounded-lg border border-muh-200 bg-muh-50/40 p-3">
-                <p className="text-[12px] font-semibold uppercase tracking-wide text-muh-800">
-                  Rubrik cepat
-                </p>
-                {rubrik.map((a) => (
-                  <div key={a.id} className="rounded-md border border-border bg-white p-2">
-                    <p className="text-[13px] font-semibold text-slate-800">{a.nama}</p>
-                    <ul className="mt-1 space-y-1 text-[12px] text-slate-600">
-                      {STEM_NILAI_RANGE.map((r, i) => (
-                        <li key={r.label}>
-                          <span className="font-semibold text-slate-700">
-                            {r.min}–{r.maks} {r.label}:
-                          </span>{' '}
-                          {a.deskripsiRentang[i] || '—'}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </aside>
-            )}
-          </div>
-        )}
-      </div>
       ) : (
         <p className="text-[14px] leading-relaxed text-slate-600">
           Skor per siswa diisi lewat tombol «Isi nilai» pada daftar proyek, setelah proyek ini disimpan.

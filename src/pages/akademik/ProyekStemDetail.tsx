@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { PageHeader } from '../../components/ui'
 import { kelasSaya } from '../../lib/kelasSaya'
@@ -45,6 +45,7 @@ import {
   selectCls,
   useToast,
 } from './shared'
+import { Laci } from './kokurikuler/ui'
 
 /**
  * Halaman detail proyek STEM: input nilai instrumen (rubrik 0–100) per siswa.
@@ -82,6 +83,12 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
   const [sibukBukti, setSibukBukti] = useState<string | null>(null)
   const [galatBukti, setGalatBukti] = useState('')
   const [kualitasAi, setKualitasAi] = useState<KualitasAiStem>('seimbang')
+  // Rubrik sesuai kebutuhan: id aspek, 'semua', atau null (tertutup).
+  const [rubrikBuka, setRubrikBuka] = useState<string | null>(null)
+  // Penyaring «hanya yang belum lengkap»: daftar siswa pada saat penyaring dinyalakan (agar baris tidak
+  // menghilang saat nilainya sedang diketik).
+  const [hanyaBelum, setHanyaBelum] = useState<Set<string> | null>(null)
+  const tabelRef = useRef<HTMLTableElement>(null)
   const [hasilBukti, setHasilBukti] = useState<Record<string, HasilNilaiProyekBuktiAi>>({})
 
   const periode = useMemo(
@@ -230,6 +237,88 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
     }
   }
 
+
+  const lengkap = (siswaId: string) => rubrik.length > 0 && rubrik.every((r) => skor[siswaId]?.[r.id] != null)
+
+  function fokusSel(baris: number, kolom: number) {
+    const el = tabelRef.current?.querySelector<HTMLInputElement>(
+      `input[data-baris="${baris}"][data-kolom="${kolom}"]`,
+    )
+    if (el) {
+      el.focus()
+      el.select()
+    }
+  }
+
+  /** Enter / panah bawah: siswa berikutnya pada aspek yang sama; Shift+Enter / panah atas: sebelumnya. */
+  function tekanSel(e: KeyboardEvent<HTMLInputElement>, baris: number, kolom: number, jumlahBaris: number) {
+    const mundur = (e.key === 'Enter' && e.shiftKey) || e.key === 'ArrowUp'
+    const maju = (e.key === 'Enter' && !e.shiftKey) || e.key === 'ArrowDown'
+    if (!mundur && !maju) return
+    e.preventDefault()
+    const tujuan = baris + (mundur ? -1 : 1)
+    if (tujuan >= 0 && tujuan < jumlahBaris) fokusSel(tujuan, kolom)
+  }
+
+  /**
+   * Tempel dari spreadsheet: beberapa angka (dipisah baris/tab) mengisi sel mulai dari sel yang aktif, ke
+   * bawah menurut siswa yang tampil dan ke kanan menurut aspek. Hanya mengisi layar; tersimpan setelah Simpan.
+   * Satu nilai saja memakai perilaku tempel bawaan.
+   */
+  function tempelSel(e: ClipboardEvent<HTMLInputElement>, baris: number, kolom: number, daftar: SiswaTahsin[]) {
+    const teks = e.clipboardData.getData('text')
+    if (!/[\t\n\r]/.test(teks.trim())) return
+    e.preventDefault()
+    const barisTeks = teks.replace(/\r/g, '').split('\n')
+    while (barisTeks.length && barisTeks[barisTeks.length - 1].trim() === '') barisTeks.pop()
+    const isi: [string, string, number][] = []
+    let dilewati = 0
+    let lebihBaris = 0
+    let lebihKolom = 0
+    barisTeks.forEach((rb, i) => {
+      const sw = daftar[baris + i]
+      if (!sw) {
+        lebihBaris++
+        return
+      }
+      rb.split('\t').forEach((tok, j) => {
+        const asp = rubrik[kolom + j]
+        if (!asp) {
+          lebihKolom++
+          return
+        }
+        const s = tok.trim().replace(',', '.')
+        if (s === '') return
+        const n = Number(s)
+        if (!Number.isFinite(n) || n < 0 || n > 100) {
+          dilewati++
+          return
+        }
+        isi.push([sw.id, asp.id, Math.round(n)])
+      })
+    })
+    if (isi.length > 0) {
+      setSkor((prev) => {
+        const next = { ...prev }
+        for (const [sid, aid, v] of isi) next[sid] = { ...(next[sid] || {}), [aid]: v }
+        return next
+      })
+      setUbah((prev) => {
+        const next = new Set(prev)
+        for (const [sid] of isi) next.add(sid)
+        return next
+      })
+    }
+    const catatan = [
+      dilewati ? `${dilewati} dilewati (bukan angka 0–100)` : '',
+      lebihBaris ? `${lebihBaris} baris melebihi jumlah siswa diabaikan` : '',
+      lebihKolom ? `${lebihKolom} kolom melebihi jumlah aspek diabaikan` : '',
+    ].filter(Boolean)
+    toast.show(
+      `Tempel: ${isi.length} nilai terisi${catatan.length ? `; ${catatan.join('; ')}` : ''}. Tekan Simpan untuk menyimpan.`,
+      isi.length === 0,
+    )
+  }
 
   async function isiNilaiAi(siswaId: string, namaSiswa: string) {
     if (!bolehAi || !bisaTulis) {
@@ -424,6 +513,8 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
     )
   }
 
+  const tampil = siswa ? (hanyaBelum ? siswa.filter((sw) => hanyaBelum.has(sw.id)) : siswa) : []
+
   return (
     <div className="space-y-5">
       <PageHeader
@@ -446,7 +537,7 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
 
       {/* Ringkasan proyek */}
       <section className="card-soft space-y-2 p-4">
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-muted">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted">
           <span>{proyek.jumlahPertemuan || '—'} pertemuan</span>
           {proyek.tanggalMulai && (
             <span>
@@ -462,8 +553,8 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
         )}
         {dplProyek.length > 0 && (
           <div className="space-y-1 pt-1">
-            <p className="text-[12px] text-muted">DPL diamati (level terisi otomatis dari rata-rata skor):</p>
-            <ul className="space-y-0.5 text-[12px] text-slate-700">
+            <p className="text-[13px] text-muted">DPL diamati (level terisi otomatis dari rata-rata skor):</p>
+            <ul className="space-y-0.5 text-[13px] text-slate-700">
               {dplProyek.map((d) => {
                 const sub = subdimensiProyekUntukDpl(proyek, d)
                 return (
@@ -480,10 +571,10 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
           </div>
         )}
         <details className="pt-1">
-          <summary className="cursor-pointer text-[12px] font-medium text-muh-700 hover:text-muh-800">
+          <summary className="cursor-pointer text-[13px] font-medium text-muh-700 hover:text-muh-800">
             Cara baca skor &amp; level DPL
           </summary>
-          <p className="mt-2 text-[12px] leading-relaxed text-slate-600">
+          <p className="mt-2 text-[13px] leading-relaxed text-slate-600">
             Skala instrumen:{' '}
             {STEM_NILAI_RANGE.map((r) => `${r.min}–${r.maks} ${r.label}`).join(' · ')}.
             Rata-rata skor otomatis mengisi level DPL:{' '}
@@ -504,9 +595,37 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
 
       {siswa && siswa.length > 0 && rubrik.length > 0 && (
         <>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-[14px] text-slate-700">
+              <b className="tabular-nums">{siswa.filter((sw) => lengkap(sw.id)).length}</b> dari {siswa.length} siswa
+              lengkap pada {rubrik.length} aspek
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" className={btnGhostSm} onClick={() => setRubrikBuka('semua')}>
+                Rubrik penilaian
+              </button>
+              <button
+                type="button"
+                className={btnGhostSm}
+                onClick={() =>
+                  setHanyaBelum(
+                    hanyaBelum ? null : new Set(siswa.filter((sw) => !lengkap(sw.id)).map((sw) => sw.id)),
+                  )
+                }
+              >
+                {hanyaBelum ? 'Tampilkan semua siswa' : 'Hanya yang belum lengkap'}
+              </button>
+            </div>
+          </div>
+          {bisaTulis && (
+            <p className="text-[13px] text-muted">
+              Cepat: Enter atau panah bawah pindah ke siswa berikutnya pada aspek yang sama. Angka dari Excel dapat
+              ditempel (Ctrl+V) di sel mana pun. Klik nama aspek untuk melihat rubriknya.
+            </p>
+          )}
           <div className="overflow-x-auto rounded-xl border border-border bg-white shadow-sm">
-            <table className="w-full min-w-[40rem] border-separate border-spacing-0 text-left text-[12.5px]">
-              <thead className="bg-slate-50 text-[12px] font-semibold text-slate-600">
+            <table ref={tabelRef} className="w-full min-w-[40rem] border-separate border-spacing-0 text-left text-[14px]">
+              <thead className="bg-slate-50 text-[13px] font-semibold text-slate-600">
                 <tr>
                   <th className="sticky left-0 z-10 min-w-[10rem] border-b border-border bg-slate-50 px-3 py-2.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)]">
                     Siswa
@@ -517,9 +636,16 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
                       className="min-w-[5.5rem] border-b border-border px-2 py-2.5 text-center"
                       title={r.mapel ? `Mapel: ${r.mapel}` : undefined}
                     >
-                      <span className="mx-auto block max-w-[7rem] leading-snug">{r.nama}</span>
+                      <button
+                        type="button"
+                        className="mx-auto block max-w-[8rem] leading-snug underline decoration-dotted underline-offset-2 hover:text-muh-800"
+                        title="Lihat rubrik aspek ini"
+                        onClick={() => setRubrikBuka(r.id)}
+                      >
+                        {r.nama}
+                      </button>
                       {r.mapel && (
-                        <span className="mt-0.5 block text-[12px] font-normal text-muted">{r.mapel}</span>
+                        <span className="mt-0.5 block text-[13px] font-normal text-muted">{r.mapel}</span>
                       )}
                     </th>
                   ))}
@@ -530,7 +656,7 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
                   {bolehAi && bisaTulis && (
                     <th className="min-w-[11rem] border-b border-border px-2 py-2.5 text-center">
                       <span className="block">Isi AI</span>
-                      <span className="mt-0.5 block text-[12px] font-normal text-muted">
+                      <span className="mt-0.5 block text-[13px] font-normal text-muted">
                         predikat atau bukti
                       </span>
                     </th>
@@ -538,7 +664,7 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
                 </tr>
               </thead>
               <tbody>
-                {siswa.map((sw) => {
+                {tampil.map((sw, baris) => {
                   const row = skor[sw.id] || {}
                   const rata = rataNilaiProyek(
                     Object.fromEntries(rubrik.map((r) => [r.id, row[r.id] ?? null])),
@@ -553,10 +679,10 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
                       <td className="sticky left-0 z-10 max-w-[12rem] truncate border-b border-border/60 bg-white px-3 py-1.5 font-medium text-slate-800 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)] group-hover:bg-slate-50/80">
                         {sw.nama}
                         {ubah.has(sw.id) && (
-                          <span className="ml-1.5 text-[12px] text-amber-700">●</span>
+                          <span className="ml-1.5 text-[13px] text-amber-700">●</span>
                         )}
                       </td>
-                      {rubrik.map((r) => (
+                      {rubrik.map((r, kolom) => (
                         <td key={r.id} className="border-b border-border/60 px-2 py-1.5 text-center">
                           <input
                             type="number"
@@ -567,6 +693,10 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
                             value={row[r.id] ?? ''}
                             disabled={!bisaTulis}
                             placeholder="—"
+                            data-baris={baris}
+                            data-kolom={kolom}
+                            onKeyDown={(e) => tekanSel(e, baris, kolom, tampil.length)}
+                            onPaste={(e) => tempelSel(e, baris, kolom, tampil)}
                             onChange={(e) => setNilaiAspek(sw.id, r.id, e.target.value)}
                           />
                         </td>
@@ -574,12 +704,12 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
                       <td className="border-b border-border/60 px-2 py-1.5 text-center tabular-nums text-slate-700">
                         {rata != null ? rata : '—'}
                         {predikat && (
-                          <span className="mt-0.5 block text-[12px] font-normal text-muted">
+                          <span className="mt-0.5 block text-[13px] font-normal text-muted">
                             {predikat}
                           </span>
                         )}
                       </td>
-                      <td className="border-b border-border/60 px-2 py-1.5 text-center text-[12px] text-slate-600">
+                      <td className="border-b border-border/60 px-2 py-1.5 text-center text-[13px] text-slate-600">
                         {level != null ? (
                           <span className="font-medium text-slate-800">
                             {level}. {DPL_LEVEL_LABEL[level - 1]}
@@ -592,7 +722,7 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
                         <td className="border-b border-border/60 px-2 py-1.5">
                           <div className="flex flex-col items-stretch gap-1 min-w-[10rem]">
                             <select
-                              className={`${selectCls} w-full py-1 text-center text-[12px]`}
+                              className={`${selectCls} w-full py-1 text-center text-[13px]`}
                               value={predikatAi[sw.id] ?? ''}
                               disabled={sibukAi != null}
                               aria-label={`Predikat AI — ${sw.nama}`}
@@ -609,7 +739,7 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
                             </select>
                             <button
                               type="button"
-                              className={`${btnGhostSm} w-full !px-1.5 !py-1 text-[12px]`}
+                              className={`${btnGhostSm} w-full !px-1.5 !py-1 text-[13px]`}
                               disabled={sibukAi != null || !(predikatAi[sw.id] || '').trim()}
                               title="Isi skor aspek dari predikat lewat Gemini (tanpa bukti)"
                               onClick={() => void isiNilaiAi(sw.id, sw.nama)}
@@ -618,7 +748,7 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
                             </button>
                             <button
                               type="button"
-                              className={`${btnGhostSm} w-full !px-1.5 !py-1 text-[12px]`}
+                              className={`${btnGhostSm} w-full !px-1.5 !py-1 text-[13px]`}
                               title="Unggah foto bukti karya dan nilai lewat Gemini"
                               onClick={() => void bukaPanelBukti(sw.id)}
                             >
@@ -680,7 +810,7 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
                   Batalkan
                 </button>
               )}
-              <p className="min-w-0 flex-1 text-[12px] leading-snug text-muted">
+              <p className="min-w-0 flex-1 text-[13px] leading-snug text-muted">
                 {ubah.size > 0
                   ? 'Ada perubahan belum disimpan. Menyimpan juga mengisi level DPL dari rata-rata skor.'
                   : 'Ubah skor di tabel, lalu simpan. Level DPL terisi otomatis dari rata-rata.'}
@@ -692,6 +822,34 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
           )}
         </>
       )}
+
+      <Laci
+        buka={rubrikBuka !== null}
+        onTutup={() => setRubrikBuka(null)}
+        judul={rubrikBuka === 'semua' ? 'Rubrik penilaian' : 'Rubrik aspek'}
+      >
+        <div className="space-y-6">
+          {(rubrikBuka === 'semua' ? rubrik : rubrik.filter((r) => r.id === rubrikBuka)).map((r) => (
+            <section key={r.id}>
+              <h3 className="text-[16px] font-semibold text-slate-900">{r.nama}</h3>
+              <ul className="mt-2 space-y-2">
+                {STEM_NILAI_RANGE.map((rg, i) => (
+                  <li
+                    key={rg.label}
+                    className="rounded-lg border border-border bg-white px-3.5 py-2.5 text-[14px] leading-relaxed text-slate-700"
+                  >
+                    <span className="font-semibold text-slate-900">
+                      {rg.min}–{rg.maks} {rg.label}
+                    </span>
+                    {': '}
+                    {r.deskripsiRentang[i] || <span className="text-muted">belum ada deskripsi</span>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </Laci>
 
       {toast.node}
     </div>
@@ -726,10 +884,10 @@ function PanelBuktiStem(props: {
   const jumlah = foto?.length ?? 0
   const penuh = jumlah >= MAKS_FOTO_BUKTI_STEM
   return (
-    <div className="space-y-3 text-[12.5px]">
+    <div className="space-y-3 text-[14px]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-semibold text-slate-800">Bukti karya — {nama}</p>
-        <p className="text-[12px] text-muted">
+        <p className="text-[13px] text-muted">
           {jumlah}/{MAKS_FOTO_BUKTI_STEM} foto. Foto dikompres otomatis; pastikan karya dan tulisan terlihat jelas.
         </p>
       </div>
@@ -746,7 +904,7 @@ function PanelBuktiStem(props: {
               />
               <button
                 type="button"
-                className="absolute right-1 top-1 rounded bg-white/90 px-1.5 text-[12px] font-semibold text-rose-700 shadow"
+                className="absolute right-1 top-1 rounded bg-white/90 px-1.5 text-[13px] font-semibold text-rose-700 shadow"
                 disabled={mukaSibuk}
                 aria-label={`Hapus bukti ${f.slot}`}
                 onClick={() => props.onHapus(f.slot)}
@@ -758,7 +916,7 @@ function PanelBuktiStem(props: {
         </div>
       )}
       {foto && foto.length === 0 && (
-        <p className="text-[12px] text-muted">Belum ada foto bukti untuk siswa ini.</p>
+        <p className="text-[13px] text-muted">Belum ada foto bukti untuk siswa ini.</p>
       )}
 
       <div className="flex flex-wrap items-center gap-2">
@@ -779,7 +937,7 @@ function PanelBuktiStem(props: {
           />
         </label>
         <select
-          className={`${selectCls} py-1 text-[12px]`}
+          className={`${selectCls} py-1 text-[13px]`}
           value={props.kualitas}
           disabled={mukaSibuk}
           aria-label="Tingkat mutu analisis AI"
@@ -819,28 +977,28 @@ function PanelBuktiStem(props: {
                   {a.dinilaiAi && a.skor != null ? (
                     <span className="tabular-nums font-semibold text-slate-900">{a.skor}</span>
                   ) : (
-                    <span className="text-[12px] text-amber-700">tidak dinilai AI — isi manual</span>
+                    <span className="text-[13px] text-amber-700">tidak dinilai AI — isi manual</span>
                   )}
                   {a.keyakinan && a.dinilaiAi && (
-                    <span className="text-[12px] text-muted">keyakinan {a.keyakinan}</span>
+                    <span className="text-[13px] text-muted">keyakinan {a.keyakinan}</span>
                   )}
                   {a.perluDicek && (
-                    <span className="rounded bg-amber-100 px-1.5 text-[12px] font-medium text-amber-800">
+                    <span className="rounded bg-amber-100 px-1.5 text-[13px] font-medium text-amber-800">
                       perlu Anda periksa
                     </span>
                   )}
                 </div>
-                <p className="text-[12px] leading-relaxed text-slate-600">
+                <p className="text-[13px] leading-relaxed text-slate-600">
                   {a.dinilaiAi ? a.alasan : a.catatanMode}
                 </p>
                 {a.penyesuaian.length > 0 && (
-                  <p className="text-[12px] text-muted">{a.penyesuaian.join(' ')}</p>
+                  <p className="text-[13px] text-muted">{a.penyesuaian.join(' ')}</p>
                 )}
               </li>
             ))}
           </ul>
           {(hasil.kekuatan.length > 0 || hasil.poinPerbaikan.length > 0) && (
-            <div className="grid gap-2 text-[12px] text-slate-600 sm:grid-cols-2">
+            <div className="grid gap-2 text-[13px] text-slate-600 sm:grid-cols-2">
               {hasil.kekuatan.length > 0 && (
                 <div>
                   <p className="font-semibold text-slate-700">Kekuatan karya</p>
@@ -872,7 +1030,7 @@ function PanelBuktiStem(props: {
             >
               Terapkan skor ke kolom nilai
             </button>
-            <p className="text-[12px] text-muted">
+            <p className="text-[13px] text-muted">
               {hasil.jumlahFoto} foto dianalisis
               {hasil.biaya ? ` · taksiran biaya ± Rp ${hasil.biaya.rp.toLocaleString('id-ID')}` : ''}
               {hasil.model ? ` · ${hasil.model}` : ''}. Skor baru tersimpan setelah tombol Simpan nilai proyek.
