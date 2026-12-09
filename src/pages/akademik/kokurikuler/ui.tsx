@@ -50,13 +50,19 @@ export function Notice({
  */
 export function Bantuan({
   judul = 'Petunjuk',
+  buka = false,
+  onUbah,
   children,
 }: {
   judul?: string
+  /** Terbuka saat pertama tampil (untuk penjelasan yang perlu dibaca guru yang baru mengenal fiturnya). */
+  buka?: boolean
+  /** Dipanggil saat guru membuka/menutup lipatan. */
+  onUbah?: (buka: boolean) => void
   children: ReactNode
 }) {
   return (
-    <details className="rounded-lg border border-border bg-white px-4 py-2.5 text-[13px] leading-relaxed text-slate-600">
+    <details open={buka} onToggle={(e) => onUbah?.(e.currentTarget.open)} className="rounded-lg border border-border bg-white px-4 py-2.5 text-[13px] leading-relaxed text-slate-600">
       <summary className="cursor-pointer select-none text-[13px] font-medium text-muh-700 hover:text-muh-800">
         {judul}
       </summary>

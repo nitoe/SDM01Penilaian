@@ -1,3 +1,31 @@
+## 2026-12-09b — Tab DPL dibuat mudah dipahami; sidebar utama bisa diciutkan menjadi ikon (basis: package.json 0.1.0)
+
+### Latar
+- Editor DPL sulit dipahami: empat kotak teks setinggi dua baris memotong teks 300–500 karakter, kalimat alur digabung « · » menjadi satu paragraf, isinya menduplikasi panel «Alur kompetensi» di atasnya, dan catatan «hanya referensi» tidak menjelaskan fungsinya. Menurut wali kelas, deskripsi level DPL belum pernah dipakai dan hampir semua guru belum mengenal alur kompetensi.
+- Ruang layar kerja ingin diperluas: sidebar utama perlu bisa disembunyikan/ditampilkan dan hanya menampilkan ikon.
+
+### Perubahan
+- **Tab DPL (`kokurikuler/TabDpl.tsx`)**: bagian pengantar «Apa itu DPL dan alur kompetensi?» (terbuka sampai guru menutupnya; pilihan diingat di peramban) berisi tiga langkah kerja guru. Dimensi dipilih lewat deretan chip (dropdown di layar sempit) dengan penanda aktif/nonaktif. Detail satu dimensi: saklar «Dipakai di kelas ini» (menyimpan langsung lewat `simpanDpl`), tabel alur kompetensi (baris = subdimensi, kolom = Berkembang / Cakap / Mahir; kartu di layar sempit). «Pengaturan lanjutan» (terlipat) memuat deskripsi level sebagai butir baca-saja bila dimensi ada di alur resmi (tombol «Isi ulang dari alur»), kotak teks yang tinggi menyesuaikan bila dimensi di luar alur, ganti nama, dan «Hapus dimensi». Tombol massal «Isi yang kosong / Timpa semua dari alur» dipindah ke «Pengaturan lanjutan untuk semua dimensi».
+- **`kokurikuler/ui.tsx`**: `Bantuan` mendapat prop `buka` dan `onUbah`.
+- **Sidebar utama (`Layout.tsx`)**: tombol «Sembunyikan menu» menciutkan sidebar desktop (232px → 68px): hanya logo, ikon menu dengan tooltip, avatar inisial akun, dan ikon Keluar. Pilihan disimpan di `localStorage` (`sdm01-sidebar-ciut`; gagal baca/tulis = diam). Layar HP dan navigasi bawah tidak berubah. `Icon.tsx`: ikon baru `panel`.
+- Tidak ada perubahan pada `firestore.rules`, Cloud Functions, struktur data, atau rumus.
+
+### Pengujian
+- `npm run build` lolos. Di Chromium headless dengan data tiruan: sidebar ciut/terbuka (232 ↔ 68px), pilihan bertahan setelah muat ulang; pindah dimensi, tabel alur, saklar aktif menampilkan «DPL tersimpan.», pengantar yang ditutup bertahan, Pengaturan lanjutan; uji interaksi 7KAIH/Deskripsi sebelumnya tetap lulus. Belum diuji dengan data Firestore asli.
+
+### File
+- `src/pages/akademik/kokurikuler/TabDpl.tsx`, `src/pages/akademik/kokurikuler/ui.tsx`
+- `src/components/Layout.tsx`, `src/components/Icon.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hanya hosting.
+
+### Antiregresi
+- §Kokurikuler.TabDpl, §Layout.SidebarCiut (baru)
+
+---
+
 ## 2026-12-09a — Kokurikuler: menu samping lokal, rute per bagian, 7KAIH dan Deskripsi Rapor lebih lega (basis: package.json 0.1.0)
 
 ### Latar

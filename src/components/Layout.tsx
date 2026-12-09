@@ -46,6 +46,8 @@ function sectionTitle(pathname: string, admin: boolean): string {
   return 'Beranda'
 }
 
+const KUNCI_SIDEBAR_CIUT = 'sdm01-sidebar-ciut'
+
 const TANGGAL = new Intl.DateTimeFormat('id-ID', {
   weekday: 'long',
   day: 'numeric',
@@ -53,9 +55,10 @@ const TANGGAL = new Intl.DateTimeFormat('id-ID', {
   year: 'numeric',
 })
 
-const sideLink = ({ isActive }: { isActive: boolean }) =>
+const sideLink = (ciut: boolean) => ({ isActive }: { isActive: boolean }) =>
   [
-    'relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13.5px] font-medium transition-colors',
+    'relative flex items-center rounded-lg py-2.5 text-[13.5px] font-medium transition-colors',
+    ciut ? 'justify-center px-0' : 'gap-3 px-3',
     isActive
       ? 'bg-muh-50 text-muh-800 before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-full before:bg-muh-600'
       : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900',
@@ -72,6 +75,25 @@ export default function Layout({ profile }: LayoutProps) {
   const { pathname } = useLocation()
   const { periode, daftar, setPeriodeId, isAdmin } = usePeriode()
   const [laporanBaru, setLaporanBaru] = useState(0)
+  // Sidebar desktop bisa diciutkan menjadi ikon saja; pilihan diingat di peramban (gagal baca/tulis = diam).
+  const [ciut, setCiut] = useState(() => {
+    try {
+      return localStorage.getItem(KUNCI_SIDEBAR_CIUT) === '1'
+    } catch {
+      return false
+    }
+  })
+  function gantiCiut() {
+    setCiut((v) => {
+      const baru = !v
+      try {
+        localStorage.setItem(KUNCI_SIDEBAR_CIUT, baru ? '1' : '0')
+      } catch {
+        /* penyimpanan peramban tidak tersedia: pilihan hanya berlaku untuk sesi ini */
+      }
+      return baru
+    })
+  }
 
   // Lonceng admin: jumlah laporan baru. Disegarkan tiap pindah halaman; gagal = diam (tidak mengganggu).
   useEffect(() => {
@@ -126,57 +148,107 @@ export default function Layout({ profile }: LayoutProps) {
   return (
     <div className="flex min-h-full bg-surface-2 md:p-2 print:bg-white print:p-0">
       <div className="app-shell flex min-h-full w-full bg-white md:min-h-[calc(100vh-1.5rem)] md:overflow-clip md:border md:border-border print:rounded-none print:border-0 print:shadow-none">
-        {/* Sidebar desktop */}
-        <aside className="sticky top-0 hidden h-screen w-[232px] shrink-0 flex-col border-r border-border bg-white px-3.5 py-4 md:flex md:h-[calc(100vh-1.5rem)] print:hidden">
-          <Link to="/" className="flex items-center gap-2.5 px-1.5 no-underline">
-            <img src="/favicon-32.png" alt="" className="h-8 w-8 rounded-lg" />
-            <div className="min-w-0 leading-tight">
-              <div className="truncate text-[14px] font-semibold text-slate-900">
-                SDM 01 Kukusan
-              </div>
-              <div className="text-[11px] text-muted">Sistem Penilaian</div>
-            </div>
-          </Link>
-
-          <nav className="mt-6 flex-1 space-y-0.5">
-            <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Menu
-            </p>
-            {visible.map((i) => (
-              <NavLink key={i.to} to={i.to} end={i.end} className={sideLink}>
-                <Icon name={i.icon} />
-                {i.label}
-              </NavLink>
-            ))}
-          </nav>
-
+        {/* Sidebar desktop (bisa diciutkan: ikon saja) */}
+        <aside
+          className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-white py-4 transition-[width] duration-200 md:flex md:h-[calc(100vh-1.5rem)] print:hidden ${
+            ciut ? 'w-[68px] px-2.5' : 'w-[232px] px-3.5'
+          }`}
+        >
           <Link
-            to="/profil"
-            className="hero-banner block rounded-[var(--radius-card)] p-3.5 text-white no-underline transition hover:opacity-95"
-            title="Pengaturan akun — ubah nama & password"
+            to="/"
+            className={`flex items-center gap-2.5 no-underline ${ciut ? 'justify-center' : 'px-1.5'}`}
+            title={ciut ? 'SDM 01 Kukusan · Sistem Penilaian' : undefined}
           >
-            <p className="text-[11px] text-muh-100/85">Masuk sebagai</p>
-            <p className="mt-0.5 truncate text-[13px] font-semibold">
-              {profile.nama}
-              {profile.gelar ? `, ${profile.gelar}` : ''}
-            </p>
-            <p className="mt-0.5 text-[11px] text-muh-100/85">
-              {ROLE_LABEL[profile.role]}
-              {ringkasKelas(profile) ? ` · ${ringkasKelas(profile)}` : ''}
-            </p>
-            <p className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-muh-100/90">
-              <Icon name="key" className="h-3.5 w-3.5" />
-              Pengaturan akun
-            </p>
+            <img src="/favicon-32.png" alt="" className="h-8 w-8 rounded-lg" />
+            {!ciut && (
+              <div className="min-w-0 leading-tight">
+                <div className="truncate text-[14px] font-semibold text-slate-900">
+                  SDM 01 Kukusan
+                </div>
+                <div className="text-[11px] text-muted">Sistem Penilaian</div>
+              </div>
+            )}
           </Link>
 
           <button
             type="button"
+            onClick={gantiCiut}
+            aria-expanded={!ciut}
+            aria-label={ciut ? 'Tampilkan menu samping' : 'Sembunyikan menu samping'}
+            title={ciut ? 'Tampilkan menu samping' : 'Sembunyikan menu samping'}
+            className={`mt-4 flex items-center rounded-lg py-2 text-[13px] font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 ${
+              ciut ? 'justify-center px-0' : 'gap-3 px-3'
+            }`}
+          >
+            <Icon name="panel" />
+            {!ciut && 'Sembunyikan menu'}
+          </button>
+
+          <nav className="mt-3 flex-1 space-y-0.5">
+            {ciut ? (
+              <div className="mx-2 mb-2 border-t border-border" aria-hidden="true" />
+            ) : (
+              <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                Menu
+              </p>
+            )}
+            {visible.map((i) => (
+              <NavLink
+                key={i.to}
+                to={i.to}
+                end={i.end}
+                className={sideLink(ciut)}
+                title={ciut ? i.label : undefined}
+                aria-label={ciut ? i.label : undefined}
+              >
+                <Icon name={i.icon} />
+                {!ciut && i.label}
+              </NavLink>
+            ))}
+          </nav>
+
+          {ciut ? (
+            <Link
+              to="/profil"
+              className="hero-banner mx-auto flex h-10 w-10 items-center justify-center rounded-full text-[13px] font-semibold text-white no-underline transition hover:opacity-95"
+              title={`${profile.nama} · Pengaturan akun`}
+              aria-label="Pengaturan akun"
+            >
+              {initials}
+            </Link>
+          ) : (
+            <Link
+              to="/profil"
+              className="hero-banner block rounded-[var(--radius-card)] p-3.5 text-white no-underline transition hover:opacity-95"
+              title="Pengaturan akun — ubah nama & password"
+            >
+              <p className="text-[11px] text-muh-100/85">Masuk sebagai</p>
+              <p className="mt-0.5 truncate text-[13px] font-semibold">
+                {profile.nama}
+                {profile.gelar ? `, ${profile.gelar}` : ''}
+              </p>
+              <p className="mt-0.5 text-[11px] text-muh-100/85">
+                {ROLE_LABEL[profile.role]}
+                {ringkasKelas(profile) ? ` · ${ringkasKelas(profile)}` : ''}
+              </p>
+              <p className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-muh-100/90">
+                <Icon name="key" className="h-3.5 w-3.5" />
+                Pengaturan akun
+              </p>
+            </Link>
+          )}
+
+          <button
+            type="button"
             onClick={handleLogout}
-            className="mt-2 flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13.5px] font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+            title={ciut ? 'Keluar' : undefined}
+            aria-label={ciut ? 'Keluar' : undefined}
+            className={`mt-2 flex items-center rounded-lg py-2.5 text-[13.5px] font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 ${
+              ciut ? 'justify-center px-0' : 'gap-3 px-3'
+            }`}
           >
             <Icon name="logout" />
-            Keluar
+            {!ciut && 'Keluar'}
           </button>
         </aside>
 

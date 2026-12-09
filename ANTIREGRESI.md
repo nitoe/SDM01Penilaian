@@ -1,3 +1,23 @@
+## §Kokurikuler.TabDpl — halaman penjelas dengan alur kompetensi; deskripsi level bukan isian utama (2026-12-09)
+
+1. **Pengantar «Apa itu DPL dan alur kompetensi?» tetap ada** dan terbuka bagi guru yang belum menutupnya: guru umumnya belum mengenal DPL dan alur. Jangan menghapusnya atau menggantinya dengan catatan «hanya referensi».
+2. **Alur resmi ditampilkan sebagai tabel** (subdimensi × Berkembang/Cakap/Mahir), bukan kotak teks. Teks alur tidak boleh lagi muncul sebagai textarea pendek yang memotong isi.
+3. **Deskripsi level (`levelDeskripsi`) bukan isian utama.** Bila dimensi ada di alur (`getAlurDimensi`), tampil baca-saja sebagai butir di «Pengaturan lanjutan» dengan tombol «Isi ulang dari alur»; hanya dimensi di luar alur yang memakai kotak teks (tingginya menyesuaikan isi). Data dan jalur simpan (`simpanDpl`, `isiDeskripsiDplDariAlur`) tidak berubah; `TabStem` tetap membaca `levelDeskripsi` untuk teks bawaan level dan katalog AI.
+4. **Saklar aktif langsung menyimpan** lewat `simpanDpl` dengan nilai tersimpan (nama, level, subdimensi tidak ikut berubah). Subdimensi yang diamati tetap dipilih per proyek di Proyek STEM (§Kokurikuler.SubdimensiProyek), bukan di tab ini.
+5. **Ganti nama dan Hapus hanya di «Pengaturan lanjutan»**; ganti nama dapat memutus kaitan ke alur karena pencocokan alur memakai nama dimensi.
+6. **Pilih dimensi lewat chip (layar lebar) atau dropdown (sempit)**, bukan kolom ketiga di samping menu Kokurikuler dan sidebar: tiga kolom membuat tabel alur terpotong.
+
+---
+
+## §Layout.SidebarCiut — sidebar utama bisa diciutkan menjadi ikon (2026-12-09)
+
+1. **Hanya sidebar desktop (md ke atas).** Navigasi bawah di HP tidak berubah. Perubahan ada di `Layout.tsx`; halaman lain tidak boleh bergantung pada lebar sidebar (232px atau 68px).
+2. **Keadaan ciut disimpan di `localStorage` (`sdm01-sidebar-ciut`)** dan semua akses dibungkus try/catch; gagal = sidebar tetap berfungsi (hanya tidak diingat).
+3. **Mode ikon tetap dapat dipakai penuh:** setiap tautan memiliki `title` dan `aria-label`, avatar akun menuju `/profil`, dan tombol Keluar tetap ada. Isi mode terbuka (teks menu, kartu «Masuk sebagai», label Keluar) tidak boleh berubah saat menambah fitur mode ikon.
+4. **Tombol pengatur memakai `aria-expanded`** dan label «Sembunyikan/Tampilkan menu samping».
+
+---
+
 ## §Kokurikuler.MenuSamping — menu samping lokal, rute per bagian, konfirmasi perubahan (2026-12-09)
 
 1. **Navigasi Kokurikuler = menu samping lokal + rute**, bukan `Tabs`. Bagian: `dpl`, `stem`, `7kaih`, `deskripsi` pada `/akademik/kokurikuler/:bagian?` (kosong = `stem`). Jangan menambah submenu ke sidebar global (`Layout.tsx`) dan jangan mengembalikan baris tab di layar lebar; di layar sempit menu tampil sebagai baris tab.
