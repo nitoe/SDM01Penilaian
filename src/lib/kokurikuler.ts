@@ -776,6 +776,20 @@ export async function getNilaiProyekByProyek(
   return s.docs.map((d) => dariDocNilaiProyek(d.id, d.data() as Record<string, unknown>))
 }
 
+/** Rapikan skor: kosong/NaN → null, selain itu bulatkan dan jepit ke 0–100. Dipakai semua jalur simpan skor proyek. */
+function bersihkanSkorProyek(nilai: Record<string, number | null>): Record<string, number | null> {
+  const bersih: Record<string, number | null> = {}
+  for (const [k, v] of Object.entries(nilai)) {
+    if (v === null || v === undefined || (typeof v === 'number' && Number.isNaN(v))) {
+      bersih[k] = null
+    } else {
+      const n = Math.round(Number(v))
+      if (Number.isFinite(n)) bersih[k] = Math.max(0, Math.min(100, n))
+    }
+  }
+  return bersih
+}
+
 export async function simpanNilaiProyek(input: {
   proyekStemId: string
   siswaId: string
@@ -785,15 +799,6 @@ export async function simpanNilaiProyek(input: {
   nilai: Record<string, number | null>
 }): Promise<void> {
   const id = idNilaiProyek(input.proyekStemId, input.siswaId)
-  const bersih: Record<string, number | null> = {}
-  for (const [k, v] of Object.entries(input.nilai)) {
-    if (v === null || v === undefined || (typeof v === 'number' && Number.isNaN(v))) {
-      bersih[k] = null
-    } else {
-      const n = Math.round(Number(v))
-      if (Number.isFinite(n)) bersih[k] = Math.max(0, Math.min(100, n))
-    }
-  }
   await setDoc(
     doc(db, 'nilai_proyek_stem', id),
     {
@@ -803,9 +808,79 @@ export async function simpanNilaiProyek(input: {
       tingkatan: tingkatanDariKelas(input.kelas),
       semester: input.semester,
       tahunAjaran: input.tahunAjaran,
-      nilai: bersih,
+      nilai: bersihkanSkorProyek(input.nilai),
       updatedAt: serverTimestamp(),
     },
     { merge: true },
   )
+}
+
+/** Satu siswa pada simpan massal: skor aspek + level DPL (opsional) yang ikut diperbarui. */
+export interface ItemSimpanNilaiProyek {
+  siswaId: string
+  nilai: Record<string, number | null>
+  dpl: { dplId: string; level: LevelDpl; deskripsi: string }[]
+}
+
+/** Batas operasi per batch Firestore adalah 500; sisakan ruang. */
+const BATAS_OP_BATCH_STEM = 400
+
+/**
+ * Simpan skor proyek + level DPL banyak siswa sekaligus lewat `writeBatch`.
+ * Satu permintaan jaringan per batch (biasanya satu untuk satu kelas) dan atomik per batch, menggantikan
+ * puluhan `setDoc` berurutan yang rawan terputus di jaringan lambat (sebagian tersimpan, sebagian tidak).
+ * Dokumen identik dengan `simpanNilaiProyek` + `simpanNilaiDpl` (ID deterministik, isi sama), jadi aman
+ * diulang bila koneksi terputus. Tidak menyentuh koleksi lain.
+ */
+export async function simpanNilaiProyekBanyak(input: {
+  proyekStemId: string
+  kelas: string
+  semester: Semester
+  tahunAjaran: string
+  items: ItemSimpanNilaiProyek[]
+}): Promise<void> {
+  const tingkatan = tingkatanDariKelas(input.kelas)
+  let batch = writeBatch(db)
+  let ops = 0
+  const komit = async () => {
+    if (ops === 0) return
+    await batch.commit()
+    batch = writeBatch(db)
+    ops = 0
+  }
+  for (const it of input.items) {
+    // Satu siswa (skor + semua DPL-nya) selalu di batch yang sama.
+    if (ops + 1 + it.dpl.length > BATAS_OP_BATCH_STEM) await komit()
+    batch.set(
+      doc(db, 'nilai_proyek_stem', idNilaiProyek(input.proyekStemId, it.siswaId)),
+      {
+        proyekStemId: input.proyekStemId,
+        siswaId: it.siswaId,
+        kelas: input.kelas,
+        tingkatan,
+        semester: input.semester,
+        tahunAjaran: input.tahunAjaran,
+        nilai: bersihkanSkorProyek(it.nilai),
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true },
+    )
+    ops++
+    for (const d of it.dpl) {
+      batch.set(doc(db, 'kokurikuler', idNilaiDpl(input.proyekStemId, it.siswaId, d.dplId)), {
+        siswaId: it.siswaId,
+        dplId: d.dplId,
+        kelas: input.kelas,
+        tingkatan,
+        semester: input.semester,
+        tahunAjaran: input.tahunAjaran,
+        proyekStemId: input.proyekStemId,
+        level: d.level,
+        deskripsi: potong(d.deskripsi, BATAS_NILAI_DPL_DESKRIPSI),
+        updatedAt: serverTimestamp(),
+      })
+      ops++
+    }
+  }
+  await komit()
 }

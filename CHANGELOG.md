@@ -1,3 +1,34 @@
+## 2026-12-10c — Simpan nilai proyek STEM: satu batch, tanpa muat ulang, galat yang jujur (basis: package.json 0.1.0)
+
+### Latar
+- Menyimpan skor proyek STEM «sering menimbulkan galat» padahal nilai ternyata tersimpan (terlihat setelah halaman di-refresh). Konsol menampilkan `Listen/channel … 400`, `Write/channel … TYPE=terminate … ERR_CONNECTION_TIMED_OUT`, dan `Refused to apply style … MIME type ('text/html')`.
+- Penyebab di kode: `simpanSemua` menulis **berurutan** (`await` satu per satu) satu dokumen skor + satu dokumen DPL per DPL untuk setiap siswa yang berubah (± 100–150 permintaan untuk satu kelas). Di jaringan sekolah yang putus-sambung, satu permintaan yang terputus menghentikan perulangan (sebagian siswa tersimpan, sebagian tidak) dan menampilkan «Gagal menyimpan». Setelah semua tersimpan, `muat()` memuat ulang halaman; bila pemuatan ulang itu gagal karena koneksi, `catch` mengosongkan proyek sehingga muncul «Proyek tidak dapat dibuka» — padahal data sudah tersimpan.
+- Galat konsol `Listen 400` dan `terminate … TIMED_OUT` berasal dari lapisan jaringan SDK Firestore (sesi stream ditutup/diulang) dan tidak dapat ditangkap aplikasi; yang bisa diperbaiki adalah kerentanan jalur simpan terhadapnya. Galat CSS `text/html` berarti tab masih memakai versi lama setelah deploy (file `index-CDv6sFDJ.css` sudah tidak ada di hosting); cukup muat ulang keras (Ctrl+Shift+R).
+
+### Perubahan
+- **`kokurikuler.ts`**: fungsi baru `simpanNilaiProyekBanyak` menyimpan skor + level DPL semua siswa yang berubah lewat `writeBatch` (satu permintaan per kelas; paling banyak 400 operasi per batch, satu siswa tidak dipecah antar batch). Dokumen yang ditulis identik dengan `simpanNilaiProyek` + `simpanNilaiDpl` (ID deterministik, isi sama), jadi aman diulang. Normalisasi skor dipusatkan di `bersihkanSkorProyek` (dipakai juga `simpanNilaiProyek`). `simpanNilaiProyek` dan `simpanNilaiDpl` tetap diekspor dan tidak berubah perilakunya.
+- **`ProyekStemDetail.tsx`**:
+  - `simpanSemua` menyusun semua siswa lalu memanggil `simpanNilaiProyekBanyak` satu kali, dengan batas tunggu 30 detik.
+  - Setelah berhasil, halaman **tidak memuat ulang**: layar sudah berisi nilai yang disimpan; hanya penanda «Belum disimpan» yang dibersihkan.
+  - Pesan galat dibedakan: `permission-denied` (izin/rules), melebihi 30 detik (server lambat; nilai tetap di layar dan mungkin sudah masuk), dan koneksi terganggu. Pada semua galat, nilai di layar dan penanda «Belum disimpan» dipertahankan sehingga «Simpan» dapat ditekan lagi dengan aman.
+  - `muat()` yang gagal setelah halaman pernah termuat (mis. tombol «Batalkan» saat koneksi buruk) hanya menampilkan pemberitahuan; halaman dan nilai di layar tidak dikosongkan.
+- Tidak ada perubahan pada `firestore.rules`, indeks, Cloud Functions, rumus Rata/predikat/level DPL, jalur AI, panel bukti foto, navigasi keyboard, tempel dari Excel, tampilan tabel, maupun `src/lib/firebase.ts` (auto-detect long polling tetap).
+
+### Pengujian
+- `npm run build` (tsc + vite) lolos. Belum diuji dengan Firestore asli: setelah deploy, simpan nilai satu kelas penuh (± 30 siswa, 3–4 DPL), pastikan toast sukses tanpa «Proyek tidak dapat dibuka», lalu refresh dan bandingkan nilai serta level DPL.
+
+### File
+- `src/lib/kokurikuler.ts`, `src/pages/akademik/ProyekStemDetail.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hanya hosting.
+
+### Antiregresi
+- §Kokurikuler.SimpanBatch (baru); butir 4 §Kokurikuler.IsiNilai diperbarui
+
+---
+
 ## 2026-12-10b — 7KAIH: menu «Isi semua» per kolom diganti menu kustom (basis: package.json 0.1.0)
 
 ### Latar

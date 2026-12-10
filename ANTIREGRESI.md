@@ -1,3 +1,16 @@
+## §Kokurikuler.SimpanBatch — simpan skor proyek STEM: satu batch, tanpa muat ulang, galat jujur (2026-12-10)
+
+1. **`ProyekStemDetail.simpanSemua` menyimpan lewat `simpanNilaiProyekBanyak` (satu `writeBatch` per kelas)**, bukan perulangan `await simpanNilaiProyek` + `await simpanNilaiDpl` per siswa. Jangan kembali ke penulisan berurutan: di jaringan sekolah yang putus-sambung ia menyisakan simpanan setengah jadi dan memicu «Gagal menyimpan» padahal sebagian data sudah masuk.
+2. **Isi dokumen tidak berubah**: `nilai_proyek_stem/{proyekStemId}_{siswaId}` (merge) dan `kokurikuler/{proyekStemId}__{siswaId}__{dplId}` (ganti utuh) dengan field yang sama seperti `simpanNilaiProyek`/`simpanNilaiDpl`. Keduanya tetap diekspor; bila field dokumen berubah, ubah ketiga fungsi bersamaan dan periksa `firestore.rules` (`nilai_proyek_stem`, `kokurikuler`).
+3. **Batch ≤ 400 operasi, satu siswa (skor + semua DPL-nya) tidak dipecah antar batch.** Rules membaca `users/{uid}` lewat `get()` yang di-cache per permintaan, jadi batch tidak melewati batas panggilan akses; jangan menambah `get()`/`exists()` ke jalur ini tanpa menghitung ulang (batas 20 per batch).
+4. **Setelah simpan berhasil jangan memanggil `muat()`**: layar sudah memuat nilai yang disimpan, dan muat ulang yang gagal karena koneksi pernah membuat halaman tampak galat padahal data tersimpan. Cukup `setUbah(new Set())`.
+5. **`muat()` yang gagal setelah proyek ini pernah termuat tidak boleh memanggil `setProyek(null)`** (dijaga `dimuatUntuk`); hanya tampilkan `galat`. Muat pertama yang gagal tetap menampilkan halaman «Proyek tidak dapat dibuka».
+6. **Pada galat simpan, `ubah` dan `skor` dipertahankan** sehingga tombol Simpan dapat diulang (ID deterministik → aman). Pesan galat dibedakan: `permission-denied`, melebihi `BATAS_WAKTU_SIMPAN_MS` (30 detik; penulisan tetap diantrekan SDK dan mungkin sudah masuk), dan koneksi terganggu. Jangan menyamakan ketiganya dan jangan menulis «gagal» untuk kasus waktu habis seolah data pasti belum masuk.
+7. **`src/lib/firebase.ts` tetap `experimentalAutoDetectLongPolling: true`.** Galat konsol `Listen/channel … 400` dan `Write/channel … terminate … ERR_CONNECTION_TIMED_OUT` datang dari SDK dan tidak ditangkap aplikasi; jangan «memperbaikinya» dengan menangkap/menyembunyikan atau memaksa long polling untuk semua pengguna tanpa pengujian di jaringan sekolah.
+8. Galat konsol `Refused to apply style … MIME type ('text/html')` pada `/assets/index-*.css` berarti tab memakai build lama setelah deploy; bukan galat kode. `firebase.json` (rewrite `**` → `index.html`, `index.html` no-cache, `/assets/**` immutable) tidak diubah.
+
+---
+
 ## §Kokurikuler.MenuIsiKolom — menu «Isi semua» di kepala kolom tabel 7KAIH (2026-12-10)
 
 1. **Pengisian massal kolom hanya lewat `MenuIsiKolom`**, yang memanggil `Tab7Kaih.aturKolom(kebiasaanId, level | null)`. Jangan kembali ke `<select>` bawaan di kepala kolom. Logika `aturKolom` (menimpa seluruh kolom, hanya siswa yang nilainya berubah ditandai berubah, tidak menyimpan) tidak boleh dipindah ke komponen menu.
@@ -35,7 +48,7 @@
 1. **Skor proyek hanya diisi di `ProyekStemDetail`** (`/akademik/kokurikuler/proyek/:id`). Formulir proyek (`TabStem`) tidak boleh memuat tabel skor atau memanggil `simpanNilaiProyek`; ia hanya merancang rubrik dan menampilkan kartu ringkasan dengan tautan ke halaman itu. Alasan: menyimpan skor dari formulir tidak memperbarui level DPL (`simpanNilaiDpl`) dan tidak punya Rata/predikat/AI/bukti.
 2. **Rubrik (deskripsi rentang) harus tersedia di tempat menilai**: laci rubrik di halaman «Isi nilai» (klik nama aspek atau «Rubrik penilaian»). Pemetaan `STEM_NILAI_RANGE[i]` ↔ `deskripsiRentang[i]` sama dengan editor aspek di formulir.
 3. **Navigasi keyboard**: sel skor memakai `data-baris`/`data-kolom`; Enter/↓ ke siswa berikutnya, Shift+Enter/↑ ke sebelumnya pada aspek yang sama (panah atas/bawah sengaja tidak mengubah angka).
-4. **Tempel dari spreadsheet hanya mengisi layar** (menandai siswa berubah), tidak menyimpan; angka di luar 0–100 atau bukan angka dilewati dan dilaporkan; satu nilai tanpa tab/baris baru tidak dicegat; baris/kolom berlebih diabaikan. Penyimpanan tetap lewat «Simpan nilai» (jalur yang sama: `simpanNilaiProyek` lalu `simpanNilaiDpl`).
+4. **Tempel dari spreadsheet hanya mengisi layar** (menandai siswa berubah), tidak menyimpan; angka di luar 0–100 atau bukan angka dilewati dan dilaporkan; satu nilai tanpa tab/baris baru tidak dicegat; baris/kolom berlebih diabaikan. Penyimpanan tetap lewat «Simpan nilai» (satu batch `simpanNilaiProyekBanyak`, lihat §Kokurikuler.SimpanBatch).
 5. **Penyaring «Hanya yang belum lengkap»** membekukan daftar siswa saat dinyalakan; jangan mengubahnya menjadi penyaring yang dihitung ulang terus-menerus (baris hilang saat nilai diketik).
 
 ---

@@ -10,8 +10,7 @@ import {
   getDplByKelas,
   getNilaiProyekByProyek,
   getProyekStemById,
-  simpanNilaiDpl,
-  simpanNilaiProyek,
+  simpanNilaiProyekBanyak,
   subdimensiProyekUntukDpl,
 } from '../../lib/kokurikuler'
 import type { AppUser } from '../../types/user'
@@ -56,6 +55,28 @@ import {
   kelasWarnaSkor,
 } from './kokurikuler/NilaiStemUi'
 
+/** Batas tunggu simpan: lebih dari ini jaringan dianggap bermasalah (penulisan tetap diantrekan SDK). */
+const BATAS_WAKTU_SIMPAN_MS = 30_000
+
+class SimpanMelebihiWaktu extends Error {}
+
+/** Menolak bila `p` belum selesai dalam `ms`; `p` sendiri tidak dibatalkan (SDK tetap mengirim ulang di latar). */
+function batasiWaktu<T>(p: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const t = setTimeout(() => reject(new SimpanMelebihiWaktu()), ms)
+    p.then(
+      (v) => {
+        clearTimeout(t)
+        resolve(v)
+      },
+      (e: unknown) => {
+        clearTimeout(t)
+        reject(e)
+      },
+    )
+  })
+}
+
 /**
  * Halaman detail proyek STEM: input nilai instrumen (rubrik 0–100) per siswa.
  * Rata-rata skor → level DPL otomatis untuk DPL yang terikat proyek.
@@ -98,6 +119,8 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
   // menghilang saat nilainya sedang diketik).
   const [hanyaBelum, setHanyaBelum] = useState<Set<string> | null>(null)
   const tabelRef = useRef<HTMLTableElement>(null)
+  /** ID proyek yang datanya sudah termuat penuh; dipakai agar muat ulang yang gagal tidak mengosongkan halaman. */
+  const dimuatUntuk = useRef<string | null>(null)
   const [hasilBukti, setHasilBukti] = useState<Record<string, HasilNilaiProyekBuktiAi>>({})
 
   const periode = useMemo(
@@ -162,6 +185,7 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
       }
       setSkor(map)
       setUbah(new Set())
+      dimuatUntuk.current = p.id
     } catch (e) {
       console.error(e)
       const msg = e instanceof Error ? e.message : String(e)
@@ -171,7 +195,8 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
           ? 'Tidak ada izin membaca data proyek. Pastikan Anda wali kelas proyek ini, dan firestore.rules sudah di-deploy (proyek_stem, nilai_proyek_stem, dpl).'
           : 'Gagal memuat proyek. Periksa koneksi dan rules Firestore.',
       )
-      setProyek(null)
+      // Muat ulang yang gagal (jaringan putus-sambung) tidak boleh membuang halaman yang sudah terisi.
+      if (dimuatUntuk.current !== proyekId) setProyek(null)
     }
   }, [proyekId, kelasParam, profile.role, periodeAk.ready, periodeAk.tahunAjaran, periodeAk.semester])
 
@@ -197,50 +222,66 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
     setSibuk(true)
     try {
       const ids = [...ubah]
-      for (const siswaId of ids) {
+      const items = ids.map((siswaId) => {
         const nilai = skor[siswaId] || {}
         // Pastikan semua aspek ada di objek (null jika kosong)
         const lengkap: Record<string, number | null> = {}
         for (const r of rubrik) lengkap[r.id] = nilai[r.id] ?? null
 
-        await simpanNilaiProyek({
+        // DPL otomatis dari rata-rata skor instrumen
+        const level = levelDplDariNilaiStem(rataNilaiProyek(lengkap))
+        const dpl =
+          level == null
+            ? []
+            : dplProyek.map((d) => ({
+                dplId: d.id,
+                level,
+                // Dirangkai dari alur BSKAP menurut subdimensi proyek ini. Salinan untuk pembacaan cepat saja;
+                // deskripsi rapor selalu dihitung ulang dari level + subdimensi proyek.
+                deskripsi: capaianDplProyek(proyek, d, level, BATAS_NILAI_DPL_DESKRIPSI),
+              }))
+        return { siswaId, nilai: lengkap, dpl }
+      })
+
+      // Satu batch (bukan puluhan setDoc berurutan): jaringan sekolah yang putus-sambung tidak lagi
+      // menyisakan simpanan setengah jadi. ANTIREGRESI §Kokurikuler.SimpanBatch.
+      await batasiWaktu(
+        simpanNilaiProyekBanyak({
           proyekStemId: proyek.id,
-          siswaId,
           kelas: proyek.kelas,
           semester: periode.semester,
           tahunAjaran: periode.tahunAjaran,
-          nilai: lengkap,
-        })
+          items,
+        }),
+        BATAS_WAKTU_SIMPAN_MS,
+      )
 
-        // DPL otomatis dari rata-rata skor instrumen
-        const rata = rataNilaiProyek(lengkap)
-        const level = levelDplDariNilaiStem(rata)
-        if (level != null) {
-          for (const d of dplProyek) {
-            // Dirangkai dari alur BSKAP menurut subdimensi proyek ini. Salinan untuk pembacaan cepat saja;
-            // deskripsi rapor selalu dihitung ulang dari level + subdimensi proyek.
-            const deskripsi = capaianDplProyek(proyek, d, level, BATAS_NILAI_DPL_DESKRIPSI)
-            await simpanNilaiDpl({
-              siswaId,
-              dplId: d.id,
-              kelas: proyek.kelas,
-              semester: periode.semester,
-              tahunAjaran: periode.tahunAjaran,
-              proyekStemId: proyek.id,
-              level,
-              deskripsi,
-            })
-          }
-        }
-      }
+      // Layar sudah memuat nilai yang baru saja disimpan; tidak perlu memuat ulang (muat ulang yang gagal
+      // dulu membuat halaman tampak galat padahal data sudah tersimpan).
+      setGalat('')
+      setUbah(new Set())
       toast.show(
         `Nilai proyek tersimpan (${ids.length} siswa). Level DPL diisi otomatis dari rata-rata skor.`,
       )
-      setUbah(new Set())
-      await muat()
     } catch (e) {
       console.error(e)
-      toast.show('Gagal menyimpan nilai proyek.', true)
+      const kode = typeof e === 'object' && e !== null && 'code' in e ? String((e as { code?: unknown }).code) : ''
+      if (e instanceof SimpanMelebihiWaktu) {
+        toast.show(
+          'Server belum membalas (koneksi lambat). Nilai di layar tidak hilang dan mungkin sudah masuk. Tunggu sebentar lalu tekan Simpan lagi (aman diulang).',
+          true,
+        )
+      } else if (kode === 'permission-denied') {
+        toast.show(
+          'Tidak ada izin menyimpan nilai proyek. Pastikan Anda wali kelas proyek ini dan firestore.rules terbaru sudah di-deploy.',
+          true,
+        )
+      } else {
+        toast.show(
+          'Gagal menyimpan nilai proyek (koneksi terganggu). Nilai di layar tidak hilang; tekan Simpan lagi (aman diulang).',
+          true,
+        )
+      }
     } finally {
       setSibuk(false)
     }
