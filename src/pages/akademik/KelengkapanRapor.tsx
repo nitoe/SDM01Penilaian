@@ -18,7 +18,7 @@ import {
   type AbsensiRapor,
   type KeputusanKenaikan,
 } from '../../types/raporData'
-import { BackLink, Notice, Spinner, btnPrimary, inputCls, selectCls, useToast } from './shared'
+import { BackLink, Notice, Spinner, btnPrimary, inputCls, inputSempitCls, selectCls, useToast } from './shared'
 import PelengkapRaporPanel from './PelengkapRaporPanel'
 
 type TabId = 'absensi' | 'pelengkap'
@@ -249,15 +249,23 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
                 </Notice>
               )}
               <div className="overflow-x-auto rounded-xl border border-border">
-                <table className="w-full min-w-[760px] text-left text-[12.5px]">
+                <table className="w-full table-fixed text-left text-[12.5px]">
+                  <colgroup>
+                    <col className="w-[12rem]" />
+                    <col className="w-[4.25rem]" />
+                    <col className="w-[4.25rem]" />
+                    <col className="w-[4.75rem]" />
+                    <col />
+                    {semester2 ? <col className="w-[10rem]" /> : null}
+                  </colgroup>
                   <thead>
                     <tr className="border-b border-border bg-slate-50 text-[10.5px] uppercase tracking-wide text-slate-500">
                       <th className="px-3 py-2.5 font-semibold">Nama</th>
-                      <th className="px-2 py-2.5 text-center font-semibold">Sakit</th>
-                      <th className="px-2 py-2.5 text-center font-semibold">Izin</th>
-                      <th className="px-2 py-2.5 text-center font-semibold">Tanpa ket.</th>
+                      <th className="px-1 py-2.5 text-center font-semibold">Sakit</th>
+                      <th className="px-1 py-2.5 text-center font-semibold">Izin</th>
+                      <th className="px-1 py-2.5 text-center font-semibold">Tanpa ket.</th>
                       <th className="px-3 py-2.5 font-semibold">Catatan wali</th>
-                      {semester2 && <th className="px-3 py-2.5 font-semibold">Keputusan</th>}
+                      {semester2 && <th className="px-2 py-2.5 font-semibold">Keputusan</th>}
                     </tr>
                   </thead>
                   <tbody>
@@ -265,53 +273,54 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
                       const d = draft(s.id)
                       const sedangAi = siswaAiSedang === s.id
                       return (
-                        <tr key={s.id} className="border-b border-border/70 odd:bg-white even:bg-slate-50/40">
+                        <tr key={s.id} className="border-b border-border/70 align-top odd:bg-white even:bg-slate-50/40">
                           <td className="px-3 py-2 font-medium text-slate-800">{s.nama}</td>
-                          <td className="px-2 py-2">
+                          <td className="px-1 py-2 text-center">
                             <input
                               type="number"
                               min={0}
                               max={366}
-                              className={`${inputCls} mx-auto w-16 text-center`}
+                              className={`${inputSempitCls} w-12 text-center tabular-nums`}
                               value={d.sakit}
                               onChange={(e) => ubahAbsensi(s.id, { sakit: Number(e.target.value) || 0 })}
                             />
                           </td>
-                          <td className="px-2 py-2">
+                          <td className="px-1 py-2 text-center">
                             <input
                               type="number"
                               min={0}
                               max={366}
-                              className={`${inputCls} mx-auto w-16 text-center`}
+                              className={`${inputSempitCls} w-12 text-center tabular-nums`}
                               value={d.izin}
                               onChange={(e) => ubahAbsensi(s.id, { izin: Number(e.target.value) || 0 })}
                             />
                           </td>
-                          <td className="px-2 py-2">
+                          <td className="px-1 py-2 text-center">
                             <input
                               type="number"
                               min={0}
                               max={366}
-                              className={`${inputCls} mx-auto w-16 text-center`}
+                              className={`${inputSempitCls} w-12 text-center tabular-nums`}
                               value={d.tanpaKeterangan}
                               onChange={(e) =>
                                 ubahAbsensi(s.id, { tanpaKeterangan: Number(e.target.value) || 0 })
                               }
                             />
                           </td>
-                          <td className="px-3 py-2">
-                            <div className="flex min-w-[14rem] items-start gap-1.5">
-                              <input
-                                type="text"
+                          <td className="px-2 py-2">
+                            <div className="flex items-start gap-1.5">
+                              <textarea
+                                rows={3}
                                 maxLength={BATAS_CATATAN}
-                                className={`${inputCls} min-w-0 flex-1`}
+                                className={`${inputCls} min-h-[4.5rem] resize-y leading-snug`}
                                 value={d.catatanWali}
                                 onChange={(e) => ubahAbsensi(s.id, { catatanWali: e.target.value })}
+                                placeholder="Catatan wali…"
                               />
                               {bolehAi && !admin && (
                                 <button
                                   type="button"
-                                  className="shrink-0 rounded-md border border-brand/30 bg-brand/5 px-2 py-1 text-[11px] font-medium text-brand hover:bg-brand/10 disabled:opacity-50"
+                                  className="mt-0.5 shrink-0 rounded-md border border-muh-300 bg-muh-50 px-2 py-1 text-[11px] font-medium text-muh-800 hover:bg-muh-100 disabled:opacity-50"
                                   disabled={sedangAi || memuatRaporAi || !!siswaAiSedang}
                                   title="Susun catatan dari capaian rapor (AI)"
                                   onClick={() => void generateCatatanUntuk(s)}
@@ -320,11 +329,16 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
                                 </button>
                               )}
                             </div>
+                            {d.catatanWali?.length > 0 && (
+                              <p className="mt-0.5 text-right text-[10px] text-slate-400">
+                                {d.catatanWali.length}/{BATAS_CATATAN}
+                              </p>
+                            )}
                           </td>
                           {semester2 && (
-                            <td className="px-3 py-2">
+                            <td className="px-2 py-2">
                               <select
-                                className={`${selectCls} w-full min-w-[9rem]`}
+                                className={`${selectCls} w-full`}
                                 value={d.keputusan}
                                 onChange={(e) =>
                                   ubahAbsensi(s.id, {
