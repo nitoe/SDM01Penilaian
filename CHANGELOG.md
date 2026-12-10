@@ -1,3 +1,22 @@
+## 2026-12-10f — Proyek STEM: laci hanya «Impor proyek» (tanpa kesan AI untuk guru umum)
+
+### Latar
+- Tombol «Buat dengan AI / impor» dan laci prompt AI eksternal dibuat sebelum unduh template siap; memberi kesan semua guru dapat membuat proyek dengan bantuan AI. Pemanfaatan AI in-app hanya untuk `arif.azwar79@gmail.com` (`bolehGenerateAi`).
+
+### Perubahan
+- Tombol di daftar Proyek STEM diganti menjadi **«Impor proyek»** (`TabStem.tsx`).
+- Laci `LaciProyekAi.tsx` disederhanakan: hanya tempel/pilih berkas JSON, unduh template, periksa, dan buka di formulir. Alur isian konteks + salin prompt AI eksternal dihapus dari laci.
+- AI in-app «Isi formulir dengan AI» di formulir proyek tetap ada dan tetap digerbang `bolehGenerateAi` (akun pemilik saja).
+
+### Berkas
+- `src/pages/akademik/kokurikuler/LaciProyekAi.tsx` (lengkap)
+- `src/pages/akademik/kokurikuler/TabStem.tsx` (label tombol + komentar)
+
+### Deploy
+- Hosting saja.
+
+---
+
 ## 2026-12-10e — Proyek STEM: unduh template, ekspor/impor proyek (JSON) dan prompt AI; template, ekspor, dan impor nilai (Excel) (basis: package.json 0.1.0)
 
 ### Latar

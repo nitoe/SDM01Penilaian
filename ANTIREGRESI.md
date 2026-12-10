@@ -1,3 +1,12 @@
+## §Kokurikuler.ImporProyek — laci hanya impor JSON (2026-12-10f)
+
+1. **Tombol daftar proyek** berlabel «Impor proyek» (bukan «Buat dengan AI / impor»). Jangan mengembalikan wording AI di tombol/laci untuk guru umum.
+2. **Laci hanya impor**: tempel JSON / pilih berkas / unduh template / periksa / buka formulir. Tidak ada isian ide, salin prompt, atau langkah «bantuan AI eksternal» di laci ini.
+3. **AI in-app** tetap hanya di formulir proyek lewat `bolehGenerateAi` (UID+email pemilik + saklar `aiTampil`). Jangan memindahkan tombol AI ke laci impor.
+4. **Impor tidak menyimpan langsung** — tetap §Kokurikuler.TransferProyek poin 1.
+
+---
+
 ## §Kokurikuler.TransferProyek — template/ekspor/impor proyek (JSON) dan nilai (Excel), prompt AI (2026-12-10)
 
 1. **Impor tidak pernah menyimpan langsung.** Impor proyek hanya mengisi formulir proyek BARU (`terapkanImpor`), dan impor nilai hanya mengisi layar (`skor` + `ubah`); penyimpanan tetap lewat «Simpan proyek» / «Simpan nilai» (jalur lama).
@@ -6,7 +15,7 @@
 4. **Template tidak boleh bisa diimpor apa adanya**: judul berawalan «Contoh» ditolak.
 5. **Prompt dibuat dari dimensi aktif kelas** (nama dimensi/subdimensi persis dari alur) dan memuat: jumlah langkah = jumlah pertemuan, rentang D/C/B/A (`STEM_NILAI_RANGE`), aturan 2–4 dimensi, format keluaran JSON, dan daftar periksa. Jika mengubah skema berkas, ubah `buatPromptProyek`, `templateProyek`, parser, dan `docs/PROMPT-PROYEK-STEM.md` bersamaan, lalu jalankan `scripts/cek-proyek-stem-transfer.mts`.
 6. **Berkas nilai (Excel)**: kolom dicocokkan lewat nama aspek (jangan mengubah judul kolom), siswa lewat NIS lalu nama (nama kembar tanpa NIS tidak ditebak); sel kosong dilewati (tidak menghapus nilai yang ada); angka di luar 0–100 atau bukan angka dilewati dan dilaporkan; Rata-rata/Predikat diabaikan saat impor; NIS ditulis sebagai teks. `xlsx` dimuat dinamis (`import('xlsx')`).
-7. **Hak akses**: Ekspor proyek (menu «⋯» kartu) serta Template dan Ekspor nilai (menu «Berkas») tersedia juga untuk admin pemantau; laci «Buat dengan AI / impor» (termasuk template proyek) dan Impor nilai hanya untuk wali kelas (`bisaTulis`).
+7. **Hak akses**: Ekspor proyek (menu «⋯» kartu) serta Template dan Ekspor nilai (menu «Berkas») tersedia juga untuk admin pemantau; laci «Impor proyek» (termasuk unduh template proyek) dan Impor nilai hanya untuk wali kelas (`bisaTulis`). Laci ini **bukan** gerbang AI: tidak memuat prompt/salin AI eksternal; AI in-app tetap hanya lewat `bolehGenerateAi` di formulir proyek.
 
 ---
 

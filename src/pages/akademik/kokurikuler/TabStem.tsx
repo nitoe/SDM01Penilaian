@@ -172,7 +172,7 @@ export default function TabStem({
     setIsiNilaiId(null)
   }
 
-  /** Isi formulir proyek baru dari hasil impor (AI/berkas); belum tersimpan, guru meninjau dulu. */
+  /** Isi formulir proyek baru dari hasil impor JSON; belum tersimpan, guru meninjau dulu. */
   function terapkanImpor(d: ProyekImporan) {
     resetForm()
     setJudul(d.judul)
@@ -820,7 +820,7 @@ export default function TabStem({
             {bisaTulis && (
               <div className="flex flex-wrap gap-2">
                 <button type="button" className={btnGhost} onClick={() => setLaciAi(true)}>
-                  Buat dengan AI / impor
+                  Impor proyek
                 </button>
                 <button type="button" className={btnPrimary} onClick={bukaFormBaru}>
                   + Rancang proyek
