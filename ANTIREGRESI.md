@@ -1,3 +1,8 @@
+## Sapaan Ananda di catatan wali AI (2026-12-10r)
+
+- Prompt `susunPromptCatatanWali` wajib membuka dengan **Ananda [nama siswa]** dan boleh memakai «Ananda» sebagai kata ganti sopan.
+- Jangan menghapus kewajiban sapaan Ananda dari aturan sistem prompt.
+
 ## Generate AI catatan wali (2026-12-10q)
 
 - Hanya akun **UID_AI + EMAIL_AI** (`bolehPemanggilAi` / `bolehGenerateAi`); saklar `aiTampil` tetap dihormati di UI.

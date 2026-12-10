@@ -1,3 +1,20 @@
+## 2026-12-10r — Catatan wali AI: sapaan Ananda
+
+### Latar
+- Usulan catatan AI terasa kurang hangat bila langsung menyebut nama tanpa sapaan.
+
+### Perubahan
+- `susunPromptCatatanWali`: wajib membuka dengan **Ananda [nama]**; «Ananda» boleh dipakai lagi sebagai kata ganti sopan.
+
+### Berkas
+- `functions/generateAi.js`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- **Functions** saja (`generateCatatanWaliAi` / bundle `generateAi.js`).
+
+---
+
 ## 2026-12-10q — Generate AI catatan wali kelas
 
 ### Latar

@@ -1061,10 +1061,11 @@ Tugas: menulis CATATAN WALI KELAS untuk rapor semester Kurikulum Merdeka.
 Aturan ketat:
 - Bahasa Indonesia baku, hangat, profesional, dan mudah dipahami orang tua.
 - Panjang 2–4 kalimat (maksimal sekitar 420 karakter). Jangan bertele-tele.
+- WAJIB membuka dengan sapaan "Ananda" diikuti nama depan atau nama panggilan siswa (contoh: "Ananda Fairel …"). Jangan memakai nama tanpa "Ananda" di awal.
+- Setelah penyebutan pertama, "Ananda" boleh dipakai sebagai kata ganti yang sopan (mengganti dia/ia/siswa tersebut) agar nada tetap hangat; jangan mengulang nama lengkap berkali-kali.
 - Fokus pada hal POSITIF yang benar-benar tercermin dari data (mapel menonjol, kokurikuler, ekskul).
 - Sertakan satu saran positif yang konkret dan membangun untuk semester/tahapan berikutnya (bukan kritik keras).
 - Jangan mengarang prestasi yang tidak ada di data. Jangan menyebut angka nilai secara kaku kecuali relevan.
-- Jangan memakai sapaan "Ananda" berulang-ulang; maksimal sekali di awal bila perlu.
 - Jangan menyalin daftar mapel satu per satu. Sintesis singkat.
 - Jawab HANYA JSON valid tanpa markdown: {"catatan":"..."}`
 
@@ -1089,7 +1090,7 @@ Tahun ajaran: ${tahunAjaran}
   } else {
     user += `Ekstrakurikuler: (belum diisi)\n\n`
   }
-  user += `Tulis catatan wali sesuai aturan. Format JSON wajib: {"catatan":"..."}`
+  user += `Tulis catatan wali sesuai aturan. Wajib diawali "Ananda ${nama} …" (atau Ananda + nama depan). "Ananda" boleh dipakai lagi sebagai kata ganti sopan. Format JSON wajib: {"catatan":"..."}`
 
   return { ok: true, sistem, user }
 }
