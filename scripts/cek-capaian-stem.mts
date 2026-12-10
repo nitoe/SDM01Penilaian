@@ -77,14 +77,22 @@ uji('skor kosong → cadangan rata-rata level tersimpan', () => {
 
 uji('level 3–4: kalimat capaian dari alur, dirangkai dengan «yaitu»', () => {
   const { teks } = susunDrafDenganBatas(dpl, [proyek()], [])
-  assert.match(teks, /berkembang sesuai harapan dalam Kolaborasi, yaitu menunjukkan kepedulian/)
-  assert.ok(!teks.includes('terlihat dari'))
+  // Tiga DPL level sama → satu ringkasan, lalu satu kalimat rincian per DPL («Pada …, Ananda …»); nama DPL huruf kecil.
+  assert.match(teks, /^Ananda berkembang sesuai harapan dalam kolaborasi, kreativitas, dan kewargaan\./)
+  assert.match(teks, /Pada kolaborasi, Ananda menunjukkan kepedulian/)
+  assert.ok(!teks.includes('terlihat dari') && !teks.includes(', yaitu'))
+})
+
+uji('satu DPL berkapaian → satu kalimat «…, yaitu …» (tanpa ringkasan yang berulang)', () => {
+  const { teks } = susunDrafDenganBatas(dpl, [proyek({ dplId: ['a'], subdimensiDpl: { a: ['Peduli'] } })], [])
+  assert.match(teks, /^Ananda berkembang sesuai harapan dalam kolaborasi, yaitu menunjukkan kepedulian/)
+  assert.ok(!teks.includes('Pada kolaborasi'))
 })
 
 uji('level 1–2: bukti berupa nama subdimensi, bukan kalimat alur «belum menunjukkan»', () => {
   const { teks, bukti } = susunDrafDenganBatas(dpl, [proyek({ skorSiswa: 60 })], [])
   assert.equal(bukti[0].level, 1)
-  assert.match(teks, /masih perlu dikembangkan dalam Kolaborasi, terutama terkait aspek peduli dan kerja sama/)
+  assert.match(teks, /masih perlu dikembangkan dalam kolaborasi, terutama terkait aspek peduli dan kerja sama/)
   assert.ok(!/belum menunjukkan indikator/i.test(teks))
 })
 
@@ -93,7 +101,10 @@ uji('draf ≤ batas rapor meski empat dimensi dengan semua subdimensi', () => {
   const kaih = [{ label: 'Beribadah', level: 4 }, { label: 'Tidur Cepat', level: 1 }]
   const { teks } = susunDrafDenganBatas(dpl, [besar], kaih)
   assert.ok(teks.length <= BATAS_KOKURIKULER, `panjang ${teks.length}`)
-  assert.ok(['Kolaborasi', 'Kreativitas', 'Komunikasi', 'Kewargaan'].every((n) => teks.includes(n)))
+  assert.ok(['kolaborasi', 'kreativitas', 'komunikasi', 'kewargaan'].every((n) => teks.includes(n)))
+  // Empat DPL level sama → satu ringkasan + satu kalimat rincian per DPL, dalam tiga paragraf.
+  assert.ok(teks.split('\n\n').length === 3, 'tiga paragraf')
+  assert.equal((teks.match(/Pada (kolaborasi|kreativitas|komunikasi|kewargaan), Ananda /g) ?? []).length, 4)
 })
 
 uji('batas lebih kecil: kalimat capaian dipadatkan, semua DPL dan 7KAIH tetap tertulis, tidak terpotong kata', () => {
@@ -102,14 +113,21 @@ uji('batas lebih kecil: kalimat capaian dipadatkan, semua DPL dan 7KAIH tetap te
   const { teks, dipadatkan } = susunDrafDenganBatas(dpl, [besar], kaih, 1200)
   assert.ok(dipadatkan)
   assert.ok(teks.length <= 1200, `panjang ${teks.length}`)
-  assert.ok(['Kolaborasi', 'Kreativitas', 'Komunikasi', 'Kewargaan'].every((n) => teks.includes(n)))
+  assert.ok(['kolaborasi', 'kreativitas', 'komunikasi', 'kewargaan'].every((n) => teks.includes(n)))
   assert.ok(teks.includes('beribadah') && teks.endsWith('.'))
 })
 
 uji('tanpa proyek: hanya kalimat 7KAIH; tanpa data apa pun: kosong', () => {
   const k = susunDrafDenganBatas(dpl, [], [{ label: 'Beribadah', level: 4 }])
-  assert.ok(k.teks.startsWith('Dalam 7 Kebiasaan Anak Indonesia Hebat'))
+  assert.ok(k.teks.startsWith('Dalam kesehariannya, Ananda sudah terbiasa beribadah.'))
   assert.equal(susunDrafDenganBatas(dpl, [], []).teks, '')
+})
+
+uji('batas sangat kecil: pemotongan terakhir jatuh di batas kalimat/paragraf, bukan di tengah kata', () => {
+  const besar = proyek({ dplId: ['a', 'b', 'c', 'd'], subdimensiDpl: {}, skorSiswa: 95 })
+  const { teks } = susunDrafDenganBatas(dpl, [besar], [{ label: 'Beribadah', level: 4 }], 300)
+  assert.ok(teks.length <= 300, `panjang ${teks.length}`)
+  assert.ok(teks.endsWith('.'), teks.slice(-30))
 })
 
 if (gagal) {

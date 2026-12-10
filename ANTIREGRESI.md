@@ -1,3 +1,16 @@
+## §Kokurikuler.DraftBerparagraf — draf deskripsi kokurikuler: ringkasan, rincian per DPL, tiga paragraf (2026-12-10)
+
+1. **Tiga paragraf dipisah `\n\n`, urutan tetap:** (1) capaian DPL, (2) 7KAIH «Dalam kesehariannya, Ananda sudah terbiasa …», (3) satu kalimat «masih perlu». Paragraf kosong dibuang; tanpa `\n` di awal/akhir. Jangan menggabungkannya kembali menjadi satu kalimat dengan «, serta» antar-DPL (alasan perubahan: terlalu panjang dan «serta» bertumpuk dengan «serta» di kalimat alur BSKAP).
+2. **Paragraf capaian DPL:** bila ≥ 2 DPL berkapaian (level 3–4) → satu kalimat ringkasan yang mengelompokkan menurut level (level 4 «sangat berkembang dalam», level 3 «berkembang sesuai harapan dalam», dipisah «, serta»), lalu **satu kalimat rincian per DPL** urut level tertinggi dulu. Bila hanya satu DPL berkapaian → satu kalimat «Ananda {verba} {dpl}, {penghubung} {bukti}.» (jangan menambah ringkasan: berulang).
+3. **Bentuk rincian ditentukan `penghubung`:** `'yaitu'` = bukti kalimat alur BSKAP berawal kata kerja → «Pada {dpl}, Ananda {bukti}.» (jangan menyisipkan «mampu»/«yaitu» atau mengubah kata kerjanya); selain itu = frasa ketikan wali → «Pada {dpl}, hal ini {penghubung|terlihat dari} {bukti}.». `capaianStemRumus.buktiStemPerDpl` tetap mengirim `penghubung: 'yaitu'` untuk level 3–4; bila diubah, ubah komposer bersamaan.
+4. **Nama DPL di dalam kalimat memakai `namaDplKalimat`** (huruf kecil, «&» → «dan», «Tuhan»/«YME» tetap kapital) di semua kalimat (ringkasan, rincian, «masih perlu»). Nama DPL di data/UI (`DPL_NAMA_BAKU`) tetap berkapital; jangan diubah. Kalimat capaian dari alur dan `capaianDimensiPadaLevel` tetap menerima nama berkapital asli.
+5. **Kalimat «masih perlu» tetap tepat satu** dengan aturan prioritas lama (§Kokurikuler.DeskripsiRapor butir 3); level 1–2 tidak pernah masuk paragraf capaian dan tetap memakai «aspek {subdimensi}» (§Kokurikuler.CapaianStemDraf butir 4).
+6. **Batas 2000 karakter** (`BATAS_KOKURIKULER`) dihitung termasuk `\n\n`. Pemotongan darurat di `susunDrafDenganBatas` harus jatuh di batas kalimat yang diikuti spasi **atau** baris baru; jangan kembali ke `lastIndexOf('. ')` saja.
+7. **Cetak rapor (`raporHtml.bagianSas`)** memecah isian kokurikuler pada baris baru menjadi `<p class="kok-p">` (di-escape; `.kok-p{margin:0 0 5pt}`, paragraf terakhir tanpa jarak). Jangan mencetak isian sebagai satu teks polos: baris baru akan hilang. Isian lama tanpa baris baru harus tetap tampil sebagai satu paragraf; `.kok-box` tetap `page-break-inside:avoid`.
+8. Draf tetap hanya mengisi kotak teks (§Kokurikuler.DeskripsiRapor butir 2); `DeskripsiRaporPanel` tidak menyimpan otomatis. Dijaga `scripts/cek-deskripsi-kokurikuler.mjs` dan `scripts/cek-capaian-stem.mts`.
+
+---
+
 ## §Kokurikuler.SimpanBatch — simpan skor proyek STEM: satu batch, tanpa muat ulang, galat jujur (2026-12-10)
 
 1. **`ProyekStemDetail.simpanSemua` menyimpan lewat `simpanNilaiProyekBanyak` (satu `writeBatch` per kelas)**, bukan perulangan `await simpanNilaiProyek` + `await simpanNilaiDpl` per siswa. Jangan kembali ke penulisan berurutan: di jaringan sekolah yang putus-sambung ia menyisakan simpanan setengah jadi dan memicu «Gagal menyimpan» padahal sebagian data sudah masuk.
@@ -127,8 +140,8 @@
 
 1. **Satu sumber isi rapor.** Deskripsi kokurikuler yang tercetak di rapor hanya berasal dari `kokurikuler_rapor` (ID `siswaId_tahunAjaran_semester`, field `deskripsi`), ditulis lewat `simpanKokurikulerBanyak` dari tab «Deskripsi Rapor». Jangan membuat koleksi/field kedua dan jangan menggabungkan otomatis STEM + 7KAIH ke rapor tanpa tindakan wali kelas.
 2. **Draf bukan simpanan.** `susunDraftDeskripsiKokurikuler` hanya mengisi kotak teks di layar; tidak pernah menyimpan, tidak dipanggil otomatis saat tab dibuka. «Susun draf untuk yang masih kosong» tidak boleh menimpa kotak berisi; «Susun draf» per siswa wajib konfirmasi bila kotak berisi.
-3. **Aturan kalimat (v2 §18):** setiap klausa DPL menyebut nama DPL; draf memuat tepat satu kalimat «masih perlu» (DPL level ≤ 2 diprioritaskan, lalu 7KAIH level ≤ 2, lalu kalimat umum). Dijaga `cek-deskripsi-kokurikuler.mjs`.
-4. **7KAIH tidak ditautkan ke DPL (§17.1).** Draf menyebut kebiasaan sebagai «7 Kebiasaan Anak Indonesia Hebat», bukan per DPL. 7KAIH `level: null` tidak dihitung dan tidak dianggap level 1 (§17.3).
+3. **Aturan kalimat (v2 §18):** setiap klausa DPL menyebut nama DPL; draf memuat tepat satu kalimat «masih perlu» (DPL level ≤ 2 diprioritaskan, lalu 7KAIH level ≤ 2, lalu kalimat umum). Dijaga `cek-deskripsi-kokurikuler.mjs`. Susunan paragraf dan kalimat: lihat §Kokurikuler.DraftBerparagraf.
+4. **7KAIH tidak ditautkan ke DPL (§17.1).** Draf menyebut kebiasaan dalam satu paragraf sendiri («Dalam kesehariannya, Ananda sudah terbiasa …», sejak 2026-12-10; sebelumnya «Dalam 7 Kebiasaan Anak Indonesia Hebat»), bukan per DPL. 7KAIH `level: null` tidak dihitung dan tidak dianggap level 1 (§17.3).
 5. **Simpan hanya yang berubah** (seperti §17.5); mengosongkan kotak lalu menyimpan menghapus isi deskripsi siswa itu (dokumen tetap ada dengan deskripsi kosong).
 6. Admin hanya melihat; wali kelas yang menulis. Isian lama dari tab Kokurikuler di Kelengkapan Rapor memakai dokumen yang sama sehingga tetap tampil.
 

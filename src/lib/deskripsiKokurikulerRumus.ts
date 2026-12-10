@@ -3,6 +3,12 @@
  * disesuaikan dengan model data baru: Proyek STEM = level DPL per siswa × proyek; 7KAIH = level 1–4 per
  * kebiasaan TANPA DPL, ANTIREGRESI §17).
  *
+ * Susunan (2026-12-10, agar mudah dibaca): TIGA PARAGRAF dipisah baris kosong (`\n\n`):
+ *  1. Capaian DPL dari Proyek STEM: kalimat ringkasan yang mengelompokkan DPL menurut level, lalu SATU kalimat
+ *     rincian per DPL («Pada {dpl}, Ananda …»). Bila hanya ada satu DPL berkapaian, cukup satu kalimat.
+ *  2. Kebiasaan 7KAIH yang sudah terbiasa («Dalam kesehariannya, Ananda sudah terbiasa …»).
+ *  3. Satu kalimat «masih perlu».
+ *
  * Aturan (dari v2 §18):
  * - Setiap klausa DPL menyebut nama DPL secara eksplisit + bukti konkret bila ada.
  * - Draf memuat satu kalimat «masih perlu»: diprioritaskan dari DPL ber-level rendah (≤ 2), lalu kebiasaan
@@ -42,6 +48,17 @@ const kecil = (t: string): string => {
 /** Nama kebiasaan 7KAIH dalam kalimat: semua huruf kecil («Tidur Cepat» → «tidur cepat»). */
 const labelKecil = (t: string): string => rapikan(t).toLowerCase()
 
+/**
+ * Nama DPL di tengah kalimat: huruf kecil, «&» → «dan» («Penalaran Kritis» → «penalaran kritis»,
+ * «Keimanan & Ketakwaan» → «keimanan dan ketakwaan»). Nama diri tetap kapital («Tuhan», «YME»).
+ */
+export const namaDplKalimat = (t: string): string =>
+  rapikan(t)
+    .replace(/\s*&\s*/g, ' dan ')
+    .toLowerCase()
+    .replace(/\btuhan\b/g, 'Tuhan')
+    .replace(/\byme\b/g, 'YME')
+
 /** "a", "a dan b", "a, b, dan c" */
 export function gabungDaftar(item: string[]): string {
   if (item.length <= 1) return item[0] ?? ''
@@ -75,41 +92,69 @@ export function susunDraftDeskripsiKokurikuler(stem: BuktiStem[], kebiasaan: Buk
   const dplList = [...peta.values()]
   if (!dplList.length && !habit.length) return ''
 
+  /** Entri pembawa bukti: level tertinggi (capaian) atau terendah («masih perlu») yang punya deskripsi. */
+  const pilihEntri = (g: PerDpl, terendah: boolean): BuktiStem | undefined =>
+    [...g.entri]
+      .sort((a, b) => (terendah ? a.level - b.level : b.level - a.level))
+      .find((e) => rapikan(e.deskripsi))
   const buktiDari = (g: PerDpl, terendah: boolean): string => {
-    const urut = [...g.entri].sort((a, b) => (terendah ? a.level - b.level : b.level - a.level))
-    const ada = urut.find((e) => rapikan(e.deskripsi))
-    return ada ? kecil(ada.deskripsi) : ''
+    const e = pilihEntri(g, terendah)
+    return e ? kecil(e.deskripsi) : ''
   }
 
   // ── DPL yang perlu dikembangkan: level terendah (≤ 2); seri → urutan masuk.
   const dplPerlu = dplList.filter((g) => g.levelMin <= 2).sort((a, b) => a.levelMin - b.levelMin)[0] ?? null
-  const dplCapaian = dplList.filter((g) => g !== dplPerlu && g.levelMin >= 3)
+  // Urut level tertinggi dulu (stabil: urutan masuk dipertahankan dalam level yang sama).
+  const dplCapaian = dplList
+    .filter((g) => g !== dplPerlu && g.levelMin >= 3)
+    .sort((a, b) => b.levelMin - a.levelMin)
   // DPL ber-level rendah lain (selain yang dipilih) tetap jujur disebut, sebagai bagian «masih perlu».
   const dplPerluLain = dplList.filter((g) => g !== dplPerlu && g.levelMin <= 2)
 
-  // ── Klausa capaian DPL
-  const klausa = dplCapaian.map((g) => {
-    const bukti = buktiDari(g, false)
-    const verba = VERBA_DPL[g.levelMin] ?? 'berkembang dalam'
-    const hubung = rapikan(g.entri.find((e) => rapikan(e.deskripsi))?.penghubung ?? '') || 'terlihat dari'
-    return `${verba} ${g.nama}${bukti ? `, ${hubung} ${bukti}` : ''}`
-  })
-  const kalimatDpl = klausa.length ? `Ananda ${klausa.join(', serta ')}.` : ''
+  // ── Paragraf 1: capaian DPL
+  const kalimatStem: string[] = []
+  if (dplCapaian.length === 1) {
+    // Satu DPL: satu kalimat saja (ringkasan + rincian akan berulang).
+    const g = dplCapaian[0]!
+    const e = pilihEntri(g, false)
+    const hubung = rapikan(e?.penghubung ?? '') || 'terlihat dari'
+    const bukti = e ? kecil(e.deskripsi) : ''
+    kalimatStem.push(
+      `Ananda ${VERBA_DPL[g.levelMin] ?? 'berkembang dalam'} ${namaDplKalimat(g.nama)}${bukti ? `, ${hubung} ${bukti}` : ''}.`,
+    )
+  } else if (dplCapaian.length > 1) {
+    // Ringkasan: kelompokkan menurut level, lalu satu kalimat rincian per DPL.
+    const kelompok = [4, 3]
+      .map((lv) => ({ lv, nama: dplCapaian.filter((g) => g.levelMin === lv).map((g) => namaDplKalimat(g.nama)) }))
+      .filter((k) => k.nama.length > 0)
+      .map((k) => `${VERBA_DPL[k.lv]} ${gabungDaftar(k.nama)}`)
+    kalimatStem.push(`Ananda ${kelompok.join(', serta ')}.`)
+    for (const g of dplCapaian) {
+      const e = pilihEntri(g, false)
+      if (!e) continue
+      const bukti = kecil(e.deskripsi)
+      const nm = namaDplKalimat(g.nama)
+      // «yaitu» = bukti berupa kalimat capaian berawal kata kerja (alur BSKAP); selain itu frasa ketikan wali.
+      const hubung = rapikan(e.penghubung ?? '')
+      kalimatStem.push(
+        hubung === 'yaitu' ? `Pada ${nm}, Ananda ${bukti}.` : `Pada ${nm}, hal ini ${hubung || 'terlihat dari'} ${bukti}.`,
+      )
+    }
+  }
+  const paragrafStem = kalimatStem.join(' ')
 
-  // ── Kalimat 7KAIH (hanya kebiasaan yang terisi)
+  // ── Paragraf 2: 7KAIH (hanya kebiasaan yang terisi)
   const baik = habit.filter((k) => k.level >= 3).map((k) => labelKecil(k.label))
   const kurang = habit.filter((k) => k.level <= 2)
-  const kalimat7kaih = baik.length
-    ? `Dalam 7 Kebiasaan Anak Indonesia Hebat, Ananda sudah terbiasa ${gabungDaftar(baik)}.`
-    : ''
+  const paragraf7kaih = baik.length ? `Dalam kesehariannya, Ananda sudah terbiasa ${gabungDaftar(baik)}.` : ''
 
-  // ── Kalimat «masih perlu» (satu kalimat, selalu ada bila ada bukti)
+  // ── Paragraf 3: «masih perlu» (satu kalimat, selalu ada bila ada bukti)
   const bagianPerlu: string[] = []
   if (dplPerlu) {
     const bukti = buktiDari(dplPerlu, true)
-    bagianPerlu.push(`dikembangkan dalam ${dplPerlu.nama}${bukti ? `, terutama terkait ${bukti}` : ''}`)
+    bagianPerlu.push(`dikembangkan dalam ${namaDplKalimat(dplPerlu.nama)}${bukti ? `, terutama terkait ${bukti}` : ''}`)
   }
-  for (const g of dplPerluLain) bagianPerlu.push(`dikembangkan dalam ${g.nama}`)
+  for (const g of dplPerluLain) bagianPerlu.push(`dikembangkan dalam ${namaDplKalimat(g.nama)}`)
   if (kurang.length) {
     const terendah = Math.min(...kurang.map((k) => k.level))
     const daftar = kurang
@@ -117,11 +162,11 @@ export function susunDraftDeskripsiKokurikuler(stem: BuktiStem[], kebiasaan: Buk
       .map((k) => labelKecil(k.label))
     bagianPerlu.push(`dibiasakan dalam ${gabungDaftar(daftar)}`)
   }
-  const kalimatPerlu = bagianPerlu.length
+  const paragrafPerlu = bagianPerlu.length
     ? `Ananda masih perlu ${gabungDaftar(bagianPerlu)}.`
     : 'Ananda masih perlu pendampingan dalam menjaga konsistensi kebiasaan sehari-hari di luar sekolah.'
 
-  return [kalimatDpl, kalimat7kaih, kalimatPerlu].filter(Boolean).join(' ')
+  return [paragrafStem, paragraf7kaih, paragrafPerlu].filter(Boolean).join('\n\n')
 }
 
 /** Ringkasan satu baris untuk status per siswa di tab. */

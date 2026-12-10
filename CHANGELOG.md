@@ -1,3 +1,35 @@
+## 2026-12-10d — Draf deskripsi kokurikuler rapor: ringkasan dulu, rincian per DPL, tiga paragraf (basis: package.json 0.1.0)
+
+### Latar
+- Draf lama menyambung semua DPL dalam satu kalimat dengan «, serta» (± 110 kata sebelum titik pertama); kalimat capaian BSKAP sendiri sudah memuat «serta» dan «dan», jadi «serta» bertumpuk dan sulit dibaca. Kata kerja level («sangat berkembang dalam») diulang untuk tiap DPL walau levelnya sama. Wali kelas selalu menyunting manual: huruf kapital nama DPL di tengah kalimat dihapus dan «Dalam 7 Kebiasaan Anak Indonesia Hebat» diganti «Dalam kesehariannya».
+
+### Perubahan
+- **`deskripsiKokurikulerRumus.ts`** — draf kini **tiga paragraf** dipisah baris kosong:
+  1. *Capaian DPL*: satu kalimat ringkasan yang mengelompokkan DPL menurut level («Ananda sangat berkembang dalam A, B, dan C, serta berkembang sesuai harapan dalam D.»), lalu **satu kalimat rincian per DPL** («Pada A, Ananda …»; urut level tertinggi dulu). Bukti berupa kalimat alur BSKAP (`penghubung: 'yaitu'`, berawal kata kerja) dipakai apa adanya setelah «Ananda»; bukti berupa frasa ketikan wali memakai «Pada A, hal ini terlihat dari …». Bila hanya satu DPL berkapaian, tetap satu kalimat («Ananda … dalam A, yaitu …») agar ringkasan dan rincian tidak berulang.
+  2. *7KAIH*: «Dalam kesehariannya, Ananda sudah terbiasa …» (menggantikan «Dalam 7 Kebiasaan Anak Indonesia Hebat, …»).
+  3. *Masih perlu*: satu kalimat, aturan prioritas tidak berubah.
+- **Nama DPL di tengah kalimat berhuruf kecil** lewat `namaDplKalimat` (baru, diekspor): «&» → «dan» («Keimanan & Ketakwaan» → «keimanan dan ketakwaan»), «Tuhan» dan «YME» tetap kapital.
+- **`capaianStemRumus.ts`**: pemotongan darurat saat melebihi batas 2000 karakter kini juga jatuh di batas kalimat yang diikuti baris baru (`.\n`), bukan hanya «. ».
+- **`raporHtml.ts`**: kotak Kokurikuler rapor SAS mencetak setiap baris/paragraf isian sebagai `<p class="kok-p">` (jarak 5pt), karena baris baru sebelumnya hilang saat cetak (`.kok-box` tidak memakai `pre-line`). Isian lama tanpa baris baru tampil sama seperti sebelumnya (satu paragraf). Teks tetap di-escape.
+- Contoh hasil (tiga DPL level 4, tujuh kebiasaan baik, semua subdimensi): 1.368 karakter, tiga paragraf.
+- Tidak ada perubahan pada `firestore.rules`, data, Cloud Functions, rumus level DPL/rata-rata, `DeskripsiRaporPanel.tsx` (draf tetap hanya mengisi kotak teks), maupun aturan «tidak menimpa kotak berisi».
+
+### Pengujian
+- `node --experimental-strip-types scripts/cek-deskripsi-kokurikuler.mjs` dan `npx tsx scripts/cek-capaian-stem.mts` lolos (uji lama diperbarui ke format baru; ditambah uji ringkasan berkelompok, rincian per DPL, satu DPL, tiga paragraf, `namaDplKalimat`, pemotongan di batas paragraf, dan contoh wali kelas). `npm run build` lolos. Cetak diuji lewat `buildBodyPrintRapor` (paragraf, escape HTML, teks lama, isian kosong). Belum diuji dengan data Firestore asli maupun cetak PDF di peramban.
+
+### File
+- `src/lib/deskripsiKokurikulerRumus.ts`, `src/lib/capaianStemRumus.ts`, `src/lib/raporHtml.ts`
+- `scripts/cek-deskripsi-kokurikuler.mjs`, `scripts/cek-capaian-stem.mts`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hanya hosting.
+
+### Antiregresi
+- §Kokurikuler.DraftBerparagraf (baru); butir 3–4 §Kokurikuler.DeskripsiRapor diperbarui
+
+---
+
 ## 2026-12-10c — Simpan nilai proyek STEM: satu batch, tanpa muat ulang, galat yang jujur (basis: package.json 0.1.0)
 
 ### Latar

@@ -117,7 +117,8 @@ export function susunDrafDenganBatas(
   }
   if (teks.length > batas) {
     const potong = teks.slice(0, batas)
-    const titik = potong.lastIndexOf('. ')
+    // Batas kalimat: titik diikuti spasi ATAU baris baru (draf berparagraf memakai «.\n\n»).
+    const titik = Math.max(potong.lastIndexOf('. '), potong.lastIndexOf('.\n'))
     teks = titik > 0 ? potong.slice(0, titik + 1) : potong
   }
   return { teks, bukti, dipadatkan }

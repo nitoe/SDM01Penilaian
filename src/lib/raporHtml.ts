@@ -238,6 +238,15 @@ const tandaTangan = (d: DataRaporSts, jenis: JenisRapor): string => {
 /** Bagian B–D dan keputusan khusus rapor SAS (pola v1). */
 function bagianSas(d: DataRaporSts): string {
   const kok = d.kokurikuler?.trim()
+  // Baris baru pada isian = pemisah paragraf (draf berparagraf); teks lama tanpa baris baru tetap satu paragraf.
+  const kokHtml = kok
+    ? kok
+        .split(/\n+/)
+        .map((x) => x.trim())
+        .filter(Boolean)
+        .map((x) => `<p class="kok-p">${escapeHtml(x)}</p>`)
+        .join('')
+    : '<span class="kosong">—</span>'
   const ekskul = d.ekskul?.length
     ? d.ekskul
         .map(
@@ -263,7 +272,7 @@ function bagianSas(d: DataRaporSts): string {
   return `<div class="rpr-section">
   <div class="rpr-section-title">B. Kokurikuler</div>
   <div class="kok-header">Kokurikuler</div>
-  <div class="kok-box">${kok ? escapeHtml(kok) : '<span class="kosong">—</span>'}</div>
+  <div class="kok-box">${kokHtml}</div>
 </div>
 <div class="rpr-section">
   <div class="rpr-section-title">C. Ekstrakurikuler</div>
@@ -335,6 +344,8 @@ tr{page-break-inside:avoid;break-inside:avoid}
 .kosong{color:#999;font-style:italic}
 .kok-header{border:1pt solid #000;border-bottom:none;padding:4pt 6pt;background:#e0e0e0;font-weight:bold;font-size:10pt;page-break-after:avoid}
 .kok-box{border:1pt solid #000;padding:8pt 10pt;min-height:60pt;line-height:1.6;page-break-inside:avoid;break-inside:avoid}
+.kok-p{margin:0 0 5pt}
+.kok-p:last-child{margin-bottom:0}
 .abs-catatan{display:flex;gap:10pt;align-items:flex-start;margin-top:4pt}
 .abs-table{width:auto;flex-shrink:0;border-collapse:collapse}
 .abs-table td{border:1pt solid #000;padding:4pt 8pt}
