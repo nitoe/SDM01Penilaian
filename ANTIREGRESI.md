@@ -1,4 +1,11 @@
 
+## TTD Rapor Semester (2026-12-10o)
+
+- Mode **sas** (Rapor Semester): kolom **Ortu | Wali | Kepsek**; label **Mengetahui,** di Ortu dan Kepsek; tempat+tanggal hanya di atas kepsek; **tanpa** `rpr-stempel` / `rpr-ttd-img`.
+- Mode **sts**: boleh TTD digital wali + kepsek dan stempel kepsek.
+- Field `waliNbm` wajib diteruskan ke data rapor semester agar NBM wali tercetak.
+- Jangan mengembalikan urutan Ortu|Kepsek|Wali atau stempel digital pada mode sas.
+
 ## Predikat ekskul rapor (2026-12-10n)
 
 - Kolom **Predikat** di cetak Rapor Semester memakai huruf **A / B / C** (`levelKePredikat`), bukan Layak/Cakap/Mahir.

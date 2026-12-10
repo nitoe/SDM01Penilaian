@@ -201,8 +201,8 @@ function ruangTtd(opts: { ttdUrl?: string; stempelUrl?: string; denganStempel?: 
 }
 
 const tandaTangan = (d: DataRaporSts, jenis: JenisRapor): string => {
-  // Tempat+tanggal hanya di kolom Kepala Sekolah (atas jabatan), jarak cukup sebelum "Kepala Sekolah,".
-  // Kolom lain memakai baris kosong setinggi sama agar jabatan / garis nama tetap sejajar.
+  // Kolom: baris tempat/tanggal (hanya kepsek terisi) → jabatan → ruang TTD → nama → NBM.
+  // Kolom lain memakai baris kosong setinggi sama agar sejajar.
   const kolom = (
     peran: string,
     nama: string,
@@ -214,24 +214,32 @@ const tandaTangan = (d: DataRaporSts, jenis: JenisRapor): string => {
   const tempat = `${escapeHtml(d.kota)}, ${escapeHtml(d.tanggal)}`
   const stempelUrl = (String((d.config as { stempelUrl?: string }).stempelUrl || '')).trim() || undefined
   const ttdKepsek = (d.ttdKepsekUrl || d.config.ttdKepsekUrl || '').trim() || undefined
-  const ortu = kolom('Orang Tua/Wali', '(………………………………)')
-  const wali = kolom('Wali Kelas,', escapeHtml(d.waliNama), d.waliNbm ? `NBM. ${escapeHtml(d.waliNbm)}` : '', '', { ttdUrl: d.ttdWaliUrl })
-  const kepsek = kolom(
-    'Kepala Sekolah,',
-    escapeHtml(d.config.namaKepsek || '—'),
-    d.config.nbmKepsek ? `NBM. ${escapeHtml(d.config.nbmKepsek)}` : '',
-    tempat,
-    { ttdUrl: ttdKepsek, stempelUrl, denganStempel: true },
-  )
-  // STS (online): Ortu + Wali + Kepsek agar TTD digital guru & kepsek ikut tercetak.
-  // SAS: tetap tiga pihak (Ortu + Kepsek + Wali) — TTD digital tidak dipaksa (cetak offline).
+  const nbmWali = d.waliNbm ? `NBM. ${escapeHtml(d.waliNbm)}` : ''
+  const nbmKepsek = d.config.nbmKepsek ? `NBM. ${escapeHtml(d.config.nbmKepsek)}` : ''
+  const namaWali = escapeHtml(d.waliNama)
+  const namaKepsek = escapeHtml(d.config.namaKepsek || '—')
+
+  // STS (online/pelaporan digital): Ortu | Wali | Kepsek — TTD digital wali & kepsek (+ stempel kepsek).
   if (jenis === 'sts') {
+    const ortu = kolom('Orang Tua/Wali', '(………………………………)')
+    const wali = kolom('Wali Kelas,', namaWali, nbmWali, '', { ttdUrl: d.ttdWaliUrl })
+    const kepsek = kolom('Kepala Sekolah,', namaKepsek, nbmKepsek, tempat, {
+      ttdUrl: ttdKepsek,
+      stempelUrl,
+      denganStempel: true,
+    })
     return `<div class="rpr-ttd-wrap">
     <div class="rpr-ttd">${ortu}${wali}${kepsek}</div>
   </div>`
   }
+
+  // Rapor Semester (cetak kertas): Ortu | Wali | Kepsek — tanpa TTD/stempel digital.
+  // Pola resmi: "Mengetahui," di atas Ortu & Kepsek; tempat+tanggal hanya di atas kepsek.
+  const ortu = kolom('Mengetahui,<br>Orang Tua/Wali', '(………………………………)')
+  const wali = kolom('Wali Kelas', namaWali, nbmWali)
+  const kepsek = kolom('Mengetahui,<br>Kepala Sekolah,', namaKepsek, nbmKepsek, tempat)
   return `<div class="rpr-ttd-wrap">
-    <div class="rpr-ttd">${ortu}${kepsek}${wali}</div>
+    <div class="rpr-ttd">${ortu}${wali}${kepsek}</div>
   </div>`
 }
 

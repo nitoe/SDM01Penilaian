@@ -200,7 +200,7 @@ cek('STS: teks di-escape', buildBodyPrintSts(dRapor({ siswa: { id: 'a', nama: 'A
 const sasHtml = buildBodyPrintSas(dRapor({ semester: '2', semLabel: 'Genap', kokurikuler: 'Proyek STEM sampah', ekskul: [{ nama: 'Pramuka', ket: 'Mahir' }], absensi: { sakit: 1, izin: 2, tk: 0 }, catatanWali: 'Pertahankan' }))
 cek('SAS: judul "Sumatif Akhir Semester"', sasHtml.includes('>Sumatif Akhir Semester</div>'))
 cek('SAS: memuat B Kokurikuler, C Ekstrakurikuler, D Ketidakhadiran', ['B. Kokurikuler', 'Proyek STEM sampah', 'C. Ekstrakurikuler', 'Pramuka', 'D. Ketidakhadiran', '1 hari', '2 hari'].every((x) => sasHtml.includes(x)))
-cek('SAS: catatan wali, tanggapan orang tua, keputusan, tiga tanda tangan', ['Catatan Wali', 'Pertahankan', 'Tanggapan Orang Tua/Wali Murid', 'Naik ke Fase', 'Kepala Sekolah,', 'Drs. Contoh', 'NBM. 123'].every((x) => sasHtml.includes(x)))
+cek('SAS: catatan wali, tanggapan, keputusan, Mengetahui + tiga kolom', ['Catatan Wali', 'Pertahankan', 'Tanggapan Orang Tua/Wali Murid', 'Naik ke Fase', 'Mengetahui,', 'Kepala Sekolah,', 'Wali Kelas', 'Drs. Contoh', 'NBM. 123'].every((x) => sasHtml.includes(x)))
 cek('SAS semester 1: tanpa keputusan kenaikan', !buildBodyPrintSas(dRapor()).includes('Naik ke Fase'))
 cek('SAS keputusan tinggal: Naik dicoret', buildBodyPrintSas(dRapor({ semester: '2', keputusan: 'Tinggal' })).includes('<s>Naik ke Fase'))
 cek('SAS tanpa data: absensi isian kosong', buildBodyPrintSas(dRapor()).includes('……… hari'))

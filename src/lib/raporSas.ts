@@ -91,7 +91,7 @@ function barisDariSumberSas(
 
 function dataSiswaDariSumber(
   s: { id: string; nama: string; nisn?: string; nipd?: string },
-  ctx: { kelas: string; waliNama: string },
+  ctx: { kelas: string; waliNama: string; waliNbm?: string },
   k: Awaited<ReturnType<typeof konteksData>>,
   sumber: SumberMapelSas[],
   absensi: Awaited<ReturnType<typeof getAbsensiKelas>>,
@@ -109,6 +109,7 @@ function dataSiswaDariSumber(
     tahunAjaran: k.tahunAjaran,
     daftarNilai: barisDariSumberSas(sumber, s.id, k.semester),
     waliNama: ctx.waliNama,
+    waliNbm: ctx.waliNbm?.trim() || undefined,
     kota: k.kota,
     tanggal: k.tanggal,
     kokurikuler: kokurikuler[s.id] ?? '',
@@ -128,6 +129,8 @@ export async function muatDataRaporSas(ctx: {
   siswa: { id: string; nama: string; nisn?: string; nipd?: string }
   kelas: string
   waliNama: string
+  /** NBM wali kelas — dicetak di kolom Wali Kelas. */
+  waliNbm?: string
   semester?: Semester
   tahunAjaran?: string
   kotaRapor?: string
@@ -150,6 +153,8 @@ export async function muatDataRaporSas(ctx: {
 export async function muatDataRaporSasKelas(ctx: {
   kelas: string
   waliNama: string
+  /** NBM wali kelas — dicetak di kolom Wali Kelas. */
+  waliNbm?: string
   role: string
   semester?: Semester
   tahunAjaran?: string

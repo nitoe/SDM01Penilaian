@@ -1,3 +1,28 @@
+## 2026-12-10o — TTD Rapor Semester: pola resmi + tanpa stempel digital
+
+### Latar
+- Cetak Rapor Semester (mode `sas`) memakai urutan Ortu | Kepsek | Wali, stempel+TTD digital kepsek, tanpa «Mengetahui,», dan NBM wali sering kosong.
+- Rapor kertas resmi: **Ortu | Wali | Kepsek**, «Mengetahui,» di Ortu & Kepsek, tempat+tanggal di atas kepsek, **tanpa** stempel/TTD digital (hanya untuk STS).
+
+### Perubahan
+- `raporHtml.ts` `tandaTangan`:
+  - **Semester:** Ortu | Wali | Kepsek; label «Mengetahui,» + Ortu / Kepsek; ruang TTD kosong (tanpa img stempel/TTD).
+  - **STS:** tetap Ortu | Wali | Kepsek dengan TTD digital wali & kepsek + stempel kepsek.
+- `raporSas.ts` + `Rapor.tsx`: teruskan **`waliNbm`** ke data cetak agar NBM wali tampil.
+- Uji `cek-rapor-sas.mjs` / `cek-laporan-cetak.mjs` disesuaikan.
+
+### Berkas
+- `src/lib/raporHtml.ts`
+- `src/lib/raporSas.ts`
+- `src/pages/akademik/Rapor.tsx`
+- `scripts/cek-rapor-sas.mjs`, `scripts/cek-laporan-cetak.mjs`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja.
+
+---
+
 ## 2026-12-10n — Predikat ekskul di rapor: A / B / C
 
 ### Latar

@@ -151,6 +151,7 @@ export default function Rapor({ profile, jenis: jenisProp }: { profile: AppUser;
     void muatDataRaporSasKelas({
       kelas,
       waliNama,
+      waliNbm,
       role: profile.role,
       semester: periodeAk.semester,
       tahunAjaran: periodeAk.tahunAjaran,
@@ -167,7 +168,7 @@ export default function Rapor({ profile, jenis: jenisProp }: { profile: AppUser;
       batal = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sas, kelas, siswaList, waliNama, profile.role, periodeAk.ready, periodeAk.semester, periodeAk.tahunAjaran, periodeAk.periode])
+  }, [sas, kelas, siswaList, waliNama, waliNbm, profile.role, periodeAk.ready, periodeAk.semester, periodeAk.tahunAjaran, periodeAk.periode])
 
   useEffect(() => {
     if (sas) {
@@ -253,7 +254,8 @@ export default function Rapor({ profile, jenis: jenisProp }: { profile: AppUser;
               kelas,
               waliNama,
               role: profile.role,
-              ...(sas ? {} : { ttdWaliUrl, waliNbm }),
+              waliNbm,
+              ...(sas ? {} : { ttdWaliUrl }),
               semester: periodeAk.semester,
               tahunAjaran: periodeAk.tahunAjaran,
               kotaRapor: periodeAk.periode?.kotaRapor,

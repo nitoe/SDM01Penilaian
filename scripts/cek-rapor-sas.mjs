@@ -65,7 +65,10 @@ cek('SAS html: Tinggal → Naik dicoret', buildBodyPrintSas(dR({ keputusan: 'Tin
 const belum = buildBodyPrintSas(dR({ keputusan: null }))
 cek('SAS html: belum diputuskan → tidak ada coretan (dicoret tangan)', belum.includes('Naik ke Fase') && !belum.includes('<s>') && belum.includes('coret yang tidak perlu'))
 cek('SAS html: tanpa ekskul → keterangan tidak mengikuti', buildBodyPrintSas(dR()).includes('tidak mengikuti kegiatan ekstrakurikuler'))
-cek('SAS html: tempat/tanggal di kolom wali kelas, tiga tanda tangan', html.includes('Depok, 20 Juni 2027') && html.includes('Kepala Sekolah,') && html.includes('Orang Tua/Wali'))
+cek('SAS html: tempat/tanggal di kolom kepsek, urutan Ortu|Wali|Kepsek, Mengetahui', html.includes('Depok, 20 Juni 2027') && html.includes('Mengetahui,') && html.includes('Kepala Sekolah,') && html.includes('Orang Tua/Wali') && html.includes('Wali Kelas') && html.indexOf('Orang Tua/Wali') < html.indexOf('Wali Kelas') && html.indexOf('Wali Kelas') < html.indexOf('Kepala Sekolah'))
+cek('SAS html: tanpa stempel digital (rapor semester)', !html.includes('rpr-stempel') && !html.includes('rpr-ttd-img'))
+cek('SAS html: NBM kepsek tercetak', html.includes('NBM. 1'))
+
 cek('STS tetap minimal (tanpa bagian SAS)', !/Kokurikuler|Ekstrakurikuler|Ketidakhadiran|Kepala Sekolah|Keputusan|Naik ke/.test(buildBodyPrintSts(dR())))
 
 // ── rules ──
