@@ -1,3 +1,21 @@
+## 2026-12-10p — Sejajarkan kolom TTD Wali Kelas di Rapor Semester
+
+### Latar
+- Cetak Rapor Semester: label Ortu & Kepsek memakai dua baris («Mengetahui,» + jabatan), sementara **Wali Kelas** hanya satu baris.
+- Akibatnya ruang tanda tangan, nama, dan NBM wali kelas naik satu baris dibanding kolom kiri/kanan.
+
+### Perubahan
+- `raporHtml.ts` `tandaTangan` (mode `sas`): jabatan wali memakai `&nbsp;<br>Wali Kelas` agar tinggi kolom sama; label «Wali Kelas» sejajar dengan «Orang Tua/Wali» / «Kepala Sekolah,», ruang TTD–NBM lurus.
+
+### Berkas
+- `src/lib/raporHtml.ts`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja.
+
+---
+
 ## 2026-12-10o — TTD Rapor Semester: pola resmi + tanpa stempel digital
 
 ### Latar

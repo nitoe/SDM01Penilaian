@@ -235,8 +235,10 @@ const tandaTangan = (d: DataRaporSts, jenis: JenisRapor): string => {
 
   // Rapor Semester (cetak kertas): Ortu | Wali | Kepsek — tanpa TTD/stempel digital.
   // Pola resmi: "Mengetahui," di atas Ortu & Kepsek; tempat+tanggal hanya di atas kepsek.
+  // Jabatan Wali Kelas dibuat 2 baris (baris kosong + label) agar tinggi sama dengan
+  // Ortu/Kepsek (Mengetahui + jabatan), sehingga ruang TTD, nama, dan NBM sejajar.
   const ortu = kolom('Mengetahui,<br>Orang Tua/Wali', '(………………………………)')
-  const wali = kolom('Wali Kelas', namaWali, nbmWali)
+  const wali = kolom('&nbsp;<br>Wali Kelas', namaWali, nbmWali)
   const kepsek = kolom('Mengetahui,<br>Kepala Sekolah,', namaKepsek, nbmKepsek, tempat)
   return `<div class="rpr-ttd-wrap">
     <div class="rpr-ttd">${ortu}${wali}${kepsek}</div>

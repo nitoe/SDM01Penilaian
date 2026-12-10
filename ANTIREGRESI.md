@@ -1,3 +1,8 @@
+## TTD sejajar Wali Kelas (2026-12-10p)
+
+- Mode **sas**: jabatan kolom Wali Kelas **dua baris** (`&nbsp;<br>Wali Kelas`) agar tinggi sama dengan Ortu/Kepsek yang memakai «Mengetahui,» + jabatan.
+- Jangan mengembalikan jabatan wali ke satu baris saja (`Wali Kelas` tanpa `<br>`), karena ruang TTD/nama/NBM akan naik tidak sejajar.
+
 
 ## TTD Rapor Semester (2026-12-10o)
 
