@@ -1,3 +1,36 @@
+## 2026-12-10e — Proyek STEM: unduh template, ekspor/impor proyek (JSON) dan prompt AI; template, ekspor, dan impor nilai (Excel) (basis: package.json 0.1.0)
+
+### Latar
+- Guru ingin membuat proyek STEM dengan bantuan AI eksternal tanpa mengetik ulang, dan memindahkan/mengubah proyek serta nilai lewat berkas.
+
+### Perubahan
+- **Format berkas proyek (`src/lib/proyekStemTransfer.ts`, JSON versi 1)**: judul, deskripsi, tanggal, jumlah pertemuan, langkah, dimensi + subdimensi, dan rubrik (aspek + deskripsi level D/C/B/A, opsional `mewakili`); nilai siswa tidak termasuk. Fungsi: `templateProyek`, `eksporProyek`, `parseProyekImpor`, `buatPromptProyek`.
+- **Impor tolerant** terhadap keluaran AI (pagar kode, kalimat pengantar, kutip melengkung, huruf/tanda baca nama dimensi berbeda). Dimensi dicocokkan ke menu DPL kelas (hanya dimensi aktif; nonaktif/tak dikenal dilewati dengan peringatan), subdimensi ke alur resmi; subdimensi tak dikenal, jumlah langkah ≠ pertemuan, tanggal tak valid, level kosong, dan subdimensi yang belum terwakili aspek rubrik (bila `mewakili` diisi) dilaporkan. Template berjudul «Contoh:» ditolak sampai diganti.
+- **Laci «Buat dengan AI / impor»** (`kokurikuler/LaciProyekAi.tsx`, tombol di daftar Proyek STEM): isian konteks (ide, pertemuan, tanggal, durasi, produk akhir, sarana, hal wajib, dimensi wajib) → prompt siap salin yang memuat dimensi aktif dan subdimensi resmi kelas → tempel hasil atau pilih berkas → «Periksa hasil» → «Buka di formulir proyek» (mengisi formulir proyek baru; belum tersimpan, guru meninjau lalu Simpan). «Unduh template (.json)» tersedia di laci.
+- **Ekspor proyek**: item «Ekspor proyek (.json)» pada menu «⋯» kartu proyek (tersedia juga untuk admin pemantau; Edit/Hapus tetap hanya untuk wali kelas).
+- **Nilai (`src/lib/nilaiProyekTransfer.ts`, `xlsx`)**: menu «Berkas» di halaman «Isi nilai» — Unduh template nilai (lembar Nilai, Rubrik, Petunjuk), Ekspor nilai saat ini (skor, rata-rata, predikat), Impor dari file (wali kelas). Impor mencocokkan kolom lewat nama aspek dan siswa lewat NIS atau nama (nama kembar tanpa NIS tidak ditebak), melewati sel kosong dan angka di luar 0–100, mengabaikan kolom Rata-rata/Predikat, dan hanya mengisi layar (tersimpan lewat «Simpan nilai»). NIS ditulis sebagai teks.
+- `kokurikuler/ui.tsx`: komponen `MenuPilihan`. `KartuProyek.tsx`: menu «⋯» kini juga memuat Ekspor.
+- `docs/PROMPT-PROYEK-STEM.md`: panduan alur, format JSON, contoh prompt, dan tips.
+- `scripts/cek-proyek-stem-transfer.mts`: uji bulat-balik ekspor↔impor, keluaran AI berantakan, galat/peringatan, prompt, lembar Excel, dan impor nilai (`npx tsx scripts/cek-proyek-stem-transfer.mts`).
+- Tidak ada perubahan pada `firestore.rules`, Cloud Functions, struktur data, atau rumus.
+
+### Pengujian
+- `npm run build` lolos; `cek-proyek-stem-transfer.mts` (14 uji), `cek-deskripsi-kokurikuler.mjs`, dan `cek-capaian-stem.mts` lolos; berkas Excel ditulis lalu dibaca ulang (NIS tetap teks). Di Chromium headless dengan data tiruan: laci (tombol salin dinonaktifkan sampai ide diisi, prompt tersalin ke papan klip dengan dimensi/langkah/dimensi wajib, dimensi nonaktif tidak ada), unduh template, template ditolak sebelum diganti, hasil AI diterima, formulir terisi dan tersimpan dengan rubrik/langkah/dimensi, ekspor dari menu kartu lalu impor ulang, template/ekspor/impor nilai (nilai terisi di layar, siswa tak dikenal dilaporkan, simpan berhasil). Belum diuji dengan data Firestore asli atau AI sungguhan.
+
+### File
+- `src/lib/proyekStemTransfer.ts`, `src/lib/nilaiProyekTransfer.ts`, `scripts/cek-proyek-stem-transfer.mts`, `docs/PROMPT-PROYEK-STEM.md` (baru)
+- `src/pages/akademik/kokurikuler/LaciProyekAi.tsx` (baru), `KartuProyek.tsx`, `TabStem.tsx`, `ui.tsx`
+- `src/pages/akademik/ProyekStemDetail.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hanya hosting.
+
+### Antiregresi
+- §Kokurikuler.TransferProyek (baru)
+
+---
+
 ## 2026-12-10d — Draf deskripsi kokurikuler rapor: ringkasan dulu, rincian per DPL, tiga paragraf (basis: package.json 0.1.0)
 
 ### Latar

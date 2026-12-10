@@ -43,7 +43,15 @@ import {
   selectCls,
   useToast,
 } from './shared'
-import { Laci } from './kokurikuler/ui'
+import { Laci, MenuPilihan } from './kokurikuler/ui'
+import {
+  bacaExcelNilaiProyek,
+  buatExcelNilaiProyek,
+  namaFileNilai,
+  parseNilaiProyekRows,
+  type OpsiExcelNilai,
+} from '../../lib/nilaiProyekTransfer'
+import { unduhBlob } from '../../lib/tpImport'
 import {
   BilahProgres,
   IkonCentang,
@@ -119,6 +127,7 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
   // menghilang saat nilainya sedang diketik).
   const [hanyaBelum, setHanyaBelum] = useState<Set<string> | null>(null)
   const tabelRef = useRef<HTMLTableElement>(null)
+  const berkasRef = useRef<HTMLInputElement>(null)
   /** ID proyek yang datanya sudah termuat penuh; dipakai agar muat ulang yang gagal tidak mengosongkan halaman. */
   const dimuatUntuk = useRef<string | null>(null)
   const [hasilBukti, setHasilBukti] = useState<Record<string, HasilNilaiProyekBuktiAi>>({})
@@ -368,6 +377,75 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
       `Tempel: ${isi.length} nilai terisi${catatan.length ? `; ${catatan.join('; ')}` : ''}. Tekan Simpan untuk menyimpan.`,
       isi.length === 0,
     )
+  }
+
+  /** Bahan berkas Excel (template/ekspor) dari keadaan layar saat ini. */
+  function opsiExcel(mode: OpsiExcelNilai['mode']): OpsiExcelNilai | null {
+    if (!proyek || !siswa) return null
+    return {
+      judul: proyek.judul,
+      kelas: proyek.kelas,
+      periodeLabel: periodeAk.label,
+      aspek: rubrik.map((r) => ({ id: r.id, nama: r.nama, deskripsiRentang: [...r.deskripsiRentang] })),
+      siswa: siswa.map((s) => ({ id: s.id, nama: s.nama, nis: s.nis || s.nipd || '' })),
+      mode,
+      skor,
+      rata: (id) => rataNilaiProyek(Object.fromEntries(rubrik.map((r) => [r.id, skor[id]?.[r.id] ?? null]))),
+      predikat: (n) => predikatDariNilaiStem(n),
+    }
+  }
+
+  async function unduhExcel(mode: OpsiExcelNilai['mode']) {
+    const o = opsiExcel(mode)
+    if (!o || !proyek) return
+    if (o.aspek.length === 0) {
+      toast.show('Proyek ini belum punya aspek rubrik.', true)
+      return
+    }
+    try {
+      unduhBlob(await buatExcelNilaiProyek(o), namaFileNilai(mode, proyek.judul, proyek.kelas))
+    } catch (e) {
+      console.error(e)
+      toast.show('Gagal membuat berkas Excel.', true)
+    }
+  }
+
+  /** Impor dari Excel: hanya mengisi layar (sel kosong dilewati); tersimpan lewat «Simpan nilai». */
+  async function imporExcel(f: File | undefined) {
+    const o = opsiExcel('template')
+    if (!f || !o) return
+    try {
+      const baris = await bacaExcelNilaiProyek(await f.arrayBuffer())
+      const h = parseNilaiProyekRows(baris, o.aspek, o.siswa)
+      if (h.galat) {
+        toast.show(h.galat, true)
+        return
+      }
+      if (h.isi.length > 0) {
+        setSkor((prev) => {
+          const next = { ...prev }
+          for (const [sid, aid, v] of h.isi) next[sid] = { ...(next[sid] || {}), [aid]: v }
+          return next
+        })
+        setUbah((prev) => {
+          const next = new Set(prev)
+          for (const [sid] of h.isi) next.add(sid)
+          return next
+        })
+      }
+      const catatan = [
+        h.dilewati ? `${h.dilewati} sel dilewati (bukan angka 0–100${h.contohDilewati.length ? `, mis. ${h.contohDilewati.join('; ')}` : ''})` : '',
+        h.siswaTakDikenal.length ? `${h.siswaTakDikenal.length} baris tidak cocok dengan siswa kelas ini (${h.siswaTakDikenal.slice(0, 3).join(', ')}${h.siswaTakDikenal.length > 3 ? ', …' : ''})` : '',
+        h.aspekTakAda.length ? `kolom tidak ditemukan untuk aspek: ${h.aspekTakAda.join(', ')}` : '',
+      ].filter(Boolean)
+      toast.show(
+        `Impor: ${h.isi.length} nilai terisi untuk ${h.siswaTerisi} siswa${catatan.length ? `; ${catatan.join('; ')}` : ''}. Tekan Simpan nilai untuk menyimpan.`,
+        h.isi.length === 0,
+      )
+    } catch (e) {
+      console.error(e)
+      toast.show('Berkas tidak dapat dibaca. Gunakan berkas Excel (.xlsx) dari «Template nilai» atau «Ekspor nilai».', true)
+    }
   }
 
   async function isiNilaiAi(siswaId: string, namaSiswa: string) {
@@ -671,6 +749,25 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
               <BilahProgres lengkap={jumlahLengkap} total={siswa.length} />
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              <MenuPilihan
+                label="Berkas"
+                items={[
+                  { label: 'Unduh template nilai (.xlsx)', onClick: () => void unduhExcel('template') },
+                  { label: 'Ekspor nilai saat ini (.xlsx)', onClick: () => void unduhExcel('ekspor') },
+                  ...(bisaTulis ? [{ label: 'Impor dari file (.xlsx)', onClick: () => berkasRef.current?.click() }] : []),
+                ]}
+              />
+              <input
+                ref={berkasRef}
+                type="file"
+                accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                className="sr-only"
+                aria-label="Pilih berkas nilai Excel"
+                onChange={(e) => {
+                  void imporExcel(e.target.files?.[0])
+                  e.target.value = ''
+                }}
+              />
               <button type="button" className={btnGhostSm} onClick={() => setRubrikBuka('semua')}>
                 Rubrik penilaian
               </button>
@@ -691,8 +788,8 @@ export default function ProyekStemDetail({ profile }: { profile: AppUser }) {
           {bisaTulis && (
             <p className="hidden flex-wrap items-center gap-x-1.5 gap-y-1.5 text-[13px] leading-relaxed text-muted md:flex">
               <Tombol>Enter</Tombol> atau <Tombol>↓</Tombol> pindah ke siswa berikutnya pada aspek yang sama.
-              Angka dari Excel dapat ditempel (<Tombol>Ctrl</Tombol>+<Tombol>V</Tombol>) di sel mana pun. Klik nama
-              aspek untuk melihat rubriknya.
+              Angka dari Excel dapat ditempel (<Tombol>Ctrl</Tombol>+<Tombol>V</Tombol>) di sel mana pun, atau pakai
+              menu <b>Berkas</b> untuk template dan impor file. Klik nama aspek untuk melihat rubriknya.
             </p>
           )}
           <div className="card-soft overflow-x-auto">

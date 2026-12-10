@@ -1,3 +1,15 @@
+## §Kokurikuler.TransferProyek — template/ekspor/impor proyek (JSON) dan nilai (Excel), prompt AI (2026-12-10)
+
+1. **Impor tidak pernah menyimpan langsung.** Impor proyek hanya mengisi formulir proyek BARU (`terapkanImpor`), dan impor nilai hanya mengisi layar (`skor` + `ubah`); penyimpanan tetap lewat «Simpan proyek» / «Simpan nilai» (jalur lama).
+2. **Dimensi tetap ditentukan di menu DPL** (§Kokurikuler.DimensiDariDpl): impor hanya memakai dimensi AKTIF kelas; dimensi nonaktif/tak dikenal dilewati dengan peringatan, subdimensi dicocokkan ke alur resmi (`daftarNamaSubdimensi`), batas 2–4 dimensi tetap diperingatkan/ditegakkan (maksimal 4 dipakai).
+3. **Format JSON berversi** (`FORMAT_PROYEK_STEM`, `VERSI_FORMAT_PROYEK_STEM = 1`). Menambah/mengubah field wajib menaikkan versi; berkas versi lebih baru ditolak. `kelas`/`periode` pada ekspor hanya informasi. Nilai siswa tidak pernah masuk berkas proyek.
+4. **Template tidak boleh bisa diimpor apa adanya**: judul berawalan «Contoh» ditolak.
+5. **Prompt dibuat dari dimensi aktif kelas** (nama dimensi/subdimensi persis dari alur) dan memuat: jumlah langkah = jumlah pertemuan, rentang D/C/B/A (`STEM_NILAI_RANGE`), aturan 2–4 dimensi, format keluaran JSON, dan daftar periksa. Jika mengubah skema berkas, ubah `buatPromptProyek`, `templateProyek`, parser, dan `docs/PROMPT-PROYEK-STEM.md` bersamaan, lalu jalankan `scripts/cek-proyek-stem-transfer.mts`.
+6. **Berkas nilai (Excel)**: kolom dicocokkan lewat nama aspek (jangan mengubah judul kolom), siswa lewat NIS lalu nama (nama kembar tanpa NIS tidak ditebak); sel kosong dilewati (tidak menghapus nilai yang ada); angka di luar 0–100 atau bukan angka dilewati dan dilaporkan; Rata-rata/Predikat diabaikan saat impor; NIS ditulis sebagai teks. `xlsx` dimuat dinamis (`import('xlsx')`).
+7. **Hak akses**: Ekspor proyek (menu «⋯» kartu) serta Template dan Ekspor nilai (menu «Berkas») tersedia juga untuk admin pemantau; laci «Buat dengan AI / impor» (termasuk template proyek) dan Impor nilai hanya untuk wali kelas (`bisaTulis`).
+
+---
+
 ## §Kokurikuler.DraftBerparagraf — draf deskripsi kokurikuler: ringkasan, rincian per DPL, tiga paragraf (2026-12-10)
 
 1. **Tiga paragraf dipisah `\n\n`, urutan tetap:** (1) capaian DPL, (2) 7KAIH «Dalam kesehariannya, Ananda sudah terbiasa …», (3) satu kalimat «masih perlu». Paragraf kosong dibuang; tanpa `\n` di awal/akhir. Jangan menggabungkannya kembali menjadi satu kalimat dengan «, serta» antar-DPL (alasan perubahan: terlalu panjang dan «serta» bertumpuk dengan «serta» di kalimat alur BSKAP).

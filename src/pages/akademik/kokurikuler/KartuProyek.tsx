@@ -50,7 +50,21 @@ function statusPenilaian(prog: ProgresProyek | null | undefined, nAspek: number)
 }
 
 /** Menu «⋯» berisi aksi yang jarang dipakai (Edit, Hapus), agar tidak berdampingan dengan aksi utama. */
-function MenuAksi({ judul, onEdit, onHapus, sibuk }: { judul: string; onEdit: () => void; onHapus: () => void; sibuk: boolean }) {
+function MenuAksi({
+  judul,
+  bisaTulis,
+  onEdit,
+  onEkspor,
+  onHapus,
+  sibuk,
+}: {
+  judul: string
+  bisaTulis: boolean
+  onEdit: () => void
+  onEkspor: () => void
+  onHapus: () => void
+  sibuk: boolean
+}) {
   const [buka, setBuka] = useState(false)
   const kotak = useRef<HTMLDivElement>(null)
 
@@ -87,29 +101,44 @@ function MenuAksi({ judul, onEdit, onHapus, sibuk }: { judul: string; onEdit: ()
           role="menu"
           className="absolute right-0 top-full z-20 mt-1 w-44 overflow-hidden rounded-xl border border-border bg-white py-1 shadow-lg"
         >
+          {bisaTulis && (
+            <button
+              type="button"
+              role="menuitem"
+              className="block w-full px-4 py-2.5 text-left text-[14px] text-slate-700 hover:bg-slate-50"
+              onClick={() => {
+                setBuka(false)
+                onEdit()
+              }}
+            >
+              Edit proyek
+            </button>
+          )}
           <button
             type="button"
             role="menuitem"
             className="block w-full px-4 py-2.5 text-left text-[14px] text-slate-700 hover:bg-slate-50"
             onClick={() => {
               setBuka(false)
-              onEdit()
+              onEkspor()
             }}
           >
-            Edit proyek
+            Ekspor proyek (.json)
           </button>
-          <button
-            type="button"
-            role="menuitem"
-            disabled={sibuk}
-            className="block w-full px-4 py-2.5 text-left text-[14px] text-red-700 hover:bg-red-50 disabled:opacity-60"
-            onClick={() => {
-              setBuka(false)
-              onHapus()
-            }}
-          >
-            Hapus proyek
-          </button>
+          {bisaTulis && (
+            <button
+              type="button"
+              role="menuitem"
+              disabled={sibuk}
+              className="block w-full px-4 py-2.5 text-left text-[14px] text-red-700 hover:bg-red-50 disabled:opacity-60"
+              onClick={() => {
+                setBuka(false)
+                onHapus()
+              }}
+            >
+              Hapus proyek
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -124,6 +153,7 @@ export default function KartuProyek({
   bisaTulis,
   sibuk,
   onEdit,
+  onEkspor,
   onHapus,
 }: {
   p: ProyekStem
@@ -134,6 +164,7 @@ export default function KartuProyek({
   bisaTulis: boolean
   sibuk: boolean
   onEdit: () => void
+  onEkspor: () => void
   onHapus: () => void
 }) {
   const nAspek = p.rubrik?.length ?? p.daftarNilai?.length ?? 0
@@ -170,7 +201,7 @@ export default function KartuProyek({
                 {st.label}
               </span>
             )}
-            {bisaTulis && <MenuAksi judul={p.judul} onEdit={onEdit} onHapus={onHapus} sibuk={sibuk} />}
+            <MenuAksi judul={p.judul} bisaTulis={bisaTulis} onEdit={onEdit} onEkspor={onEkspor} onHapus={onHapus} sibuk={sibuk} />
           </div>
         </div>
 

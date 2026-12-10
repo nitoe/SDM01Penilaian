@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import * as S from '../shared'
 
 /**
@@ -124,6 +124,61 @@ export function Laci({
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
       </div>
+    </div>
+  )
+}
+
+/** Menu tarik-turun kecil (tutup dengan Esc atau klik di luar), untuk sekumpulan aksi berkas. */
+export function MenuPilihan({
+  label,
+  items,
+}: {
+  label: string
+  items: { label: string; onClick: () => void; disabled?: boolean }[]
+}) {
+  const [buka, setBuka] = useState(false)
+  const kotak = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!buka) return
+    const luar = (e: MouseEvent) => {
+      if (kotak.current && !kotak.current.contains(e.target as Node)) setBuka(false)
+    }
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setBuka(false)
+    }
+    document.addEventListener('mousedown', luar)
+    document.addEventListener('keydown', esc)
+    return () => {
+      document.removeEventListener('mousedown', luar)
+      document.removeEventListener('keydown', esc)
+    }
+  }, [buka])
+
+  return (
+    <div ref={kotak} className="relative">
+      <button type="button" aria-haspopup="menu" aria-expanded={buka} className={btnGhostSm} onClick={() => setBuka((v) => !v)}>
+        {label} <span aria-hidden="true">▾</span>
+      </button>
+      {buka && (
+        <div role="menu" className="absolute right-0 top-full z-20 mt-1 w-56 overflow-hidden rounded-xl border border-border bg-white py-1 shadow-lg">
+          {items.map((it) => (
+            <button
+              key={it.label}
+              type="button"
+              role="menuitem"
+              disabled={it.disabled}
+              className="block w-full px-4 py-2.5 text-left text-[14px] text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              onClick={() => {
+                setBuka(false)
+                it.onClick()
+              }}
+            >
+              {it.label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

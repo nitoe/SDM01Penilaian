@@ -11,6 +11,9 @@ import type { AppUser } from '../../../types/user'
 import type { SiswaTahsin } from '../../../types/tahsin'
 import { type Dpl, type ProyekStem, type RubrikAspekStem, DPL_LEVEL_LABEL, STEM_NILAI_RANGE } from '../../../types/kokurikuler'
 import KartuProyek, { type ProgresProyek } from './KartuProyek'
+import LaciProyekAi from './LaciProyekAi'
+import { eksporProyek, keTeksJson, namaFileProyek, type ProyekImporan } from '../../../lib/proyekStemTransfer'
+import { unduhBlob } from '../../../lib/tpImport'
 import { Notice, Spinner, btnGhost, btnGhostSm, btnPrimary, btnPrimarySm, btnDangerGhostSm, inputCls, selectCls, BilahAksi } from './ui'
 
 type StemSubTab = 'identitas' | 'tujuan' | 'instrumen' | 'ai'
@@ -47,6 +50,7 @@ export default function TabStem({
   const [mapelNama, setMapelNama] = useState<string[]>([])
   const [galat, setGalat] = useState('')
   const [formBuka, setFormBuka] = useState(false)
+  const [laciAi, setLaciAi] = useState(false)
   const [editId, setEditId] = useState<string | null>(null)
   const [isiNilaiId, setIsiNilaiId] = useState<string | null>(null)
   const [sibuk, setSibuk] = useState(false)
@@ -166,6 +170,30 @@ export default function TabStem({
     if (bolehAi) setSubTab('ai')
     setFormBuka(true)
     setIsiNilaiId(null)
+  }
+
+  /** Isi formulir proyek baru dari hasil impor (AI/berkas); belum tersimpan, guru meninjau dulu. */
+  function terapkanImpor(d: ProyekImporan) {
+    resetForm()
+    setJudul(d.judul)
+    setDeskripsi(d.deskripsi)
+    setTMulai(d.tanggalMulai)
+    setTSelesai(d.tanggalSelesai)
+    setJPertemuan(d.jumlahPertemuan > 0 ? String(d.jumlahPertemuan) : '')
+    setScaffolding(d.langkah)
+    setDplPilih(d.dplId)
+    setSubPilih(d.subdimensi)
+    setRubrik(d.rubrik)
+    setSubTab('identitas')
+    setFormBuka(true)
+    setIsiNilaiId(null)
+    setLaciAi(false)
+    toast.show('Proyek diimpor. Periksa setiap langkah (Identitas, Dimensi, Penilaian), lalu tekan Simpan proyek.')
+  }
+
+  function eksporSatu(p: ProyekStem) {
+    const isi = eksporProyek(p, dpl || [], subdimensiProyekUntukDpl, labelPeriode)
+    unduhBlob(new Blob([keTeksJson(isi)], { type: 'application/json' }), namaFileProyek(p.judul, kelas))
   }
 
   function bukaFormEdit(p: ProyekStem) {
@@ -790,9 +818,14 @@ export default function TabStem({
               <b className="tabular-nums">{jmlProyek}</b> proyek · {labelPeriode} · Kelas {kelas}
             </p>
             {bisaTulis && (
-              <button type="button" className={btnPrimary} onClick={bukaFormBaru}>
-                + Rancang proyek
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className={btnGhost} onClick={() => setLaciAi(true)}>
+                  Buat dengan AI / impor
+                </button>
+                <button type="button" className={btnPrimary} onClick={bukaFormBaru}>
+                  + Rancang proyek
+                </button>
+              </div>
             )}
           </div>
 
@@ -825,11 +858,21 @@ export default function TabStem({
                 bisaTulis={bisaTulis}
                 sibuk={sibuk}
                 onEdit={() => bukaFormEdit(p)}
+                onEkspor={() => eksporSatu(p)}
                 onHapus={() => void hapus(p.id)}
               />
             ))}
           </ul>
 
+          <LaciProyekAi
+            buka={laciAi}
+            onTutup={() => setLaciAi(false)}
+            kelas={kelas}
+            periodeLabel={labelPeriode}
+            dpl={dpl || []}
+            toast={toast}
+            onTerapkan={terapkanImpor}
+          />
         </>
       )}
     </div>
