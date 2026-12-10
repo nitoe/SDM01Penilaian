@@ -1,3 +1,43 @@
+## 2026-12-10j — UX panel isian rumah: Detail & foto di kolom nama (tanpa gulir kanan)
+
+### Latar
+- Tombol «Detail» (tempat foto bukti) berada di kolom Aksi paling kanan tabel usulan; wali harus gulir horizontal dan saat itu nama siswa terpotong, sehingga foto sulit ditemukan.
+
+### Perubahan
+- `KuesionerRumahPanel.tsx`: kolom **Siswa sticky** (nama tetap terlihat saat gulir kebiasaan); tombol **Detail** / **Pakai semua** dipindah ke kolom nama; label «Detail · N foto» bila ada foto; kolom Aksi kanan dihapus.
+- Panel Detail: **galeri foto di atas** (thumbnail + label kebiasaan, buka tab baru), lalu cerita, lalu jawaban; tombol Tutup; pesan jika foto gagal dimuat (privasi wali-only).
+
+### Berkas
+- `src/pages/akademik/KuesionerRumahPanel.tsx` (lengkap)
+
+### Deploy
+- Hosting saja (tidak mengubah storage/firestore rules).
+
+---
+
+## 2026-12-10i — Privasi foto kuesioner rumah: hanya wali kelas (bukan admin)
+
+### Latar
+- Foto bukti «Kegiatan Anak di Rumah» bersifat pribadi keluarga. Kebijakan: hanya wali kelas kelas yang bersangkutan (dan ortu pemilik) yang boleh melihat. Admin dan guru bidang studi tidak boleh membuka foto.
+
+### Perubahan
+- `storage.rules` path `kuesioner_rumah/...`: **`allow read` tanpa `isAdmin()`** — hanya `ortuPemilikFotoRumah` + `waliStorage(kelas)`.
+- **`allow delete` tanpa `isAdmin()`** — hapus massal setelah rapor tetap lewat wali kelas (`hapusFotoPeriode`); admin tidak menghapus lewat klien.
+- Komentar path diselaraskan. Tidak mengubah firestore.rules, UI, atau path Storage.
+
+### Berkas
+- `storage.rules` (lengkap)
+
+### Deploy
+```bash
+firebase deploy --only storage
+```
+
+### Antiregresi
+- §Kuesioner.Rumah butir privasi foto (hanya wali + ortu)
+
+---
+
 ## 2026-12-10h — Template proyek STEM kerangka kosong + buku saku panduan AI
 
 ### Latar

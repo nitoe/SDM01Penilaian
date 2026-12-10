@@ -14,6 +14,7 @@ rules_version = '2';
 //   lms/pengumpulan/{tugasId}/{fileName} ← video bukti siswa (ANTIREGRESI §Tugas.Video)
 //   kuesioner_rumah/{taSlug}/{semester}/{kelas}/{siswaId}/{kebiasaanId}_{1|2}.jpg
 //                                        ← foto bukti kegiatan di rumah (ANTIREGRESI §Kuesioner.Rumah)
+//                                        baca: HANYA ortu pemilik + wali kelas kelas itu (bukan admin/guru bidang)
 
 service firebase.storage {
   match /b/{bucket}/o {
@@ -278,7 +279,10 @@ service firebase.storage {
     // Path: kuesioner_rumah/{ta}/{semester}/{kelas}/{siswaId}/{kebiasaanId}_{1|2}.jpg
     // ta = tahun ajaran dengan '/'→'-' (mis. 2026-2027). JPEG < 1,5 MB (klien memampatkan, EXIF dibuang).
     // Orang tua: tulis/hapus HANYA folder anaknya sendiri selama jendela (kuesioner_rumah_gerbang) dibuka.
-    // Baca: orang tua pemilik, admin, wali kelas yang bersangkutan. Hapus massal: wali kelas/admin.
+    // Baca: HANYA orang tua pemilik + wali kelas kelas tersebut.
+    //       Admin dan guru bidang studi TIDAK boleh membaca (privasi keluarga).
+    // Hapus: ortu (saat gerbang buka) atau wali kelas kelas tersebut (setelah rapor / hapus massal).
+    //       Admin tidak menghapus lewat klien; hapus massal dilakukan wali kelas.
     // Maks. 2 dokumen Firestore per evaluasi: users/{uid} (staf) ATAU gerbang (orang tua).
     function fotoRumahSah() {
       return request.resource.size > 0
@@ -317,8 +321,8 @@ service firebase.storage {
     }
 
     match /kuesioner_rumah/{ta}/{semester}/{kelas}/{siswaId}/{fileName} {
+      // Privasi: bukan isAdmin(), bukan guru bidang (hanya wali kelas kelas ini + ortu pemilik).
       allow read: if ortuPemilikFotoRumah(kelas, siswaId)
-                  || isAdmin()
                   || waliStorage(kelas);
 
       allow create, update: if ortuPemilikFotoRumah(kelas, siswaId)
@@ -329,7 +333,6 @@ service firebase.storage {
       allow delete: if (ortuPemilikFotoRumah(kelas, siswaId)
                         && pathFotoRumahSah(ta, semester, fileName)
                         && gerbangFotoRumahBuka(ta, semester, kelas))
-                    || isAdmin()
                     || waliStorage(kelas);
     }
 

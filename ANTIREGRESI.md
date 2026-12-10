@@ -1,3 +1,11 @@
+## §Kuesioner.Rumah.UxDetail — Detail & foto di kolom nama (2026-12-10j)
+
+1. Tombol **Detail** (dan **Pakai semua**) berada di **kolom Siswa**, bukan kolom Aksi kanan. Kolom Siswa **sticky** agar nama tidak hilang saat gulir horizontal.
+2. Panel Detail menampilkan **galeri foto di bagian atas** (sebelum jawaban per butir), agar bukti foto langsung terlihat tanpa gulir panjang.
+3. Jangan mengembalikan kolom Aksi di ujung kanan tabel usulan sebagai satu-satunya jalan ke foto.
+
+---
+
 ## §Kokurikuler.TemplateAi — kerangka kosong + katalog + panduan (2026-12-10h)
 
 1. **`templateProyek` bukan proyek contoh.** Field proyek (judul, deskripsi, langkah, dimensi, rubrik) kosong; daftar resmi hanya di `_katalogDimensi` (semua DPL aktif + semua subdimensi). Jangan mengembalikan judul «Contoh: …» atau isi proyek penjernih air sebagai template utama.
@@ -311,6 +319,8 @@
 13. **Tombol buka/tutup isian harus selalu terlihat di header panel** (tidak di dalam bagian yang tertutup) dan berbentuk tombol. Status gerbang dimuat saat panel tampil, bukan setelah dibuka.
 14. **Sinkron ke tabel 7KAIH hanya mengisi layar.** `sinkronDariOrtu` di `Tab7Kaih` mengisi `level` + `ubah` (belum tersimpan); penyimpanan tetap lewat tombol Simpan (`simpanG7kaihBanyak`). Jangan menyimpan langsung dari sinkron. Bawaan aman: tidak menimpa sel yang sudah terisi, melewati siswa berjawaban seragam, melewati dokumen yang belum terkirim (`dikirimAt` kosong), dan membiarkan kebiasaan «belum teramati» kosong.
 15. **Dokumen isian orang tua tidak dipercaya.** Semua pembacaan lewat `normalisasiDokumen` (kunci/nilai tak sah dibuang, path foto milik siswa lain dibuang, cerita dipotong). Aturan sinkron berada di `rencanaSinkron` (murni, diuji di `cek-kuesioner-rumah.mjs`); ubah di sana, bukan di komponen.
+16. **Privasi foto — hanya wali kelas + ortu pemilik.** Di `storage.rules` path `kuesioner_rumah/...`, `allow read` dan `allow delete` **tanpa** `isAdmin()`. Admin dan guru bidang studi tidak boleh `getDownloadURL` atau menghapus foto. Hapus massal setelah rapor tetap lewat wali kelas (`hapusFotoPeriode`). Jangan mengembalikan `|| isAdmin()` pada cabang foto rumah.
+
 
 ---
 
