@@ -292,7 +292,7 @@ export default function Rapor({ profile, jenis: jenisProp }: { profile: AppUser;
           {(
             [
               { j: 'sts' as JenisRapor, judul: 'STS', sub: 'Ujian tengah semester' },
-              { j: 'sas' as JenisRapor, judul: 'SAS', sub: 'Ujian akhir semester' },
+              { j: 'sas' as JenisRapor, judul: 'Semester', sub: 'Rapor akhir semester' },
             ] as const
           ).map(({ j, judul, sub }) => (
             <button

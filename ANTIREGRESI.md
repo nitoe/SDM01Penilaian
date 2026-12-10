@@ -1,4 +1,9 @@
 
+## Toggle mode rapor (2026-12-10m)
+
+- Tombol mode `sas` di UI: label **Semester** (sub: Rapor akhir semester), bukan «SAS».
+- Kode internal dan query `?jenis=sas` tidak diganti.
+
 ## Label rapor semester (2026-12-10l)
 
 - Mode cetak `jenis === 'sas'` ditampilkan ke pengguna sebagai **Rapor Semester**, bukan «Rapor SAS».

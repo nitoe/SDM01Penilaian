@@ -1,3 +1,21 @@
+## 2026-12-10m — Toggle mode rapor: label SAS → Semester
+
+### Latar
+- Setelah judul «Rapor Semester», tombol toggle masih bertuliskan **SAS** / «Ujian akhir semester», sehingga terkesan ada dokumen «Rapor SAS».
+
+### Perubahan
+- `Rapor.tsx` toggle mode `sas`: judul **Semester**, sub **Rapor akhir semester** (kode internal `jenis === 'sas'` tetap).
+- STS tidak diubah.
+
+### Berkas
+- `src/pages/akademik/Rapor.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja.
+
+---
+
 ## 2026-12-10l — Label «Rapor SAS» diganti «Rapor Semester»
 
 ### Latar
