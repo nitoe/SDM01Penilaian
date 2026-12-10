@@ -1,3 +1,13 @@
+## §Kokurikuler.MenuIsiKolom — menu «Isi semua» di kepala kolom tabel 7KAIH (2026-12-10)
+
+1. **Pengisian massal kolom hanya lewat `MenuIsiKolom`**, yang memanggil `Tab7Kaih.aturKolom(kebiasaanId, level | null)`. Jangan kembali ke `<select>` bawaan di kepala kolom. Logika `aturKolom` (menimpa seluruh kolom, hanya siswa yang nilainya berubah ditandai berubah, tidak menyimpan) tidak boleh dipindah ke komponen menu.
+2. **Menu digambar lewat portal dengan `position: fixed`**; jangan dijadikan `absolute` di dalam sel kepala karena pembungkus tabel `overflow-x-auto` akan memotongnya. Menu wajib menutup saat Esc, klik luar, gulir, dan ubah ukuran jendela, dan tetap di dalam viewport.
+3. **Warna kotak level di menu harus sejalan dengan `WARNA_LEVEL_7KAIH`** (rose, amber, emerald, sky = level 1–4); ubah keduanya bersamaan. Nama level dari `DPL_LEVEL_LABEL`.
+4. **Menu wajib memuat peringatan «Menimpa isian yang sudah ada»** dan opsi «Kosongkan kolom» (kebiasaan sulit diverifikasi boleh kosong).
+5. **Kolom kepala `min-w-[6rem]`** agar tombol «Isi semua» tetap satu baris.
+
+---
+
 ## §Kokurikuler.TabelNilai — tampilan tabel «Isi nilai» proyek STEM (2026-12-10)
 
 1. **Perubahan tampilan tidak boleh menyentuh logika.** `setNilaiAspek`, `tempelSel`, `tekanSel`, `simpanSemua`, rumus Rata/predikat/level DPL, jalur AI, dan panel bukti foto tetap seperti §Kokurikuler.IsiNilai dan §Stem.NilaiAi. Atribut `data-baris`/`data-kolom` pada isian dan `colSpan={rubrik.length + 4}` baris panel bukti harus tetap (jumlah kolom: siswa + aspek + Rata-rata + DPL + Isi AI).

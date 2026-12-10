@@ -1,3 +1,28 @@
+## 2026-12-10b — 7KAIH: menu «Isi semua» per kolom diganti menu kustom (basis: package.json 0.1.0)
+
+### Latar
+- Di kepala tiap kolom tabel 7KAIH, pengisian massal memakai `<select>` bawaan peramban: daftarnya sempit (selebar kolom), berlatar biru generik, memakai teks «Isi…», «Semua 1»…«Semua 4», «Kosongkan» yang tidak menjelaskan arti level, dan tidak menunjukkan bahwa isian kolom akan ditimpa.
+
+### Perubahan
+- **Komponen baru `kokurikuler/MenuIsiKolom.tsx`**: tombol «Isi semua» membuka menu selebar 18rem berisi judul «Isi seluruh kolom «Bangun Pagi»» + peringatan «Menimpa isian yang sudah ada», empat butir level (kotak angka berwarna sesuai warna sel + nama level: Belum Terlihat … Sangat Berkembang), pemisah, dan «Kosongkan kolom». Menu tertutup dengan Esc, klik di luar, gulir, atau ubah ukuran jendela; fokus papan ketik masuk ke butir pertama dan kembali ke tombol; digambar lewat portal (`fixed`) agar tidak terpotong pembungkus tabel dan tetap di dalam layar HP.
+- **`Tab7Kaih.tsx`**: `<select>` kepala kolom diganti `MenuIsiKolom`; kolom kepala sedikit dilebarkan (5,25 → 6rem) agar tombol satu baris; teks Petunjuk menyebut «Isi semua». `selectKolom` yang tidak terpakai dihapus.
+- Tidak ada perubahan pada `aturKolom` (penimpaan kolom, hanya siswa yang nilainya berubah ditandai), sel level per siswa, penyimpanan, `firestore.rules`, Cloud Functions, atau data.
+
+### Pengujian
+- `npm run build` lolos. Di Chromium headless dengan data tiruan: menu terbuka/tertutup (pilih, Esc, klik luar), seluruh kolom terisi level 2 dan ditandai berubah, «Kosongkan kolom», posisi menu di dalam layar desktop dan HP 390px, tanpa galat konsol. Belum diuji dengan data Firestore asli.
+
+### File
+- `src/pages/akademik/kokurikuler/MenuIsiKolom.tsx` (baru), `src/pages/akademik/kokurikuler/Tab7Kaih.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hanya hosting.
+
+### Antiregresi
+- §Kokurikuler.MenuIsiKolom (baru)
+
+---
+
 ## 2026-12-10a — Tabel input skor proyek STEM: tampilan lebih rapi dan profesional (basis: package.json 0.1.0)
 
 ### Latar

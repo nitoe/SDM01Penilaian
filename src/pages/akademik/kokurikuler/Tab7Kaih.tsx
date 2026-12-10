@@ -7,6 +7,7 @@ import { rencanaSinkron, type HasilSinkron } from '../../../lib/kuesionerRumahRu
 import type { AppUser } from '../../../types/user'
 import type { SiswaTahsin } from '../../../types/tahsin'
 import { type CatatanKebiasaan, type LevelDpl, DAFTAR_KEBIASAAN_7KAIH, DPL_LEVEL_LABEL, KEBIASAAN_SULIT_VERIFIKASI_7KAIH } from '../../../types/kokurikuler'
+import MenuIsiKolom from './MenuIsiKolom'
 import { Bantuan, BilahAksi, Laci, Notice, Spinner, btnGhost, btnPrimary, selectCls } from './ui'
 
 /** Warna latar sel agar level mudah dipindai; hanya penanda, bukan satu-satunya penanda (ada angka). */
@@ -19,7 +20,6 @@ const WARNA_LEVEL_7KAIH: Record<number, string> = {
 
 /** Sel level dibuat lebih besar agar mudah diklik dan dibaca; kolom «Atur semua» sedikit lebih kecil. */
 const selectNilai = selectCls.replace('text-[14px]', 'text-[15px] font-medium')
-const selectKolom = selectCls.replace('text-[14px]', 'text-[13px]')
 
 type LevelSiswa = Record<string, Record<string, LevelDpl | null>>
 
@@ -312,7 +312,7 @@ export default function Tab7Kaih({
           level dan tidak dikaitkan dengan DPL.
         </p>
         <p>
-          Bangun Pagi, Makan Sehat, dan Tidur Cepat sulit diverifikasi sehingga boleh dikosongkan. Menu «Isi…»
+          Bangun Pagi, Makan Sehat, dan Tidur Cepat sulit diverifikasi sehingga boleh dikosongkan. Menu «Isi semua»
           di atas tiap kolom menimpa seluruh isian kolom itu (atau mengosongkannya).
         </p>
         <p>
@@ -352,7 +352,7 @@ export default function Tab7Kaih({
                   return (
                     <th
                       key={k.id}
-                      className="min-w-[5.25rem] border-b border-border px-1.5 py-2.5 align-top text-center"
+                      className="min-w-[6rem] border-b border-border px-1.5 py-2.5 align-top text-center"
                     >
                       <span className="mx-auto flex min-h-[2.5rem] max-w-[5.75rem] items-end justify-center text-center text-[12px] font-semibold leading-snug text-slate-700">
                         {k.label}
@@ -361,26 +361,8 @@ export default function Tab7Kaih({
                         {sulit ? 'boleh kosong' : '\u00A0'}
                       </span>
                       {bisaTulis && (
-                        <div className="mx-auto mt-1.5 w-full max-w-[5.5rem]">
-                          <select
-                            className={`${selectKolom} w-full px-1.5 py-1 text-center font-normal`}
-                            value=""
-                            aria-label={`Atur seluruh kolom ${k.label}`}
-                            title="Atur seluruh kolom (menimpa isian yang ada)"
-                            onChange={(e) => {
-                              const val = e.target.value
-                              if (val === 'kosong') aturKolom(k.id, null)
-                              else if (['1', '2', '3', '4'].includes(val)) aturKolom(k.id, Number(val) as LevelDpl)
-                            }}
-                          >
-                            <option value="">Isi…</option>
-                            {DPL_LEVEL_LABEL.map((lab, i) => (
-                              <option key={lab} value={i + 1}>
-                                Semua {i + 1}
-                              </option>
-                            ))}
-                            <option value="kosong">Kosongkan</option>
-                          </select>
+                        <div className="mt-1.5">
+                          <MenuIsiKolom label={k.label} onPilih={(v) => aturKolom(k.id, v)} />
                         </div>
                       )}
                     </th>
