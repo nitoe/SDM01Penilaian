@@ -235,7 +235,7 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
       {memuat || !periode || !siswa ? (
         <Spinner />
       ) : (
-        <Tabs items={tabs} active={tab} onChange={(id) => setTab(id as TabId)}>
+        <Tabs items={tabs} aktif={tab} onUbah={(id: string) => setTab(id as TabId)} ariaLabel="Kelengkapan rapor">
           {tab === 'absensi' && (
             <fieldset disabled={admin} className="space-y-3 disabled:opacity-90">
               {admin && (
