@@ -1,3 +1,24 @@
+## 2026-12-10s — Highlight prestasi: Top SLM & Top Semester live
+
+### Latar
+- Dashboard wali hanya menampilkan Top STS; Top SLM dan Top SAS masih placeholder.
+- «Top SAS» kurang tepat: yang diinginkan ranking **nilai akhir rapor semester**.
+
+### Perubahan
+- `Home.tsx` `HighlightPrestasi`:
+  - **Top SLM** — rata-rata `nilai_tp.slm` per siswa (query per mapel sesuai rules).
+  - **Top STS** — tetap dari `nilai_sts`.
+  - **Top Semester** (pengganti Top SAS) — rata-rata nilai akhir mapel dari `muatDataRaporSasKelas` / rumus rapor semester.
+
+### Berkas
+- `src/pages/Home.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja.
+
+---
+
 ## 2026-12-10r — Catatan wali AI: sapaan Ananda
 
 ### Latar

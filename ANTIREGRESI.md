@@ -1,3 +1,9 @@
+## Highlight prestasi Top SLM / Semester (2026-12-10s)
+
+- Dashboard wali: **Top SLM**, **Top STS**, **Top Semester** (bukan Top SAS).
+- Top Semester memakai **nilai akhir rapor semester** (`muatDataRaporSasKelas`), bukan rata-rata SAS saja.
+- Query `nilai_tp` tetap per **mapel + kelas** (rules `lihatMapelKelas`).
+
 ## Sapaan Ananda di catatan wali AI (2026-12-10r)
 
 - Prompt `susunPromptCatatanWali` wajib membuka dengan **Ananda [nama siswa]** dan boleh memakai «Ananda» sebagai kata ganti sopan.
