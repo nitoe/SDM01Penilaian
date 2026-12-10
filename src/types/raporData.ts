@@ -28,9 +28,9 @@ export interface KokurikulerRapor {
 }
 
 /**
- * Predikat capaian ekskul untuk template deskripsi (C / B / A).
- * Dipetakan ke level integer yang sudah dipakai rapor: C=1 Layak, B=2 Cakap, A=3 Mahir.
- * Predikat TIDAK dicetak di rapor — hanya deskripsi capaian.
+ * Predikat capaian ekskul untuk template deskripsi dan cetak rapor (C / B / A).
+ * Dipetakan ke level integer: C=1 Layak, B=2 Cakap, A=3 Mahir.
+ * Di rapor dicetak huruf A/B/C; kata Layak/Cakap/Mahir hanya di UI input.
  */
 export const PREDIKAT_EKSKUL = ['C', 'B', 'A'] as const
 export type PredikatEkskul = (typeof PREDIKAT_EKSKUL)[number]

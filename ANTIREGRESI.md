@@ -1,8 +1,10 @@
 
-## Toggle mode rapor (2026-12-10m)
+## Predikat ekskul rapor (2026-12-10n)
 
-- Tombol mode `sas` di UI: label **Semester** (sub: Rapor akhir semester), bukan «SAS».
-- Kode internal dan query `?jenis=sas` tidak diganti.
+- Kolom **Predikat** di cetak Rapor Semester memakai huruf **A / B / C** (`levelKePredikat`), bukan Layak/Cakap/Mahir.
+- Mapping tetap: 1→C (Layak), 2→B (Cakap), 3→A (Mahir). UI input boleh tetap menampilkan «B · Cakap».
+- Jangan mengembalikan `EKS_LEVEL_LABEL[level-1]` ke field `predikat` cetak.
+
 
 ## Label rapor semester (2026-12-10l)
 

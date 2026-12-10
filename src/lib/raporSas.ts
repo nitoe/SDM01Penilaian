@@ -15,7 +15,7 @@ import { konteksData, faseDariKelas } from './raporSts'
 import { getAbsensiKelas, getEkskulSiswaKelas, getKokurikulerKelas } from './raporData'
 import { ekskulUntukRapor, keputusanRapor } from './raporDataRumus'
 import type { BarisRaporSts, DataRaporSts } from './raporHtml'
-import { EKS_LEVEL_LABEL } from '../types/raporData'
+import { levelKePredikat } from '../types/raporData'
 import type { Semester, TujuanPembelajaran, Mapel } from '../types/akademik'
 
 /**
@@ -114,7 +114,7 @@ function dataSiswaDariSumber(
     kokurikuler: kokurikuler[s.id] ?? '',
     ekskul: ekskulUntukRapor(ekskulSemua.filter((e) => e.siswaId === s.id)).map((e) => ({
       nama: e.nama,
-      predikat: EKS_LEVEL_LABEL[e.level - 1],
+      predikat: levelKePredikat(e.level) ?? '—',
       ket: e.deskripsi,
     })),
     absensi: a ? { sakit: a.sakit, izin: a.izin, tk: a.tanpaKeterangan } : undefined,

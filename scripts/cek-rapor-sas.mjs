@@ -57,8 +57,8 @@ const mk = (mapel, n, bt, w, muatan) => ({ mapel, labelMapel: mapel, urutan: 1, 
 const dR = (o = {}) => ({ config: { namaSekolah: 'SD', alamatSekolah: 'Jl', namaKepsek: 'Drs. Contoh', nbmKepsek: '1' }, siswa: { id: 'a', nama: 'Ahmad', nisn: '9' },
   kelas: '5A', fase: 'C', semester: '2', semLabel: 'Genap', tahunAjaran: '2026/2027', waliNama: 'Bu Wali', kota: 'Depok', tanggal: '20 Juni 2027',
   daftarNilai: [mk('Al-Islam', 88, 'melafalkan', 'memahami', 'wajib'), mk('Bahasa Arab', 79, 'kosakata', '', 'yayasan')], ...o })
-const html = buildBodyPrintSas(dR({ ekskul: [{ nama: 'Pramuka', predikat: 'Mahir', ket: 'Aktif' }], kokurikuler: 'Proyek STEM', absensi: { sakit: 1, izin: 0, tk: 2 }, catatanWali: 'Baik', keputusan: 'Naik' }))
-cek('SAS html: kolom predikat ekskul', html.includes('Predikat') && html.includes('>Mahir<') && html.includes('Pramuka'))
+const html = buildBodyPrintSas(dR({ ekskul: [{ nama: 'Pramuka', predikat: 'A', ket: 'Aktif' }], kokurikuler: 'Proyek STEM', absensi: { sakit: 1, izin: 0, tk: 2 }, catatanWali: 'Baik', keputusan: 'Naik' }))
+cek('SAS html: kolom predikat ekskul', html.includes('Predikat') && html.includes('>A<') && html.includes('Pramuka'))
 cek('SAS html: absensi dan catatan wali terisi', html.includes('1 hari') && html.includes('2 hari') && html.includes('>Baik<'))
 cek('SAS html: keputusan Naik → Tinggal dicoret', html.includes('<strong>Naik ke Fase') && html.includes('<s>Tinggal di kelas 5</s>'))
 cek('SAS html: Tinggal → Naik dicoret', buildBodyPrintSas(dR({ keputusan: 'Tinggal' })).includes('<s>Naik ke Fase'))

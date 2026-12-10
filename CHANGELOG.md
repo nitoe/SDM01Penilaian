@@ -1,14 +1,25 @@
-## 2026-12-10m — Toggle mode rapor: label SAS → Semester
+## 2026-12-10n — Predikat ekskul di rapor: A / B / C
 
 ### Latar
-- Setelah judul «Rapor Semester», tombol toggle masih bertuliskan **SAS** / «Ujian akhir semester», sehingga terkesan ada dokumen «Rapor SAS».
+- Kolom Predikat di cetak Rapor Semester menampilkan kata **Layak / Cakap / Mahir**.
+- Input ekskul dan template capaian sudah memakai huruf **C / B / A**; laporan resmi lebih selaras dengan huruf.
 
 ### Perubahan
-- `Rapor.tsx` toggle mode `sas`: judul **Semester**, sub **Rapor akhir semester** (kode internal `jenis === 'sas'` tetap).
-- STS tidak diubah.
+- `raporSas.ts`: `predikat` cetak dari `levelKePredikat` → **C / B / A** (level 1/2/3).
+- `raporData.ts`: komentar — huruf dicetak di rapor; kata Layak/Cakap/Mahir hanya di UI input.
+- Uji `cek-rapor-sas.mjs` menyesuaikan.
+
+### Pemetaan (tidak berubah)
+| Level | Huruf | Label UI |
+|-------|-------|----------|
+| 1 | C | Layak |
+| 2 | B | Cakap |
+| 3 | A | Mahir |
 
 ### Berkas
-- `src/pages/akademik/Rapor.tsx`
+- `src/lib/raporSas.ts`
+- `src/types/raporData.ts`
+- `scripts/cek-rapor-sas.mjs`
 - `CHANGELOG.md`, `ANTIREGRESI.md`
 
 ### Deploy
