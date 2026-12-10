@@ -1,3 +1,26 @@
+## 2026-12-10l — Label «Rapor SAS» diganti «Rapor Semester»
+
+### Latar
+- SAS adalah sumatif akhir semester, salah satu elemen nilai rapor; tidak ada dokumen terpisah «Rapor SAS».
+- Label di UI dan nama file PDF membingungkan wali/orang tua.
+
+### Perubahan
+- `Rapor.tsx`: judul/subtitle mode `sas` memakai **Rapor Semester** (toggle STS|SAS tetap menandai jenis sumatif).
+- `raporHtml.ts`: `namaFileRapor` / `namaFileRaporKelas` untuk `sas` → `Rapor Semester - …`.
+- Uji `scripts/cek-laporan-cetak.mjs` disesuaikan.
+- Kode internal (`jenis === 'sas'`, koleksi, rumus) tidak diubah.
+
+### Berkas
+- `src/pages/akademik/Rapor.tsx`
+- `src/lib/raporHtml.ts`
+- `scripts/cek-laporan-cetak.mjs`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja.
+
+---
+
 ## 2026-12-10k — Deskripsi capaian kokurikuler memuat predikat STEM C (level 2)
 
 ### Latar

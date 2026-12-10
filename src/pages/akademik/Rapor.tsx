@@ -22,7 +22,7 @@ import { BackLink, Notice, Spinner, btnGhost, btnPrimary, inputCls } from './sha
 import { usePeriodeAkademik } from '../../lib/usePeriodeAkademik'
 
 /**
- * Rapor STS ("rapor bayangan" untuk orang tua, hanya dari hasil STS) dan Rapor SAS (rapor akhir lengkap:
+ * Rapor STS ("rapor bayangan" untuk orang tua, hanya dari hasil STS) dan Rapor Semester (rapor akhir lengkap:
  * nilai, kokurikuler, ekstrakurikuler, ketidakhadiran, catatan wali, keputusan) — satu halaman, dua mode.
  * Wali kelas: kelas yang diwalikan. Admin: semua kelas (hanya mencetak, tidak mengubah nilai).
  * Alur: pilih jenis (STS/SAS) → pilih kelas → pilih siswa → pratinjau + cetak PDF, atau cetak seluruh kelas.
@@ -34,7 +34,7 @@ export default function Rapor({ profile, jenis: jenisProp }: { profile: AppUser;
   const jenisDariQuery = params.get('jenis') === 'sas' ? 'sas' : params.get('jenis') === 'sts' ? 'sts' : null
   const jenis: JenisRapor = jenisProp ?? jenisDariQuery ?? 'sts'
   const sas = jenis === 'sas'
-  const NAMA = sas ? 'Rapor SAS' : 'Rapor STS'
+  const NAMA = sas ? 'Rapor Semester' : 'Rapor STS'
   const admin = isAdminRole(profile.role)
   const periodeAk = usePeriodeAkademik()
   const { wali } = kelasSaya(profile)
@@ -44,7 +44,7 @@ export default function Rapor({ profile, jenis: jenisProp }: { profile: AppUser;
   const [siswaList, setSiswaList] = useState<SiswaTahsin[] | null>(null)
   const [siswaId, setSiswaId] = useState('')
   const [data, setData] = useState<DataRaporSts | null>(null)
-  /** Rapor SAS: seluruh siswa satu kelas dimuat sekali; pratinjau tinggal memilih siswa. */
+  /** Rapor Semester: seluruh siswa satu kelas dimuat sekali; pratinjau tinggal memilih siswa. */
   const [kelasData, setKelasData] = useState<DataRaporSts[] | null>(null)
   const [loadingSiswa, setLoadingSiswa] = useState(false)
   const [loadingRapor, setLoadingRapor] = useState(false)
@@ -137,7 +137,7 @@ export default function Rapor({ profile, jenis: jenisProp }: { profile: AppUser;
     }
   }, [kelas, profile.role])
 
-  // Rapor SAS: muat seluruh kelas sekali (nilai + absensi + kokurikuler + ekskul), bukan per siswa.
+  // Rapor Semester: muat seluruh kelas sekali (nilai + absensi + kokurikuler + ekskul), bukan per siswa.
   useEffect(() => {
     if (!sas) return
     if (!kelas || !periodeAk.ready || !siswaList) {
@@ -160,7 +160,7 @@ export default function Rapor({ profile, jenis: jenisProp }: { profile: AppUser;
       .then((d) => !batal && setKelasData(d))
       .catch((e) => {
         console.error(e)
-        if (!batal) setGalat('Gagal memuat data rapor SAS. Periksa koneksi, hak akses, dan rules terbaru.')
+        if (!batal) setGalat('Gagal memuat data rapor semester. Periksa koneksi, hak akses, dan rules terbaru.')
       })
       .finally(() => !batal && setLoadingRapor(false))
     return () => {
@@ -281,7 +281,7 @@ export default function Rapor({ profile, jenis: jenisProp }: { profile: AppUser;
           subtitle={
             periodeAk.ready
               ? `Periode ${periodeAk.label} · ${admin ? `Pratinjau dan cetak ${NAMA} semua kelas. Admin hanya mencetak; data diisi guru.` : `Pratinjau dan cetak ${NAMA} untuk kelas yang Anda walikan.`}`
-              : `Pratinjau dan cetak Laporan Hasil Belajar ${sas ? 'SAS' : 'STS'}. Pilih periode di header atau login ulang.`
+              : `Pratinjau dan cetak Laporan Hasil Belajar ${sas ? 'Semester' : 'STS'}. Pilih periode di header atau login ulang.`
           }
         />
       </div>

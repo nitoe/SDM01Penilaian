@@ -6,7 +6,7 @@ import { kalimatCapaian } from './asesmenRumus.ts'
 //   - 'sts': rapor bayangan untuk orang tua — HANYA nilai dan capaian. Tanda tangan: Ortu + Wali + Kepsek
 //            dengan gambar digital bila tersedia (pelaporan STS sering online).
 //   - 'sas': rapor akhir lengkap (kokurikuler, ekstrakurikuler, ketidakhadiran, catatan wali, tanggapan,
-//            keputusan kenaikan, tanda tangan tiga pihak). Formnya dipertahankan untuk Rapor SAS nanti.
+//            keputusan kenaikan, tanda tangan tiga pihak). Formnya dipertahankan untuk Rapor Semester (mode sas).
 
 export interface BarisRaporSts {
   mapel: string
@@ -63,10 +63,10 @@ export function escapeHtml(str: unknown): string {
 
 /**
  * Nama file default saat "Simpan sebagai PDF".
- * Format: "Rapor STS - Nama Siswa" / "Rapor SAS - Nama Siswa".
+ * Format: "Rapor STS - Nama Siswa" / "Rapor Semester - Nama Siswa".
  */
 export function namaFileRapor(jenis: JenisRapor, namaSiswa: string): string {
-  const label = jenis === 'sas' ? 'Rapor SAS' : 'Rapor STS'
+  const label = jenis === 'sas' ? 'Rapor Semester' : 'Rapor STS'
   const nama = String(namaSiswa ?? '')
     .trim()
     .replace(/[\\/:*?"<>|]+/g, ' ')
@@ -76,7 +76,7 @@ export function namaFileRapor(jenis: JenisRapor, namaSiswa: string): string {
 }
 
 export function namaFileRaporKelas(jenis: JenisRapor, kelas: string): string {
-  const label = jenis === 'sas' ? 'Rapor SAS' : 'Rapor STS'
+  const label = jenis === 'sas' ? 'Rapor Semester' : 'Rapor STS'
   const k = String(kelas ?? '').trim() || 'Kelas'
   return `${label} - Kelas ${k}`
 }
@@ -313,7 +313,7 @@ export function buildBodyPrintRapor(d: DataRaporSts, jenis: JenisRapor): string 
 
 /** Rapor STS (rapor bayangan): nilai dan capaian + TTD digital Ortu/Wali/Kepsek. */
 export const buildBodyPrintSts = (d: DataRaporSts) => buildBodyPrintRapor(d, 'sts')
-/** Rapor SAS: form lengkap v1 (dipertahankan). Belum ada halaman yang memakainya. */
+/** Rapor Semester (mode sas): form lengkap v1 (dipertahankan). Belum ada halaman yang memakainya. */
 export const buildBodyPrintSas = (d: DataRaporSts) => buildBodyPrintRapor(d, 'sas')
 
 /** Gaya rapor (mengikuti rapor v1). Dipakai pratinjau layar dan cetak. */

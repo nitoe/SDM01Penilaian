@@ -108,10 +108,10 @@ cek('SAS: gabung SLM+SAS per TP (bobot bawaan 75/25: TP1 75, TP2 85) lalu bobot 
 
 // ── Nama file PDF cetak ──
 cek('nama file STS satu siswa', namaFileRapor('sts', 'Abyan Nandana Khalif') === 'Rapor STS - Abyan Nandana Khalif')
-cek('nama file SAS satu siswa', namaFileRapor('sas', 'Abdurrahman Ar Ribery') === 'Rapor SAS - Abdurrahman Ar Ribery')
+cek('nama file SAS satu siswa', namaFileRapor('sas', 'Abdurrahman Ar Ribery') === 'Rapor Semester - Abdurrahman Ar Ribery')
 cek('nama file: karakter terlarang dibersihkan', namaFileRapor('sts', 'Ahmad / Siti: Uji') === 'Rapor STS - Ahmad Siti Uji')
 cek('nama file kelas', namaFileRaporKelas('sts', '5A') === 'Rapor STS - Kelas 5A')
-cek('nama file tanpa nama siswa', namaFileRapor('sas', '  ') === 'Rapor SAS')
+cek('nama file tanpa nama siswa', namaFileRapor('sas', '  ') === 'Rapor Semester')
 
 // ── Tahsin ──
 const kw = (detik) => ({ seconds: detik, nanoseconds: 0 })

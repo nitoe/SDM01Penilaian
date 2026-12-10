@@ -1,3 +1,10 @@
+
+## Label rapor semester (2026-12-10l)
+
+- Mode cetak `jenis === 'sas'` ditampilkan ke pengguna sebagai **Rapor Semester**, bukan «Rapor SAS».
+- SAS tetap kode internal (sumatif akhir); nama file PDF: `Rapor Semester - {nama}`.
+- Jangan mengembalikan string UI «Rapor SAS» di `Rapor.tsx` / `namaFileRapor*`.
+
 ## §Kokurikuler.PredikatCCapaian — predikat STEM C masuk paragraf capaian (2026-12-10k)
 
 1. **Pemetaan skor tidak berubah:** `STEM_NILAI_RANGE` / `levelDplDariNilaiStem` tetap D→1, C→2, B→3, A→4.
