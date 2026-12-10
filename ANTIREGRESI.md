@@ -1,3 +1,13 @@
+## §Kokurikuler.PredikatCCapaian — predikat STEM C masuk paragraf capaian (2026-12-10k)
+
+1. **Pemetaan skor tidak berubah:** `STEM_NILAI_RANGE` / `levelDplDariNilaiStem` tetap D→1, C→2, B→3, A→4.
+2. **Paragraf capaian** memuat DPL level **2–4** (C/B/A). Verba: level 2 «mulai terlihat dalam», 3 «berkembang sesuai harapan dalam», 4 «sangat berkembang dalam».
+3. **Bukti teks level 2–4** dari `capaianDimensiPadaLevel` (alur Berkembang/Cakap/Mahir). Level 1 tetap «aspek {subdimensi}» untuk «masih perlu».
+4. **«Masih perlu» dari DPL** hanya level **1** (Belum Terlihat / predikat D). Jangan mengembalikan level 2 ke «masih perlu» saja tanpa paragraf capaian.
+5. 7KAIH tidak diubah: «sudah terbiasa» tetap level ≥ 3; level ≤ 2 tetap boleh masuk «masih perlu» kebiasaan.
+
+---
+
 ## §Kuesioner.Rumah.UxDetail — Detail & foto di kolom nama (2026-12-10j)
 
 1. Tombol **Detail** (dan **Pakai semua**) berada di **kolom Siswa**, bukan kolom Aksi kanan. Kolom Siswa **sticky** agar nama tidak hilang saat gulir horizontal.

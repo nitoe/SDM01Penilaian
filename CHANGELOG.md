@@ -1,3 +1,26 @@
+## 2026-12-10k — Deskripsi capaian kokurikuler memuat predikat STEM C (level 2)
+
+### Latar
+- Skor proyek STEM predikat **C** (75–83) dipetakan ke level DPL **2** («Mulai Terlihat» ≈ alur Berkembang).
+- Draf deskripsi hanya memasukkan level **3–4** ke paragraf capaian; level 2 hanya masuk «masih perlu» sebagai «aspek …», sehingga capaian siswa berpredikat C tidak tertulis di rapor.
+
+### Perubahan
+- `capaianStemRumus.ts`: kalimat alur BSKAP (`capaianDimensiPadaLevel`) untuk **level ≥ 2** (bukan hanya ≥ 3); level 1 tetap «aspek …» untuk klausa «masih perlu».
+- `deskripsiKokurikulerRumus.ts`: paragraf capaian memuat level **2–4** dengan verba «mulai terlihat dalam» / «berkembang sesuai harapan dalam» / «sangat berkembang dalam»; «masih perlu» dari DPL hanya **level 1** (predikat D).
+- Uji: `scripts/cek-capaian-stem.mts`, `scripts/cek-deskripsi-kokurikuler.mjs`.
+
+### Berkas
+- `src/lib/capaianStemRumus.ts`
+- `src/lib/deskripsiKokurikulerRumus.ts`
+- `scripts/cek-capaian-stem.mts`
+- `scripts/cek-deskripsi-kokurikuler.mjs`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja (rumus murni di klien; tidak mengubah rules/skala `STEM_NILAI_RANGE`).
+
+---
+
 ## 2026-12-10j — UX panel isian rumah: Detail & foto di kolom nama (tanpa gulir kanan)
 
 ### Latar

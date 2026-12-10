@@ -21,11 +21,11 @@ const d1 = susun(
 )
 const [stem1, perlu1] = d1.split('\n\n')
 uji('setiap DPL disebut eksplisit (huruf kecil di tengah kalimat)', ['kolaborasi', 'kreativitas', 'penalaran kritis'].every((n) => d1.includes(n)) && !/Kolaborasi|Kreativitas|Penalaran Kritis/.test(d1))
-uji('DPL level ≤ 2 masuk kalimat «masih perlu», bukan capaian', /masih perlu dikembangkan dalam penalaran kritis, terutama terkait menjelaskan alasan/.test(d1) && !/penalaran kritis/.test(stem1))
-uji('tiga paragraf bila ada STEM + «masih perlu» (7KAIH kosong → dua paragraf)', d1.split('\n\n').length === 2 && /^Ananda masih perlu/.test(perlu1))
-uji('ringkasan mengelompokkan level: sangat berkembang (4), lalu sesuai harapan (3)', stem1.startsWith('Ananda sangat berkembang dalam kolaborasi, serta berkembang sesuai harapan dalam kreativitas.'))
+uji('DPL level 2 (predikat C) masuk paragraf capaian, bukan «masih perlu»', /mulai terlihat dalam penalaran kritis/.test(stem1) && !/masih perlu dikembangkan dalam penalaran kritis/.test(d1))
+uji('tiga paragraf bila ada STEM + «masih perlu» (7KAIH kosong → dua paragraf: capaian + umum)', d1.split('\n\n').length === 2 && /^Ananda masih perlu pendampingan/.test(perlu1))
+uji('ringkasan mengelompokkan level: sangat berkembang (4), sesuai harapan (3), mulai terlihat (2)', stem1.startsWith('Ananda sangat berkembang dalam kolaborasi, serta berkembang sesuai harapan dalam kreativitas, serta mulai terlihat dalam penalaran kritis.'))
 uji('bukti frasa ketikan wali: «Pada X, hal ini terlihat dari …», huruf kecil awal, tanpa titik ganda', stem1.includes('Pada kolaborasi, hal ini terlihat dari aktif membagi tugas dalam kelompok.') && !d1.includes('..'))
-uji('urutan rincian mengikuti level tertinggi dulu', stem1.indexOf('Pada kolaborasi') < stem1.indexOf('Pada kreativitas'))
+uji('urutan rincian mengikuti level tertinggi dulu', stem1.indexOf('Pada kolaborasi') < stem1.indexOf('Pada kreativitas') && stem1.indexOf('Pada kreativitas') < stem1.indexOf('Pada penalaran kritis'))
 
 const d2 = susun([{ dplNama: 'Kemandirian', level: 4, deskripsi: '' }], [])
 uji('tanpa bukti teks: satu kalimat tanpa «terlihat dari»', d2.startsWith('Ananda sangat berkembang dalam kemandirian.') && !d2.includes('terlihat dari'))
@@ -56,14 +56,15 @@ uji('paragraf: STEM, 7KAIH, «masih perlu» dipisah baris kosong, tanpa baris ko
 })())
 
 const d4 = susun([{ dplNama: 'Kesehatan', level: 1, deskripsi: 'Belum rutin' }], [{ label: 'Beribadah', level: 3 }])
-uji('DPL rendah + 7KAIH baik: ada kalimat capaian 7KAIH dan satu kalimat «masih perlu»', d4.includes('sudah terbiasa beribadah') && (d4.match(/masih perlu/g) || []).length === 1)
-uji('dua DPL rendah: satu dipilih terperinci, yang lain tetap disebut', (() => {
-  const t = susun([{ dplNama: 'A', level: 2, deskripsi: 'p' }, { dplNama: 'B', level: 1, deskripsi: 'q' }], [])
-  return t.includes('dikembangkan dalam b, terutama terkait q') && t.includes('dikembangkan dalam a') && (t.match(/masih perlu/g) || []).length === 1
+uji('DPL level 1 + 7KAIH baik: ada kalimat capaian 7KAIH dan satu kalimat «masih perlu»', d4.includes('sudah terbiasa beribadah') && (d4.match(/masih perlu/g) || []).length === 1)
+uji('DPL level 2 (C) + level 1 (D): C di capaian, D di «masih perlu»', (() => {
+  const t = susun([{ dplNama: 'A', level: 2, deskripsi: 'Mulai mencoba' }, { dplNama: 'B', level: 1, deskripsi: 'q' }], [])
+  const [stem, perlu] = t.split('\n\n')
+  return /mulai terlihat dalam a/.test(stem) && /dikembangkan dalam b, terutama terkait q/.test(perlu) && (t.match(/masih perlu/g) || []).length === 1
 })())
-uji('DPL sama di dua proyek: level terendah menentukan', (() => {
+uji('DPL sama di dua proyek level 4 dan 2: level puncak untuk verba, tetap di capaian', (() => {
   const t = susun([{ dplNama: 'Kolaborasi', level: 4, deskripsi: 'baik' }, { dplNama: 'Kolaborasi', level: 2, deskripsi: 'kurang' }], [])
-  return t.includes('masih perlu dikembangkan dalam kolaborasi, terutama terkait kurang') && !t.includes('sangat berkembang')
+  return t.includes('sangat berkembang dalam kolaborasi') && !t.includes('masih perlu dikembangkan dalam kolaborasi')
 })())
 
 uji('satu DPL berkapaian: satu kalimat; «yaitu» bila diberikan, bawaan «terlihat dari»', (() => {
@@ -91,6 +92,11 @@ uji('contoh wali: ringkasan, tiga rincian, 7KAIH, «masih perlu» umum — tiga 
     p[1] === 'Dalam kesehariannya, Ananda sudah terbiasa bangun pagi, beribadah, berolahraga, makan sehat dan bergizi, gemar belajar, bermasyarakat, dan tidur cepat.' &&
     p[2].startsWith('Ananda masih perlu pendampingan')
   )
+})())
+
+uji('hanya predikat C (level 2): paragraf capaian «mulai terlihat», tanpa «masih perlu» DPL', (() => {
+  const t = susun([{ dplNama: 'Kolaborasi', level: 2, deskripsi: 'Mulai menunjukkan kepedulian pada teman', penghubung: 'yaitu' }], [])
+  return t.startsWith('Ananda mulai terlihat dalam kolaborasi, yaitu mulai menunjukkan kepedulian') && t.includes('masih perlu pendampingan')
 })())
 
 if (gagal) {

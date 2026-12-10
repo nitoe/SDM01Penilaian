@@ -6,12 +6,13 @@
  * Susunan (2026-12-10, agar mudah dibaca): TIGA PARAGRAF dipisah baris kosong (`\n\n`):
  *  1. Capaian DPL dari Proyek STEM: kalimat ringkasan yang mengelompokkan DPL menurut level, lalu SATU kalimat
  *     rincian per DPL («Pada {dpl}, Ananda …»). Bila hanya ada satu DPL berkapaian, cukup satu kalimat.
+ *     Level 2–4 (predikat STEM C/B/A) masuk paragraf capaian; level 1 (D) hanya di «masih perlu».
  *  2. Kebiasaan 7KAIH yang sudah terbiasa («Dalam kesehariannya, Ananda sudah terbiasa …»).
  *  3. Satu kalimat «masih perlu».
  *
- * Aturan (dari v2 §18):
+ * Aturan (dari v2 §18, diperbarui 2026-12-10k untuk predikat C):
  * - Setiap klausa DPL menyebut nama DPL secara eksplisit + bukti konkret bila ada.
- * - Draf memuat satu kalimat «masih perlu»: diprioritaskan dari DPL ber-level rendah (≤ 2), lalu kebiasaan
+ * - Draf memuat satu kalimat «masih perlu»: diprioritaskan dari DPL ber-level 1, lalu kebiasaan
  *   7KAIH ber-level rendah (≤ 2); bila tidak ada, kalimat umum.
  * - Kebiasaan 7KAIH yang belum diisi (level null) TIDAK dihitung (bukan level 1, §17.3).
  * - Hanya teks AWAL untuk disunting guru. Tidak dipanggil otomatis dan tidak menyimpan apa pun.
@@ -66,9 +67,11 @@ export function gabungDaftar(item: string[]): string {
   return `${item.slice(0, -1).join(', ')}, dan ${item[item.length - 1]}`
 }
 
+/** Verba ringkasan per level DPL (2 = predikat STEM C, 3 = B, 4 = A). */
 const VERBA_DPL: Record<number, string> = {
   4: 'sangat berkembang dalam',
   3: 'berkembang sesuai harapan dalam',
+  2: 'mulai terlihat dalam',
 }
 
 interface PerDpl {
@@ -102,14 +105,14 @@ export function susunDraftDeskripsiKokurikuler(stem: BuktiStem[], kebiasaan: Buk
     return e ? kecil(e.deskripsi) : ''
   }
 
-  // ── DPL yang perlu dikembangkan: level terendah (≤ 2); seri → urutan masuk.
-  const dplPerlu = dplList.filter((g) => g.levelMin <= 2).sort((a, b) => a.levelMin - b.levelMin)[0] ?? null
-  // Urut level tertinggi dulu (stabil: urutan masuk dipertahankan dalam level yang sama).
+  // ── DPL yang perlu dikembangkan: hanya level 1 (predikat D / Belum Terlihat).
+  // Level 2 (predikat C) masuk paragraf capaian («mulai terlihat»), bukan kekurangan.
+  const dplPerlu = dplList.filter((g) => g.levelMin <= 1).sort((a, b) => a.levelMin - b.levelMin)[0] ?? null
+  // Capaian: level 2–4 (C/B/A), urut level tertinggi dulu.
   const dplCapaian = dplList
-    .filter((g) => g !== dplPerlu && g.levelMin >= 3)
+    .filter((g) => g !== dplPerlu && g.levelMin >= 2)
     .sort((a, b) => b.levelMin - a.levelMin)
-  // DPL ber-level rendah lain (selain yang dipilih) tetap jujur disebut, sebagai bagian «masih perlu».
-  const dplPerluLain = dplList.filter((g) => g !== dplPerlu && g.levelMin <= 2)
+  const dplPerluLain = dplList.filter((g) => g !== dplPerlu && g.levelMin <= 1)
 
   // ── Paragraf 1: capaian DPL
   const kalimatStem: string[] = []
@@ -119,13 +122,19 @@ export function susunDraftDeskripsiKokurikuler(stem: BuktiStem[], kebiasaan: Buk
     const e = pilihEntri(g, false)
     const hubung = rapikan(e?.penghubung ?? '') || 'terlihat dari'
     const bukti = e ? kecil(e.deskripsi) : ''
+    const levelPuncak = Math.max(...g.entri.map((x) => x.level))
+    const verba = VERBA_DPL[levelPuncak] ?? VERBA_DPL[g.levelMin] ?? 'berkembang dalam'
     kalimatStem.push(
-      `Ananda ${VERBA_DPL[g.levelMin] ?? 'berkembang dalam'} ${namaDplKalimat(g.nama)}${bukti ? `, ${hubung} ${bukti}` : ''}.`,
+      `Ananda ${verba} ${namaDplKalimat(g.nama)}${bukti ? `, ${hubung} ${bukti}` : ''}.`,
     )
   } else if (dplCapaian.length > 1) {
-    // Ringkasan: kelompokkan menurut level, lalu satu kalimat rincian per DPL.
-    const kelompok = [4, 3]
-      .map((lv) => ({ lv, nama: dplCapaian.filter((g) => g.levelMin === lv).map((g) => namaDplKalimat(g.nama)) }))
+    // Ringkasan: kelompokkan menurut level puncak per DPL, lalu satu kalimat rincian per DPL.
+    const levelPuncak = (g: PerDpl) => Math.max(...g.entri.map((x) => x.level))
+    const kelompok = [4, 3, 2]
+      .map((lv) => ({
+        lv,
+        nama: dplCapaian.filter((g) => levelPuncak(g) === lv).map((g) => namaDplKalimat(g.nama)),
+      }))
       .filter((k) => k.nama.length > 0)
       .map((k) => `${VERBA_DPL[k.lv]} ${gabungDaftar(k.nama)}`)
     kalimatStem.push(`Ananda ${kelompok.join(', serta ')}.`)

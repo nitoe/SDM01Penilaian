@@ -6,10 +6,11 @@
  *    level proyek itu; dua proyek atau lebih = rata-rata (keputusan sekolah). Bila skor tidak tersedia,
  *    dipakai rata-rata level tersimpan.
  *  - subdimensi = gabungan pilihan semua proyek yang memuat DPL itu (urutan alur resmi).
- *  - deskripsi: level 3–4 = kalimat capaian dari alur BSKAP untuk level dan subdimensi itu
- *    (`capaianDimensiPadaLevel`), dihitung ulang, bukan teks tersimpan. Level 1–2 = nama subdimensi yang perlu
- *    dikembangkan (kalimat alur level rendah menggambarkan yang sudah dilakukan, bukan kebutuhan, sehingga
- *    tidak cocok masuk klausa «masih perlu»).
+ *  - deskripsi: level 2–4 = kalimat capaian dari alur BSKAP untuk level dan subdimensi itu
+ *    (`capaianDimensiPadaLevel`), dihitung ulang, bukan teks tersimpan.
+ *    Level 2 ≈ Berkembang (predikat STEM C); 3 ≈ Cakap (B); 4 ≈ Mahir (A).
+ *    Level 1 = nama subdimensi yang perlu dikembangkan (kalimat alur level rendah «belum menunjukkan»
+ *    tidak cocok masuk klausa «masih perlu» sebagai bukti positif).
  * Hasilnya dikirim ke `susunDraftDeskripsiKokurikuler` (deskripsiKokurikulerRumus.ts).
  */
 import { levelDplDariNilaiStem, type Dpl } from '../types/kokurikuler'
@@ -77,11 +78,12 @@ export function buktiStemPerDpl(
     const namaSub = (subdimensi.length > 0 ? subdimensi : daftarNamaSubdimensi(d.nama)).map((n) =>
       n.trim().toLowerCase(),
     )
+    // Level 2–4 (predikat C/B/A): kalimat alur BSKAP. Level 1 (D): hanya nama aspek untuk «masih perlu».
     hasil.push({
       dplNama: d.nama,
       level,
       deskripsi:
-        level >= 3
+        level >= 2
           ? capaianDimensiPadaLevel(d.nama, level, subdimensi, maks)
           : namaSub.length > 0
             ? `aspek ${gabungDaftar(namaSub)}`

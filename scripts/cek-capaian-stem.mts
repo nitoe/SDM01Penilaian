@@ -89,11 +89,20 @@ uji('satu DPL berkapaian → satu kalimat «…, yaitu …» (tanpa ringkasan ya
   assert.ok(!teks.includes('Pada kolaborasi'))
 })
 
-uji('level 1–2: bukti berupa nama subdimensi, bukan kalimat alur «belum menunjukkan»', () => {
+uji('level 1 (predikat D): bukti berupa nama subdimensi di «masih perlu», bukan kalimat alur', () => {
   const { teks, bukti } = susunDrafDenganBatas(dpl, [proyek({ skorSiswa: 60 })], [])
   assert.equal(bukti[0].level, 1)
   assert.match(teks, /masih perlu dikembangkan dalam kolaborasi, terutama terkait aspek peduli dan kerja sama/)
   assert.ok(!/belum menunjukkan indikator/i.test(teks))
+  assert.ok(!teks.startsWith('Ananda mulai terlihat') && !teks.startsWith('Ananda berkembang'))
+})
+
+uji('level 2 (predikat C): masuk paragraf capaian dengan kalimat alur Berkembang', () => {
+  const { teks, bukti } = susunDrafDenganBatas(dpl, [proyek({ skorSiswa: 80, dplId: ['a'], subdimensiDpl: { a: ['Peduli'] } })], [])
+  assert.equal(bukti[0].level, 2)
+  assert.match(teks, /^Ananda mulai terlihat dalam kolaborasi, yaitu /)
+  assert.ok(teks.includes('kepedulian') || teks.includes('peduli'))
+  assert.ok(!/masih perlu dikembangkan dalam kolaborasi/.test(teks))
 })
 
 uji('draf ≤ batas rapor meski empat dimensi dengan semua subdimensi', () => {
