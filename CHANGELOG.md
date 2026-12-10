@@ -1,3 +1,19 @@
+## 2026-12-10g — Laci Impor proyek: hanya pilih berkas .json (tanpa tempel kode)
+
+### Latar
+- Area tempel JSON di laci impor membingungkan dan tidak perlu; impor proyek cukup unggah berkas.
+
+### Perubahan
+- `LaciProyekAi.tsx`: hapus textarea tempel JSON dan tombol «Periksa hasil». Alur: **Pilih berkas .json** → periksa otomatis → ringkasan → «Buka di formulir proyek». Tetap ada «Unduh template (.json)» dan «Pilih ulang».
+
+### Berkas
+- `src/pages/akademik/kokurikuler/LaciProyekAi.tsx` (lengkap)
+
+### Deploy
+- Hosting saja.
+
+---
+
 ## 2026-12-10f — Proyek STEM: laci hanya «Impor proyek» (tanpa kesan AI untuk guru umum)
 
 ### Latar

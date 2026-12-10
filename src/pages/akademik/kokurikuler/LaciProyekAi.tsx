@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { daftarNamaSubdimensi } from '../../../lib/alurDplSd'
 import {
   parseProyekImpor,
@@ -9,12 +9,12 @@ import {
 } from '../../../lib/proyekStemTransfer'
 import { unduhBlob } from '../../../lib/tpImport'
 import type { Dpl } from '../../../types/kokurikuler'
-import { Laci, Notice, btnGhost, btnGhostSm, btnPrimary, inputCls } from './ui'
+import { Laci, Notice, btnGhost, btnPrimary, btnPrimarySm } from './ui'
 
 /**
- * Laci impor proyek STEM dari berkas/JSON (template resmi atau hasil ekspor).
- * Tidak memuat alur «buat dengan AI»: pemanfaatan AI in-app hanya untuk akun pemilik
- * (lihat bolehGenerateAi) di formulir proyek, bukan di laci ini.
+ * Laci impor proyek STEM dari berkas .json (hasil ekspor atau berkas siap impor).
+ * Hanya unggah berkas — tanpa tempel kode JSON. AI in-app tetap hanya di formulir
+ * lewat bolehGenerateAi (akun pemilik), bukan di laci ini.
  */
 export default function LaciProyekAi({
   buka,
@@ -25,15 +25,17 @@ export default function LaciProyekAi({
 }: {
   buka: boolean
   onTutup: () => void
-  /** Disimpan agar pemanggil (TabStem) tidak perlu mengubah tanda tangan props. */
+  /** Dipertahankan agar pemanggil (TabStem) tidak perlu mengubah tanda tangan props. */
   kelas?: string
   periodeLabel?: string
   dpl: Dpl[]
   toast: { show: (m: string, err?: boolean) => void }
   onTerapkan: (d: ProyekImporan) => void
 }) {
-  const [hasilTeks, setHasilTeks] = useState('')
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [namaBerkas, setNamaBerkas] = useState('')
   const [hasil, setHasil] = useState<HasilImporProyek | null>(null)
+  const [sibukBaca, setSibukBaca] = useState(false)
 
   const dimensi: DimensiFile[] = useMemo(
     () =>
@@ -44,23 +46,33 @@ export default function LaciProyekAi({
     [dpl],
   )
 
-  function periksa(teksMasuk = hasilTeks) {
-    setHasil(parseProyekImpor(teksMasuk, dpl))
-  }
-
   async function bacaBerkas(f: File | undefined) {
     if (!f) return
     if (f.size > 1_000_000) {
       toast.show('Berkas terlalu besar untuk berkas proyek (maks. 1 MB).', true)
       return
     }
-    const t = await f.text()
-    setHasilTeks(t)
-    periksa(t)
+    setSibukBaca(true)
+    setNamaBerkas(f.name)
+    setHasil(null)
+    try {
+      const t = await f.text()
+      setHasil(parseProyekImpor(t, dpl))
+    } catch {
+      setHasil({ data: null, galat: ['Gagal membaca berkas.'], peringatan: [] })
+    } finally {
+      setSibukBaca(false)
+    }
   }
 
   function unduhTemplate() {
     unduhBlob(new Blob([templateProyek(dimensi)], { type: 'application/json' }), 'template-proyek-stem.json')
+  }
+
+  function resetPilih() {
+    setNamaBerkas('')
+    setHasil(null)
+    if (inputRef.current) inputRef.current.value = ''
   }
 
   const ringkas = hasil?.data
@@ -68,53 +80,53 @@ export default function LaciProyekAi({
     <Laci buka={buka} onTutup={onTutup} judul="Impor proyek STEM">
       <div className="space-y-4">
         <p className="text-[14px] leading-relaxed text-slate-600">
-          Impor proyek dari berkas JSON (template resmi atau hasil ekspor dari kelas lain). Hasil tidak langsung
-          tersimpan: Anda meninjaunya dulu di formulir proyek, lalu tekan Simpan.
+          Pilih berkas <span className="font-medium text-slate-800">.json</span> hasil ekspor proyek atau berkas siap
+          impor. Hasil tidak langsung tersimpan: Anda meninjaunya dulu di formulir proyek, lalu tekan Simpan.
         </p>
 
         {dimensi.length < 2 && (
           <Notice tone="warn">
-            Kelas ini baru punya {dimensi.length} dimensi aktif. Aktifkan minimal 2 dimensi di menu DPL agar impor
-            dimensi/subdimensi dari berkas dapat dicocokkan dengan baik.
+            Kelas ini baru punya {dimensi.length} dimensi aktif. Aktifkan minimal 2 dimensi di menu DPL agar dimensi
+            dari berkas dapat dicocokkan dengan baik.
           </Notice>
         )}
 
-        <section className="rounded-xl border border-border bg-white p-4 sm:p-5 space-y-3">
-          <h3 className="text-[15px] font-semibold text-slate-900">Tempel JSON atau pilih berkas</h3>
-          <textarea
-            className={`${inputCls} font-mono text-[12px] leading-relaxed`}
-            rows={10}
-            value={hasilTeks}
-            onChange={(e) => {
-              setHasilTeks(e.target.value)
-              setHasil(null)
-            }}
-            placeholder='Tempel JSON di sini, mis. {"format":"sdm01-proyek-stem", …}'
-          />
+        <section className="rounded-xl border border-border bg-white p-4 sm:p-5 space-y-4">
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" className={btnPrimary} disabled={!hasilTeks.trim()} onClick={() => periksa()}>
-              Periksa hasil
-            </button>
-            <label className={`${btnGhost} cursor-pointer`}>
-              Pilih berkas .json
+            <label className={`${btnPrimary} cursor-pointer ${sibukBaca ? 'pointer-events-none opacity-60' : ''}`}>
+              {sibukBaca ? 'Membaca berkas…' : 'Pilih berkas .json'}
               <input
+                ref={inputRef}
                 type="file"
-                accept=".json,.txt,application/json,text/plain"
+                accept=".json,application/json,text/plain,.txt"
                 className="sr-only"
+                disabled={sibukBaca}
                 onChange={(e) => {
                   void bacaBerkas(e.target.files?.[0])
-                  e.target.value = ''
                 }}
               />
             </label>
-            <button type="button" className={btnGhostSm} onClick={unduhTemplate}>
+            <button type="button" className={btnGhost} onClick={unduhTemplate}>
               Unduh template (.json)
             </button>
           </div>
-          <p className="text-[13px] leading-relaxed text-muted">
-            Unduh template untuk melihat struktur yang diharapkan, isi manual, atau gunakan sebagai acuan format.
-            Berkas hasil «Ekspor proyek» dari kartu proyek juga dapat diimpor di sini.
-          </p>
+
+          {namaBerkas && (
+            <p className="text-[13px] text-slate-700">
+              Berkas: <span className="font-medium">{namaBerkas}</span>
+              {' · '}
+              <button type="button" className="text-muh-700 underline-offset-2 hover:underline" onClick={resetPilih}>
+                Pilih ulang
+              </button>
+            </p>
+          )}
+
+          {!namaBerkas && (
+            <p className="text-[13px] leading-relaxed text-muted">
+              Unduh template hanya sebagai acuan format. Berkas hasil «Ekspor proyek» dari kartu proyek juga dapat
+              diimpor di sini.
+            </p>
+          )}
 
           {hasil && hasil.galat.length > 0 && (
             <Notice tone="error">
@@ -146,7 +158,7 @@ export default function LaciProyekAi({
               </p>
               <button
                 type="button"
-                className={`${btnPrimary} mt-3`}
+                className={`${btnPrimarySm} mt-3`}
                 onClick={() => {
                   onTerapkan(ringkas)
                 }}

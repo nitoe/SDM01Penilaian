@@ -1,3 +1,11 @@
+## §Kokurikuler.ImporProyek.Berkas — impor hanya unggah berkas (2026-12-10g)
+
+1. Laci «Impor proyek STEM» **tidak** menampilkan textarea untuk menempel kode JSON. Guru memilih berkas `.json` saja; pemeriksaan berjalan otomatis setelah berkas dipilih.
+2. Jangan mengembalikan area tempel sebagai alur utama. Bila suatu saat diperlukan untuk debug, sembunyikan di balik kontrol sekunder, bukan di permukaan laci.
+3. Unduh template tetap tersedia; template contoh berjudul «Contoh:» tetap ditolak impor sampai diganti (§Kokurikuler.TransferProyek).
+
+---
+
 ## §Kokurikuler.ImporProyek — laci hanya impor JSON (2026-12-10f)
 
 1. **Tombol daftar proyek** berlabel «Impor proyek» (bukan «Buat dengan AI / impor»). Jangan mengembalikan wording AI di tombol/laci untuk guru umum.
