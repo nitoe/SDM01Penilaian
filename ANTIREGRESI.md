@@ -1,3 +1,13 @@
+## §Kokurikuler.TemplateAi — kerangka kosong + katalog + panduan (2026-12-10h)
+
+1. **`templateProyek` bukan proyek contoh.** Field proyek (judul, deskripsi, langkah, dimensi, rubrik) kosong; daftar resmi hanya di `_katalogDimensi` (semua DPL aktif + semua subdimensi). Jangan mengembalikan judul «Contoh: …» atau isi proyek penjernih air sebagai template utama.
+2. **`_katalogDimensi` dan `_petunjuk` diabaikan impor** — tidak boleh dipakai sebagai sumber `dimensi` proyek; yang diimpor tetap field `dimensi` hasil isian AI/guru.
+3. **Panduan AI** (`panduanProyekStemUntukAi`) wajib: larangan mengarang nama DPL, perintah TANYAKAN tanggal/jumlah pertemuan, keluaran JSON saja, skala D/C/B/A selaras `STEM_NILAI_RANGE`.
+4. **Unduhan paket** di laci impor: template JSON + file panduan `.txt`. Jangan mengharuskan guru menempel kode di laci.
+5. Template mentah **tidak** lolos impor (judul kosong) — itu disengaja.
+
+---
+
 ## §Kokurikuler.ImporProyek.Berkas — impor hanya unggah berkas (2026-12-10g)
 
 1. Laci «Impor proyek STEM» **tidak** menampilkan textarea untuk menempel kode JSON. Guru memilih berkas `.json` saja; pemeriksaan berjalan otomatis setelah berkas dipilih.

@@ -151,49 +151,143 @@ export function eksporProyek(
 
 export const keTeksJson = (o: unknown): string => JSON.stringify(o, null, 2) + '\n'
 
-// ── Template ──────────────────────────────────────────────────────────────────
+// ── Template + panduan AI ─────────────────────────────────────────────────────
 
-/** Template berisi contoh lengkap. Judul diawali «Contoh:», jadi tidak bisa terimpor sebelum diganti. */
+/**
+ * Kerangka proyek kosong + katalog dimensi resmi kelas.
+ * Bukan proyek contoh terisi. Siap diisi AI/guru; diimpor setelah field wajib terisi.
+ * Field `_katalogDimensi` dan `_petunjuk` diabaikan oleh `parseProyekImpor`.
+ */
 export function templateProyek(dimensi: DimensiFile[]): string {
-  const pakai = dimensi.filter((d) => d.subdimensi.length > 0).slice(0, 2)
-  const contoh = pakai.length >= 2 ? pakai : [{ nama: 'Penalaran Kritis', subdimensi: ['Pengambilan keputusan', 'Penyelesaian masalah'] }, { nama: 'Kreativitas', subdimensi: ['Gagasan baru', 'Karya'] }]
-  const isi = {
+  const katalog = dimensi
+    .filter((d) => d.nama && Array.isArray(d.subdimensi) && d.subdimensi.length > 0)
+    .map((d) => ({ nama: d.nama, subdimensi: [...d.subdimensi] }))
+
+  return keTeksJson({
     _petunjuk:
-      'Ganti seluruh isi contoh ini. Awali judul dengan kata selain «Contoh:». Nama dimensi dan subdimensi harus persis seperti di menu DPL. Satu langkah per pertemuan. Rubrik: D=0–74, C=75–83, B=84–89, A=90–100. Hapus baris _petunjuk ini bila mau. Nilai siswa tidak diisi di berkas ini.',
+      'Ini kerangka kosong, BUKAN proyek siap impor. Unggah file ini bersama PANDUAN-PROYEK-STEM-untuk-AI.txt ke ChatGPT/Gemini/Claude. Guru hanya perlu memberi tema proyek (mis. roket air). AI WAJIB memilih nama dimensi dan subdimensi PERSIS dari _katalogDimensi di bawah (jangan mengarang). Jika tanggal mulai/selesai atau jumlah pertemuan belum diberikan guru, AI harus MENANYAKAN dulu sebelum mengeluarkan JSON final. Keluaran akhir: JSON valid dengan format sdm01-proyek-stem; field _petunjuk dan _katalogDimensi boleh dihapus atau dibiarkan. Nilai siswa tidak diisi di berkas ini.',
+    _katalogDimensi: katalog,
     format: FORMAT_PROYEK_STEM,
     versi: VERSI_FORMAT_PROYEK_STEM,
-    judul: 'Contoh: Membuat Alat Penjernih Air Sederhana',
-    deskripsi:
-      'Siswa menyelidiki cara menjernihkan air keruh, merancang alat dari bahan bekas, mengujinya, lalu memperbaiki rancangan. Pertanyaan pemantik: bagaimana air keruh dapat menjadi lebih jernih? Produk akhir: prototipe alat penjernih dan laporan singkat hasil uji.',
-    tanggalMulai: '2026-09-07',
-    tanggalSelesai: '2026-09-18',
-    jumlahPertemuan: 3,
-    langkah: [
-      'Pertemuan 1: Siswa mengamati air keruh, mengajukan pertanyaan, dan merancang alat penjernih bersama kelompok.',
-      'Pertemuan 2: Siswa merakit dan menguji alat, mencatat hasil pengamatan jernih/keruhnya air.',
-      'Pertemuan 3: Siswa memperbaiki rancangan berdasarkan hasil uji dan mempresentasikan hasilnya.',
-    ],
-    dimensi: contoh.map((d) => ({ nama: d.nama, subdimensi: d.subdimensi.slice(0, 2) })),
-    rubrik: [
-      {
-        aspek: 'Rancangan alat',
-        D: 'Rancangan belum menunjukkan bagian dan fungsi alat meskipun sudah dibimbing.',
-        C: 'Rancangan menunjukkan sebagian bagian alat dengan fungsi yang kurang jelas.',
-        B: 'Rancangan menunjukkan bagian alat beserta fungsinya dengan jelas.',
-        A: 'Rancangan lengkap, jelas, dan disertai alasan pemilihan bahan secara mandiri.',
-        mewakili: [contoh[0].subdimensi[0]],
-      },
-      {
-        aspek: 'Pengujian dan perbaikan',
-        D: 'Belum melakukan pengujian atau mencatat hasil meskipun dibimbing.',
-        C: 'Melakukan pengujian dan mencatat hasil sebagian dengan bimbingan.',
-        B: 'Melakukan pengujian, mencatat hasil, dan memperbaiki rancangan berdasarkan hasil uji.',
-        A: 'Melakukan beberapa kali pengujian, membandingkan hasil, dan memperbaiki rancangan secara mandiri.',
-        mewakili: [contoh[1].subdimensi[0]],
-      },
-    ],
-  }
-  return keTeksJson(isi)
+    judul: '',
+    deskripsi: '',
+    tanggalMulai: '',
+    tanggalSelesai: '',
+    jumlahPertemuan: 0,
+    langkah: [],
+    dimensi: [],
+    rubrik: [],
+  })
+}
+
+/**
+ * Buku saku untuk model AI eksternal (diunggah bersama template JSON).
+ * Guru tidak perlu menghapal DPL: daftar resmi ada di _katalogDimensi template.
+ */
+export function panduanProyekStemUntukAi(
+  dimensi: DimensiFile[],
+  opsi?: { kelas?: string; periodeLabel?: string },
+): string {
+  const kelas = (opsi?.kelas || '').trim()
+  const periode = (opsi?.periodeLabel || '').trim()
+  const rentang = STEM_NILAI_RANGE.map((r) => `${r.label} = ${r.min}–${r.maks}`).join(', ')
+  const aktif = dimensi.filter((d) => d.nama && d.subdimensi.length > 0)
+  const daftar =
+    aktif.length > 0
+      ? aktif.map((d) => `• ${d.nama}\n${d.subdimensi.map((s) => `    - ${s}`).join('\n')}`).join('\n')
+      : '(Katalog kosong — aktifkan minimal 2 dimensi di menu DPL kelas, lalu unduh ulang template.)'
+
+  const barisKelas = [kelas ? `- Kelas: ${kelas}` : '', periode ? `- Periode akademik: ${periode}` : '']
+    .filter(Boolean)
+    .join('\n')
+  const konteksKelas = barisKelas || '- (tidak dicantumkan; ikuti keterangan guru di percakapan)'
+
+  return [
+    'BUKU SAKU — PROYEK STEM UNTUK APLIKASI PENILAIAN SD MUHAMMADIYAH 01 KUKUSAN',
+    'Versi panduan: 2026-12-10 | Format berkas: sdm01-proyek-stem v1',
+    '',
+    'PERAN ANDA',
+    'Anda membantu GURU SD merancang SATU proyek kokurikuler bergaya STEM yang akan',
+    'diimpor ke aplikasi penilaian sekolah. Guru umumnya TIDAK hafal nama Dimensi Profil',
+    'Lulusan (DPL) maupun subdimensinya. Jangan minta guru menuliskan nama DPL.',
+    '',
+    'BERKAS YANG DISERTAKAN GURU',
+    '1) template-proyek-stem.json — kerangka kosong + field _katalogDimensi (daftar resmi).',
+    '2) File panduan ini (PANDUAN-PROYEK-STEM-untuk-AI.txt).',
+    '',
+    'ALUR WAJIB',
+    '1. Baca _katalogDimensi pada template. Itu SATU-SATUNYA sumber nama dimensi & subdimensi.',
+    '2. Terima input guru. Cukup tema/ide proyek (contoh: "roket air dari botol bekas").',
+    '3. Jika data berikut belum ada, TANYAKAN ke guru SEBELUM mengeluarkan JSON final:',
+    `   - tanggal mulai dan tanggal selesai (format YYYY-MM-DD), ATAU konfirmasi dikosongkan;`,
+    `   - jumlah pertemuan (1–${MAKS_PERTEMUAN});`,
+    '   - (opsional) produk akhir, sarana/bahan, hal yang wajib ada di proyek.',
+    '4. Setelah info cukup, keluarkan HANYA satu objek JSON valid (tanpa markdown, tanpa',
+    '   kalimat pengantar). Guru menyimpan jawaban Anda sebagai .json lalu mengimpornya',
+    '   lewat menu «Impor proyek» di aplikasi.',
+    '',
+    'KONTEKS KELAS (jika tercantum saat unduh)',
+    konteksKelas,
+    '',
+    'KATALOG DIMENSI YANG BOLEH DIPAKAI (nama harus PERSIS seperti tertulis)',
+    daftar,
+    '',
+    'ATURAN ISI JSON',
+    `1. format = "${FORMAT_PROYEK_STEM}", versi = ${VERSI_FORMAT_PROYEK_STEM}.`,
+    '2. judul: singkat, konkret, tanpa awalan "Contoh:".',
+    '3. deskripsi: 3–5 kalimat — konteks masalah, pertanyaan pemantik, produk/kinerja akhir.',
+    '4. tanggalMulai / tanggalSelesai: "YYYY-MM-DD" atau "" jika guru memutuskan kosong.',
+    `5. jumlahPertemuan: bilangan 1–${MAKS_PERTEMUAN}. langkah: tepat sejumlah itu, tiap butir`,
+    '   diawali "Pertemuan 1:", "Pertemuan 2:", … (aktivitas siswa, peran guru, keluaran).',
+    '6. dimensi: pilih 2 sampai 4 dimensi dari katalog. Per dimensi pilih hanya subdimensi',
+    '   yang benar-benar dikembangkan (biasanya 1–3; jangan semua). SALIN nama karakter',
+    '   demi karakter dari katalog — jangan menyingkat, jangan menterjemahkan, jangan menambah.',
+    '7. rubrik: 3 sampai 5 aspek yang teramati. Setiap subdimensi terpilih harus muncul di',
+    `   minimal satu field "mewakili". Skala skor: ${rentang}.`,
+    '8. Tiap aspek punya deskripsi D, C, B, A (satu–dua kalimat, dapat diamati; beda level',
+    '   konkret: kelengkapan, ketepatan, tingkat bimbingan/kemandirian).',
+    '9. Jangan mengisi nilai atau nama siswa. Field _petunjuk dan _katalogDimensi boleh',
+    '   dihapus pada keluaran final.',
+    '',
+    'SKEMA KELUARAN (wajib)',
+    '{',
+    `  "format": "${FORMAT_PROYEK_STEM}",`,
+    `  "versi": ${VERSI_FORMAT_PROYEK_STEM},`,
+    '  "judul": "…",',
+    '  "deskripsi": "…",',
+    '  "tanggalMulai": "YYYY-MM-DD atau kosong",',
+    '  "tanggalSelesai": "YYYY-MM-DD atau kosong",',
+    '  "jumlahPertemuan": 4,',
+    '  "langkah": ["Pertemuan 1: …", "Pertemuan 2: …"],',
+    '  "dimensi": [',
+    '    { "nama": "nama persis dari katalog", "subdimensi": ["nama subdimensi persis"] }',
+    '  ],',
+    '  "rubrik": [',
+    '    {',
+    '      "aspek": "…",',
+    '      "D": "… (0–74)",',
+    '      "C": "… (75–83)",',
+    '      "B": "… (84–89)",',
+    '      "A": "… (90–100)",',
+    '      "mewakili": ["nama subdimensi yang diukur"]',
+    '    }',
+    '  ]',
+    '}',
+    '',
+    'CONTOH PERCAKAPAN DENGAN GURU',
+    'Guru: "Buatkan proyek roket air."',
+    'Anda: "Baik. Berapa pertemuan direncanakan, dan tanggal mulai serta selesai proyek',
+    '      (YYYY-MM-DD)? Jika belum ditentukan, saya kosongkan tanggalnya."',
+    'Guru: "4 pertemuan, mulai 2027-03-03, selesai 2027-03-14."',
+    'Anda: [keluarkan JSON lengkap saja, tanpa penjelasan tambahan]',
+    '',
+    'JANGAN',
+    '- Mengarang nama dimensi/subdimensi di luar katalog.',
+    '- Menyalin tema proyek contoh lain yang tidak diminta guru.',
+    '- Mengeluarkan JSON final sementara pertanyaan penting (pertemuan/tanggal) belum dijawab,',
+    '  kecuali guru secara eksplisit menyuruh mengosongkan tanggal atau memakai default.',
+    '',
+  ].join('\n')
 }
 
 // ── Impor ─────────────────────────────────────────────────────────────────────
@@ -201,7 +295,7 @@ export function templateProyek(dimensi: DimensiFile[]): string {
 /** Ambil objek JSON dari teks yang mungkin dibungkus pagar kode atau kalimat pengantar dari AI. */
 function ambilJson(mentah: string): { nilai: unknown } | { galat: string } {
   let s = mentah.replace(/^\uFEFF/, '').trim()
-  if (!s) return { galat: 'Belum ada teks untuk diperiksa. Tempel hasil AI atau pilih berkas .json.' }
+  if (!s) return { galat: 'Belum ada teks untuk diperiksa. Pilih berkas .json proyek.' }
   s = s.replace(/```(?:json|JSON)?/g, '')
   const a = s.indexOf('{')
   const z = s.lastIndexOf('}')

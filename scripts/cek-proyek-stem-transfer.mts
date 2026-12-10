@@ -6,6 +6,7 @@ import {
   eksporProyek,
   namaFileProyek,
   parseProyekImpor,
+  panduanProyekStemUntukAi,
   templateProyek,
   type DimensiFile,
 } from '../src/lib/proyekStemTransfer.ts'
@@ -53,19 +54,37 @@ uji('ekspor → impor mengembalikan semua info proyek (bulat-balik)', () => {
   assert.equal(h.peringatan.length, 0, h.peringatan.join('|'))
 })
 
-uji('template tidak bisa diimpor sebelum «Contoh:» diganti', () => {
-  const dim: DimensiFile[] = ['Penalaran Kritis', 'Kreativitas'].map((n) => ({ nama: n, subdimensi: daftarNamaSubdimensi(n) }))
-  const h = parseProyekImpor(templateProyek(dim), dplKelas)
-  assert.equal(h.data, null)
-  assert.match(h.galat[0], /Contoh/)
-})
-
-uji('template yang judulnya diganti terimpor valid dengan nama dimensi kelas', () => {
+uji('template kerangka kosong tidak bisa diimpor mentah (judul kosong)', () => {
   const dim: DimensiFile[] = ['Penalaran Kritis', 'Kreativitas'].map((n) => ({ nama: n, subdimensi: daftarNamaSubdimensi(n) }))
   const t = JSON.parse(templateProyek(dim))
-  t.judul = 'Alat Penjernih Air'
+  assert.ok(Array.isArray(t._katalogDimensi) && t._katalogDimensi.length === 2)
+  assert.equal(t.judul, '')
+  assert.deepEqual(t.dimensi, [])
+  const h = parseProyekImpor(templateProyek(dim), dplKelas)
+  assert.equal(h.data, null)
+  assert.match(h.galat[0], /Judul|kosong/i)
+})
+
+uji('template diisi dari katalog terimpor valid (simulasi keluaran AI)', () => {
+  const dim: DimensiFile[] = ['Penalaran Kritis', 'Kreativitas'].map((n) => ({ nama: n, subdimensi: daftarNamaSubdimensi(n) }))
+  const t = JSON.parse(templateProyek(dim))
+  t.judul = 'Roket Air Sederhana'
+  t.deskripsi = 'Siswa merancang dan menguji roket dari botol bekas.'
+  t.jumlahPertemuan = 3
+  t.langkah = ['Pertemuan 1: a', 'Pertemuan 2: b', 'Pertemuan 3: c']
+  t.dimensi = [
+    { nama: 'Penalaran Kritis', subdimensi: [dim[0].subdimensi[0]] },
+    { nama: 'Kreativitas', subdimensi: [dim[1].subdimensi[0]] },
+  ]
+  t.rubrik = [
+    { aspek: 'Rancangan', D: 'd', C: 'c', B: 'b', A: 'a', mewakili: [dim[0].subdimensi[0]] },
+    { aspek: 'Uji coba', D: 'd', C: 'c', B: 'b', A: 'a', mewakili: [dim[1].subdimensi[0]] },
+  ]
+  delete t._petunjuk
+  delete t._katalogDimensi
   const h = parseProyekImpor(JSON.stringify(t), dplKelas)
   assert.ok(h.data, h.galat.join('|'))
+  assert.equal(h.data!.judul, 'Roket Air Sederhana')
   assert.equal(h.data!.dplId.length, 2)
   assert.equal(h.data!.rubrik.length, 2)
 })
@@ -119,6 +138,17 @@ uji('prompt memuat semua dimensi aktif + subdimensi persis, jumlah langkah, rent
   assert.ok(p.includes('sdm01-proyek-stem'))
 })
 
+
+uji('panduan AI memuat katalog dimensi dan perintah tanya tanggal', () => {
+  const dim: DimensiFile[] = ['Penalaran Kritis', 'Kreativitas'].map((n) => ({ nama: n, subdimensi: daftarNamaSubdimensi(n) }))
+  const p = panduanProyekStemUntukAi(dim, { kelas: '4A', periodeLabel: 'Ganjil 2026/2027' })
+  assert.ok(p.includes('Penalaran Kritis') && p.includes('Kreativitas'))
+  assert.ok(p.includes(dim[0].subdimensi[0]))
+  assert.ok(/TANYAKAN/i.test(p))
+  assert.ok(p.includes('YYYY-MM-DD'))
+  assert.ok(p.includes('sdm01-proyek-stem'))
+  assert.ok(p.includes('Kelas: 4A'))
+})
 uji('nama berkas aman', () => {
   assert.equal(namaFileProyek('Alat Penjernih Air: Uji & Coba!', '4A'), 'proyek-stem_4a_alat-penjernih-air-uji-coba.json')
   assert.match(namaFileNilai('ekspor', 'Filter Air', '4A', new Date('2026-12-09T00:00:00Z')), /^nilai-proyek_4a_filter-air_2026-12-09\.xlsx$/)

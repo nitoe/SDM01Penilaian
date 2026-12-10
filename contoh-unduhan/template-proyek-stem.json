@@ -1,0 +1,39 @@
+{
+  "_petunjuk": "Ini kerangka kosong, BUKAN proyek siap impor. Unggah bersama PANDUAN-PROYEK-STEM-untuk-AI.txt. AI memilih dimensi HANYA dari _katalogDimensi. Tanya tanggal/pertemuan bila belum ada.",
+  "_katalogDimensi": [
+    {
+      "nama": "Penalaran Kritis",
+      "subdimensi": [
+        "Pengambilan keputusan",
+        "Penyelesaian masalah",
+        "Berpikir kritis"
+      ]
+    },
+    {
+      "nama": "Kreativitas",
+      "subdimensi": [
+        "Gagasan baru",
+        "Karya",
+        "Fleksibilitas berpikir"
+      ]
+    },
+    {
+      "nama": "Kolaborasi",
+      "subdimensi": [
+        "Kerja sama",
+        "Komunikasi",
+        "Berbagi peran"
+      ]
+    }
+  ],
+  "format": "sdm01-proyek-stem",
+  "versi": 1,
+  "judul": "",
+  "deskripsi": "",
+  "tanggalMulai": "",
+  "tanggalSelesai": "",
+  "jumlahPertemuan": 0,
+  "langkah": [],
+  "dimensi": [],
+  "rubrik": []
+}

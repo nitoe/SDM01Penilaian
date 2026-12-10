@@ -1,3 +1,26 @@
+## 2026-12-10h — Template proyek STEM kerangka kosong + buku saku panduan AI
+
+### Latar
+- Template lama berisi proyek contoh terisi (penjernih air) dan cuplikan 2 DPL; tidak cocok diunggah ke AI agar menghasilkan proyek baru, dan guru tidak hafal nama DPL/subdimensi.
+- Impor cukup pilih berkas; guru butuh paket siap unduh: kerangka JSON + panduan yang memaksa AI bertanya (tanggal/pertemuan) dan hanya memakai katalog kelas.
+
+### Perubahan
+- `templateProyek`: kerangka kosong (`judul`/`dimensi`/`rubrik` kosong) + `_katalogDimensi` (semua dimensi aktif + seluruh subdimensi resmi) + `_petunjuk`. Bukan proyek contoh; impor mentah ditolak karena judul kosong.
+- `panduanProyekStemUntukAi` (baru): teks buku saku untuk diunggah ke ChatGPT/Gemini/Claude bersama template — AI dilarang mengarang DPL, wajib tanya tanggal/pertemuan jika belum ada, keluaran JSON saja.
+- Laci impor: tombol **«Unduh paket untuk AI»** mengunduh `template-proyek-stem.json` + `PANDUAN-PROYEK-STEM-untuk-AI.txt`; petunjuk 4 langkah di laci.
+- Uji di `scripts/cek-proyek-stem-transfer.mts` disesuaikan.
+
+### Berkas
+- `src/lib/proyekStemTransfer.ts`
+- `src/pages/akademik/kokurikuler/LaciProyekAi.tsx`
+- `scripts/cek-proyek-stem-transfer.mts`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja.
+
+---
+
 ## 2026-12-10g — Laci Impor proyek: hanya pilih berkas .json (tanpa tempel kode)
 
 ### Latar

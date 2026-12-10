@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { daftarNamaSubdimensi } from '../../../lib/alurDplSd'
 import {
+  panduanProyekStemUntukAi,
   parseProyekImpor,
   templateProyek,
   type DimensiFile,
@@ -12,20 +13,21 @@ import type { Dpl } from '../../../types/kokurikuler'
 import { Laci, Notice, btnGhost, btnPrimary, btnPrimarySm } from './ui'
 
 /**
- * Laci impor proyek STEM dari berkas .json (hasil ekspor atau berkas siap impor).
- * Hanya unggah berkas — tanpa tempel kode JSON. AI in-app tetap hanya di formulir
- * lewat bolehGenerateAi (akun pemilik), bukan di laci ini.
+ * Laci impor proyek STEM dari berkas .json (hasil ekspor atau keluaran AI).
+ * Hanya unggah berkas — tanpa tempel kode JSON.
+ * «Unduh paket untuk AI» = kerangka kosong + katalog DPL kelas + buku saku panduan AI.
  */
 export default function LaciProyekAi({
   buka,
   onTutup,
+  kelas,
+  periodeLabel,
   dpl,
   toast,
   onTerapkan,
 }: {
   buka: boolean
   onTutup: () => void
-  /** Dipertahankan agar pemanggil (TabStem) tidak perlu mengubah tanda tangan props. */
   kelas?: string
   periodeLabel?: string
   dpl: Dpl[]
@@ -65,8 +67,15 @@ export default function LaciProyekAi({
     }
   }
 
-  function unduhTemplate() {
-    unduhBlob(new Blob([templateProyek(dimensi)], { type: 'application/json' }), 'template-proyek-stem.json')
+  function unduhPaketAi() {
+    const json = templateProyek(dimensi)
+    const txt = panduanProyekStemUntukAi(dimensi, { kelas, periodeLabel })
+    unduhBlob(new Blob([json], { type: 'application/json' }), 'template-proyek-stem.json')
+    // Unduhan kedua: sedikit jeda agar peramban tidak menelan salah satu berkas.
+    window.setTimeout(() => {
+      unduhBlob(new Blob([txt], { type: 'text/plain;charset=utf-8' }), 'PANDUAN-PROYEK-STEM-untuk-AI.txt')
+    }, 400)
+    toast.show('Dua berkas diunduh: template JSON dan panduan untuk AI.')
   }
 
   function resetPilih() {
@@ -80,14 +89,14 @@ export default function LaciProyekAi({
     <Laci buka={buka} onTutup={onTutup} judul="Impor proyek STEM">
       <div className="space-y-4">
         <p className="text-[14px] leading-relaxed text-slate-600">
-          Pilih berkas <span className="font-medium text-slate-800">.json</span> hasil ekspor proyek atau berkas siap
-          impor. Hasil tidak langsung tersimpan: Anda meninjaunya dulu di formulir proyek, lalu tekan Simpan.
+          Pilih berkas <span className="font-medium text-slate-800">.json</span> hasil ekspor atau yang sudah diisi
+          (misalnya lewat AI). Hasil tidak langsung tersimpan: tinjau di formulir, lalu Simpan.
         </p>
 
         {dimensi.length < 2 && (
           <Notice tone="warn">
-            Kelas ini baru punya {dimensi.length} dimensi aktif. Aktifkan minimal 2 dimensi di menu DPL agar dimensi
-            dari berkas dapat dicocokkan dengan baik.
+            Kelas ini baru punya {dimensi.length} dimensi aktif. Aktifkan minimal 2 dimensi di menu DPL sebelum mengunduh
+            paket untuk AI agar katalog dimensi lengkap.
           </Notice>
         )}
 
@@ -106,8 +115,8 @@ export default function LaciProyekAi({
                 }}
               />
             </label>
-            <button type="button" className={btnGhost} onClick={unduhTemplate}>
-              Unduh template (.json)
+            <button type="button" className={btnGhost} onClick={unduhPaketAi} disabled={dimensi.length < 1}>
+              Unduh paket untuk AI
             </button>
           </div>
 
@@ -122,10 +131,16 @@ export default function LaciProyekAi({
           )}
 
           {!namaBerkas && (
-            <p className="text-[13px] leading-relaxed text-muted">
-              Unduh template hanya sebagai acuan format. Berkas hasil «Ekspor proyek» dari kartu proyek juga dapat
-              diimpor di sini.
-            </p>
+            <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/70 px-3 py-3 text-[13px] leading-relaxed text-slate-600 space-y-1.5">
+              <p className="font-medium text-slate-800">Cara memakai paket AI (opsional)</p>
+              <ol className="list-decimal space-y-1 pl-4">
+                <li>Unduh paket (template JSON + panduan teks).</li>
+                <li>Unggah kedua berkas ke ChatGPT / Gemini / Claude.</li>
+                <li>Tulis tema proyek saja (contoh: roket air). Jawab jika AI bertanya tanggal atau jumlah pertemuan.</li>
+                <li>Simpan jawaban AI sebagai berkas .json, lalu pilih berkas itu di sini.</li>
+              </ol>
+              <p className="text-muted">Berkas hasil «Ekspor proyek» dari kartu proyek juga dapat diimpor tanpa AI.</p>
+            </div>
           )}
 
           {hasil && hasil.galat.length > 0 && (
