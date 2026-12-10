@@ -17,12 +17,14 @@ import {
   normalisasiNilaiProyek,
   normalisasiStem,
   normalisasiTp,
+  normalisasiCatatanWali,
   susunPromptAset,
   susunPromptEkskul,
   susunPromptKktp,
   susunPromptNilaiProyek,
   susunPromptStem,
   susunPromptTp,
+  susunPromptCatatanWali,
 } from './generateAi.js'
 import { KUALITAS, panggilGeminiMultimodal } from './nilaiTugasLmsAi.js'
 import {
@@ -156,6 +158,26 @@ export const generateKktpAi = onCall(opsiAi, async (request) => {
   } catch (err) {
     logger.error('generateKktpAi gagal', { pesan: err?.message })
     throw new HttpsError('internal', err?.message || 'Gagal menyusun KKTP.')
+  }
+})
+
+/** Catatan wali kelas dari capaian rapor semester. Hanya akun AI (UID+email). */
+export const generateCatatanWaliAi = onCall(opsiAi, async (request) => {
+  const provider = pastikanAi(request)
+  const prompt = susunPromptCatatanWali(request.data || {})
+  if (!prompt.ok) throw new HttpsError('invalid-argument', prompt.pesan)
+  try {
+    const json = await mintaModel(provider, kunciProvider(provider), prompt.sistem, prompt.user)
+    const hasil = normalisasiCatatanWali(json)
+    logger.info('generateCatatanWaliAi', {
+      uid: request.auth.uid,
+      provider,
+      panjang: hasil.catatan.length,
+    })
+    return hasil
+  } catch (err) {
+    logger.error('generateCatatanWaliAi gagal', { pesan: err?.message })
+    throw new HttpsError('internal', err?.message || 'Gagal menyusun catatan wali.')
   }
 })
 

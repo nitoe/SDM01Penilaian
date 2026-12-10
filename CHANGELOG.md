@@ -1,3 +1,27 @@
+## 2026-12-10q — Generate AI catatan wali kelas
+
+### Latar
+- Catatan wali di Kelengkapan Rapor diisi manual; wali ingin usulan singkat berbasis capaian rapor semester, kokurikuler, dan ekstrakurikuler.
+- Fitur AI hanya untuk akun pemilik (`arif.azwar79@gmail.com` / UID AI yang sama dengan generate TP).
+
+### Perubahan
+- Cloud Function **`generateCatatanWaliAi`**: `pastikanAi` + `susunPromptCatatanWali` / `normalisasiCatatanWali` (Gemini/OpenAI via `mintaModel`).
+- Prompt: 2–4 kalimat positif + saran membangun; JSON `{"catatan":"..."}`; tidak mengarang di luar data.
+- Klien `generateCatatanWaliAi` di `src/lib/generateAi.ts` (gated `bolehGenerateAi`).
+- UI `KelengkapanRapor`: tombol **AI** per baris (hanya akun AI, bukan mode admin); memuat cache rapor kelas sekali lewat `muatDataRaporSasKelas`, mengisi field catatan (masih harus disimpan manual).
+
+### Berkas
+- `functions/generateAi.js`
+- `functions/index.js`
+- `src/lib/generateAi.ts`
+- `src/pages/akademik/KelengkapanRapor.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- **Functions** + Hosting.
+
+---
+
 ## 2026-12-10p — Sejajarkan kolom TTD Wali Kelas di Rapor Semester
 
 ### Latar

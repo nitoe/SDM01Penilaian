@@ -260,3 +260,43 @@ export async function nilaiProyekDariBuktiAi(input: {
     throw new Error(pesan(e))
   }
 }
+
+
+/** Input ringkas capaian untuk generate catatan wali (sudah disaring di UI). */
+export interface InputCatatanWaliAi {
+  provider?: ProviderAi
+  namaSiswa: string
+  kelas: string
+  semester: '1' | '2' | string
+  tahunAjaran: string
+  mapel: Array<{
+    mapel?: string
+    label?: string
+    nilaiAkhir?: number | null
+    capaianTerbaik?: string
+    capaianPerluBimbingan?: string
+  }>
+  kokurikuler?: string
+  ekskul?: Array<{ nama: string; predikat?: string; ket?: string }>
+}
+
+/**
+ * Menyusun usulan catatan wali kelas dari capaian rapor semester (mapel, kokurikuler, ekskul).
+ * Hanya akun AI; tidak menyimpan — hasil diisi ke form lalu disimpan wali seperti biasa.
+ */
+export async function generateCatatanWaliAi(input: InputCatatanWaliAi): Promise<{ catatan: string }> {
+  pastikanBerhak()
+  const payload = { ...input, provider: input.provider ?? 'gemini' }
+  const panggil = httpsCallable<typeof payload, { catatan: string }>(
+    getFunctions(app, REGION_FUNGSI),
+    'generateCatatanWaliAi',
+  )
+  try {
+    const res = await panggil(payload)
+    const catatan = String(res.data?.catatan ?? '').trim()
+    if (!catatan) throw new Error('AI tidak menghasilkan catatan.')
+    return { catatan }
+  } catch (e) {
+    throw new Error(pesan(e))
+  }
+}

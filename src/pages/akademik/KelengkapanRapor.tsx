@@ -7,6 +7,9 @@ import { usePeriodeAkademik } from '../../lib/usePeriodeAkademik'
 import { getAbsensiKelas, simpanAbsensiBanyak } from '../../lib/raporData'
 import { bersihkanAbsensi } from '../../lib/raporDataRumus'
 import { isAdminRole } from '../../lib/roles'
+import { bolehGenerateAi, generateCatatanWaliAi } from '../../lib/generateAi'
+import { muatDataRaporSasKelas } from '../../lib/raporSas'
+import type { DataRaporSts } from '../../lib/raporHtml'
 import { SEMUA_KELAS, type SiswaTahsin } from '../../types/tahsin'
 import type { AppUser } from '../../types/user'
 import {
@@ -29,6 +32,7 @@ type TabId = 'absensi' | 'pelengkap'
  * (menu Kokurikuler, 2026-12-07). Rapor tetap membaca koleksi ekstrakurikuler_siswa dan kokurikuler_rapor.
  *
  * Ketidakhadiran & keputusan: wali kelas mengisi, admin hanya melihat. Pelengkap Rapor: wali kelas dan admin.
+ * Generate AI catatan wali: hanya akun arif.azwar79@gmail.com (bolehGenerateAi); membaca capaian rapor semester.
  */
 export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
   const admin = isAdminRole(profile.role)
@@ -42,7 +46,12 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
   const [memuat, setMemuat] = useState(false)
   const [galat, setGalat] = useState('')
   const [menyimpan, setMenyimpan] = useState(false)
+  /** Cache DataRaporSts per siswaId untuk kelas aktif (dipakai generate AI). */
+  const [cacheRaporKelas, setCacheRaporKelas] = useState<Record<string, DataRaporSts> | null>(null)
+  const [memuatRaporAi, setMemuatRaporAi] = useState(false)
+  const [siswaAiSedang, setSiswaAiSedang] = useState<string | null>(null)
   const toast = useToast()
+  const bolehAi = bolehGenerateAi(profile.uid)
 
   const periode = useMemo(
     () => (periodeAk.ready ? { tahunAjaran: periodeAk.tahunAjaran, semester: periodeAk.semester } : null),
@@ -53,6 +62,7 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
     if (!kelas || !periode) return
     setMemuat(true)
     setGalat('')
+    setCacheRaporKelas(null)
     try {
       const [s, a] = await Promise.all([
         getSiswaList(kelas, { role: profile.role, kelasAmpu: [] }),
@@ -83,6 +93,70 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
 
   const ubahAbsensi = (id: string, p: Partial<AbsensiRapor>) =>
     setAbsensi((m) => ({ ...m, [id]: { ...draft(id), ...p } as AbsensiRapor }))
+
+  async function pastikanCacheRapor(): Promise<Record<string, DataRaporSts>> {
+    if (cacheRaporKelas) return cacheRaporKelas
+    if (!periode || !kelas) throw new Error('Periode atau kelas belum siap.')
+    setMemuatRaporAi(true)
+    try {
+      const daftar = await muatDataRaporSasKelas({
+        kelas,
+        waliNama: profile.nama || 'Wali Kelas',
+        waliNbm: profile.nbm,
+        role: profile.role,
+        semester: periode.semester,
+        tahunAjaran: periode.tahunAjaran,
+      })
+      const map: Record<string, DataRaporSts> = {}
+      for (const d of daftar) map[d.siswa.id] = d
+      setCacheRaporKelas(map)
+      return map
+    } finally {
+      setMemuatRaporAi(false)
+    }
+  }
+
+  async function generateCatatanUntuk(s: SiswaTahsin) {
+    if (!bolehAi || admin) return
+    setSiswaAiSedang(s.id)
+    try {
+      const map = await pastikanCacheRapor()
+      const data = map[s.id]
+      if (!data) {
+        toast.show('Data rapor siswa tidak ditemukan.', true)
+        return
+      }
+      const mapel = (data.daftarNilai ?? []).map((b) => ({
+        mapel: b.mapel,
+        label: b.labelMapel || b.mapel,
+        nilaiAkhir: b.nilaiAkhir ?? null,
+        capaianTerbaik: b.capaianTerbaik || '',
+        capaianPerluBimbingan: b.capaianPerluBimbingan || '',
+      }))
+      const ekskul = (data.ekskul ?? []).map((e) => ({
+        nama: e.nama,
+        predikat: e.predikat,
+        ket: e.ket,
+      }))
+      const { catatan } = await generateCatatanWaliAi({
+        namaSiswa: s.nama,
+        kelas,
+        semester: periode?.semester ?? '1',
+        tahunAjaran: periode?.tahunAjaran ?? '',
+        mapel,
+        kokurikuler: data.kokurikuler || '',
+        ekskul,
+      })
+      const potong = catatan.slice(0, BATAS_CATATAN)
+      ubahAbsensi(s.id, { catatanWali: potong })
+      toast.show('Catatan wali diisi dari AI. Periksa lalu simpan.')
+    } catch (e) {
+      console.error(e)
+      toast.show(e instanceof Error ? e.message : 'Gagal generate catatan.', true)
+    } finally {
+      setSiswaAiSedang(null)
+    }
+  }
 
   async function simpanAbsensi() {
     if (!periode || !siswa) return
@@ -120,63 +194,60 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
     { id: 'absensi', label: 'Ketidakhadiran & Keputusan' },
     { id: 'pelengkap', label: 'Pelengkap Rapor' },
   ]
+
   const semester2 = periode?.semester === '2'
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
+      <BackLink to="/akademik">Akademik & Rapor</BackLink>
       <PageHeader
-        back={{ to: '/akademik', label: admin ? 'Pantauan Akademik' : 'Akademik & Rapor' }}
         title="Kelengkapan Rapor"
         subtitle={
           admin
-            ? 'Ketidakhadiran dan keputusan: mode lihat (diisi wali kelas). Pelengkap Rapor: admin boleh mengisi dan mencetak.'
+            ? 'Lihat ketidakhadiran dan catatan wali; lengkapi biodata serta cetak cover, identitas, dan keterangan pindah.'
             : 'Isi ketidakhadiran, catatan wali, dan keputusan kenaikan; lengkapi biodata dan cetak cover, identitas, dan keterangan pindah.'
         }
       />
 
-      <div className="card-soft grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3">
-        <label className="block min-w-0">
-          <span className="mb-1.5 block text-[11px] font-medium text-slate-600">Kelas</span>
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="text-sm text-slate-600">
+          Kelas{' '}
           <select
-            className={`${selectCls} w-full`}
+            className={`${selectCls} ml-1`}
             value={kelas}
             onChange={(e) => setKelas(e.target.value)}
           >
             {kelasBoleh.map((k) => (
               <option key={k} value={k}>
-                Kelas {k}
+                {k}
               </option>
             ))}
           </select>
         </label>
-        <div className="flex min-w-0 flex-col justify-end">
-          <p className="text-[12.5px] text-muted">
-            {periode ? (
-              <>
-                Periode <span className="font-medium text-slate-700">{periodeAk.label}</span>
-              </>
-            ) : (
-              'Pilih periode akademik di header terlebih dahulu.'
-            )}
-          </p>
-        </div>
+        {periode && (
+          <span className="text-sm text-slate-500">
+            {periode.tahunAjaran} · Semester {periode.semester === '2' ? 'II' : 'I'}
+          </span>
+        )}
       </div>
 
       {galat && <Notice tone="error">{galat}</Notice>}
-      {!periode && (
-        <Notice tone="warn">
-          Belum ada periode akademik. Minta admin membuat periode, lalu pilih di header atau login ulang.
-        </Notice>
-      )}
-
-      {memuat || !siswa ? (
+      {memuat || !periode || !siswa ? (
         <Spinner />
-      ) : siswa.length === 0 ? (
-        <Notice>Tidak ada siswa aktif di kelas {kelas}.</Notice>
       ) : (
-        <Tabs items={tabs} aktif={tab} onUbah={(id) => setTab(id as TabId)} ariaLabel="Kelengkapan rapor">
+        <Tabs items={tabs} active={tab} onChange={(id) => setTab(id as TabId)}>
           {tab === 'absensi' && (
-            <fieldset disabled={admin} className="min-w-0 space-y-4">
+            <fieldset disabled={admin} className="space-y-3 disabled:opacity-90">
+              {admin && (
+                <Notice>Mode admin: hanya melihat. Perubahan ketidakhadiran/catatan dilakukan wali kelas.</Notice>
+              )}
+              {bolehAi && !admin && (
+                <Notice>
+                  Tombol <strong>AI</strong> menyusun usulan catatan wali dari capaian rapor semester, kokurikuler,
+                  dan ekstrakurikuler. Hasil bisa diedit sebelum disimpan.
+                  {memuatRaporAi ? ' Memuat data rapor kelas…' : ''}
+                </Notice>
+              )}
               <div className="overflow-x-auto rounded-xl border border-border">
                 <table className="w-full min-w-[760px] text-left text-[12.5px]">
                   <thead>
@@ -192,6 +263,7 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
                   <tbody>
                     {siswa.map((s) => {
                       const d = draft(s.id)
+                      const sedangAi = siswaAiSedang === s.id
                       return (
                         <tr key={s.id} className="border-b border-border/70 odd:bg-white even:bg-slate-50/40">
                           <td className="px-3 py-2 font-medium text-slate-800">{s.nama}</td>
@@ -228,13 +300,26 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
                             />
                           </td>
                           <td className="px-3 py-2">
-                            <input
-                              type="text"
-                              maxLength={BATAS_CATATAN}
-                              className={`${inputCls} w-full min-w-[12rem]`}
-                              value={d.catatanWali}
-                              onChange={(e) => ubahAbsensi(s.id, { catatanWali: e.target.value })}
-                            />
+                            <div className="flex min-w-[14rem] items-start gap-1.5">
+                              <input
+                                type="text"
+                                maxLength={BATAS_CATATAN}
+                                className={`${inputCls} min-w-0 flex-1`}
+                                value={d.catatanWali}
+                                onChange={(e) => ubahAbsensi(s.id, { catatanWali: e.target.value })}
+                              />
+                              {bolehAi && !admin && (
+                                <button
+                                  type="button"
+                                  className="shrink-0 rounded-md border border-brand/30 bg-brand/5 px-2 py-1 text-[11px] font-medium text-brand hover:bg-brand/10 disabled:opacity-50"
+                                  disabled={sedangAi || memuatRaporAi || !!siswaAiSedang}
+                                  title="Susun catatan dari capaian rapor (AI)"
+                                  onClick={() => void generateCatatanUntuk(s)}
+                                >
+                                  {sedangAi ? '…' : 'AI'}
+                                </button>
+                              )}
+                            </div>
                           </td>
                           {semester2 && (
                             <td className="px-3 py-2">
@@ -270,7 +355,12 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
           )}
 
           {tab === 'pelengkap' && (
-            <PelengkapRaporPanel kelas={kelas} siswa={siswa} boleh onToast={(pesan, galatToast) => toast.show(pesan, galatToast)} />
+            <PelengkapRaporPanel
+              kelas={kelas}
+              siswa={siswa}
+              boleh
+              onToast={(pesan, galatToast) => toast.show(pesan, galatToast)}
+            />
           )}
         </Tabs>
       )}

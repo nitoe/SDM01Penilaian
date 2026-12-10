@@ -999,3 +999,121 @@ export function normalisasiNilaiProyek(data, { aspekIdsSah, min, max }) {
   }
   return { nilai }
 }
+
+
+// ── Catatan wali kelas (Rapor Semester) ──────────────────────────────────────
+
+/**
+ * Susun prompt catatan wali dari ringkasan capaian rapor semester.
+ * Input diharapkan sudah diringkas di klien (bukan dokumen mentah).
+ */
+export function susunPromptCatatanWali(input) {
+  const nama = potong(input.namaSiswa, 80)
+  if (!nama) return { ok: false, pesan: 'Nama siswa wajib.' }
+  const kelas = potong(input.kelas, 20) || '—'
+  const semester = String(input.semester || '1') === '2' ? '2 (Genap)' : '1 (Ganjil)'
+  const tahunAjaran = potong(input.tahunAjaran, 20) || '—'
+
+  const mapelRaw = Array.isArray(input.mapel) ? input.mapel : []
+  const barisMapel = []
+  for (const m of mapelRaw) {
+    if (!m || typeof m !== 'object') continue
+    const label = potong(m.label || m.mapel, 60)
+    if (!label) continue
+    const nilai = m.nilaiAkhir != null && Number.isFinite(Number(m.nilaiAkhir))
+      ? Math.round(Number(m.nilaiAkhir))
+      : null
+    const terbaik = potong(m.capaianTerbaik, 220)
+    const perlu = potong(m.capaianPerluBimbingan, 160)
+    let baris = `- ${label}`
+    if (nilai != null) baris += ` (nilai akhir ≈ ${nilai})`
+    if (terbaik) baris += `\n  Capaian menonjol: ${terbaik}`
+    if (perlu) baris += `\n  Perlu penguatan: ${perlu}`
+    barisMapel.push(baris)
+    if (barisMapel.length >= 16) break
+  }
+
+  const kokurikuler = potong(input.kokurikuler, 600)
+  const ekskulRaw = Array.isArray(input.ekskul) ? input.ekskul : []
+  const barisEkskul = []
+  for (const e of ekskulRaw) {
+    if (!e || typeof e !== 'object') continue
+    const namaE = potong(e.nama, 60)
+    if (!namaE) continue
+    const pred = potong(e.predikat, 4)
+    const ket = potong(e.ket, 200)
+    let baris = `- ${namaE}`
+    if (pred) baris += ` [${pred}]`
+    if (ket) baris += `: ${ket}`
+    barisEkskul.push(baris)
+    if (barisEkskul.length >= 8) break
+  }
+
+  if (barisMapel.length < 1 && !kokurikuler && barisEkskul.length < 1) {
+    return {
+      ok: false,
+      pesan: 'Belum ada data capaian mapel, kokurikuler, atau ekstrakurikuler untuk disusun menjadi catatan.',
+    }
+  }
+
+  const sistem = `Anda asisten wali kelas SD Muhammadiyah di Indonesia.
+Tugas: menulis CATATAN WALI KELAS untuk rapor semester Kurikulum Merdeka.
+Aturan ketat:
+- Bahasa Indonesia baku, hangat, profesional, dan mudah dipahami orang tua.
+- Panjang 2–4 kalimat (maksimal sekitar 420 karakter). Jangan bertele-tele.
+- Fokus pada hal POSITIF yang benar-benar tercermin dari data (mapel menonjol, kokurikuler, ekskul).
+- Sertakan satu saran positif yang konkret dan membangun untuk semester/tahapan berikutnya (bukan kritik keras).
+- Jangan mengarang prestasi yang tidak ada di data. Jangan menyebut angka nilai secara kaku kecuali relevan.
+- Jangan memakai sapaan "Ananda" berulang-ulang; maksimal sekali di awal bila perlu.
+- Jangan menyalin daftar mapel satu per satu. Sintesis singkat.
+- Jawab HANYA JSON valid tanpa markdown: {"catatan":"..."}`
+
+  let user = `Siswa: ${nama}
+Kelas: ${kelas}
+Semester: ${semester}
+Tahun ajaran: ${tahunAjaran}
+
+`
+  if (barisMapel.length) {
+    user += `Ringkasan capaian mata pelajaran:\n${barisMapel.join('\n')}\n\n`
+  } else {
+    user += `Ringkasan capaian mata pelajaran: (belum tersedia)\n\n`
+  }
+  if (kokurikuler) {
+    user += `Kokurikuler / proyek:\n${kokurikuler}\n\n`
+  } else {
+    user += `Kokurikuler / proyek: (belum diisi)\n\n`
+  }
+  if (barisEkskul.length) {
+    user += `Ekstrakurikuler:\n${barisEkskul.join('\n')}\n\n`
+  } else {
+    user += `Ekstrakurikuler: (belum diisi)\n\n`
+  }
+  user += `Tulis catatan wali sesuai aturan. Format JSON wajib: {"catatan":"..."}`
+
+  return { ok: true, sistem, user }
+}
+
+/** Ambil teks catatan dari JSON model; potong ke batas aman. */
+export function normalisasiCatatanWali(json) {
+  let data = json
+  if (typeof json === 'string') {
+    try {
+      data = JSON.parse(json)
+    } catch {
+      data = {}
+    }
+  }
+  if (!data || typeof data !== 'object') data = {}
+  let teks = ''
+  if (typeof data.catatan === 'string') teks = data.catatan
+  else if (typeof data.catatanWali === 'string') teks = data.catatanWali
+  else if (typeof data.text === 'string') teks = data.text
+  teks = potong(teks, 1000)
+  // Rapikan spasi / baris berlebih
+  teks = teks.replace(/\s+/g, ' ').trim()
+  if (!teks || teks.length < 20) {
+    throw new Error('AI tidak menghasilkan catatan yang memadai. Coba lagi.')
+  }
+  return { catatan: teks }
+}

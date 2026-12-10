@@ -1,3 +1,10 @@
+## Generate AI catatan wali (2026-12-10q)
+
+- Hanya akun **UID_AI + EMAIL_AI** (`bolehPemanggilAi` / `bolehGenerateAi`); saklar `aiTampil` tetap dihormati di UI.
+- Bahan: capaian mapel (nilai akhir + capaian terbaik/perlu bimbingan), teks kokurikuler, daftar ekskul — dari `muatDataRaporSasKelas`, bukan input bebas sembarangan.
+- Hasil hanya **mengisi form** `catatanWali`; penyimpanan tetap lewat `simpanAbsensiBanyak` oleh wali.
+- Jangan membuka tombol AI untuk admin-mode view atau akun lain. Jangan menyimpan otomatis tanpa konfirmasi wali.
+
 ## TTD sejajar Wali Kelas (2026-12-10p)
 
 - Mode **sas**: jabatan kolom Wali Kelas **dua baris** (`&nbsp;<br>Wali Kelas`) agar tinggi sama dengan Ortu/Kepsek yang memakai «Mengetahui,» + jabatan.
