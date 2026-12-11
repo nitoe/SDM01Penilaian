@@ -76,3 +76,24 @@ export function aksesMapelKelas(akun: AkunAkses, mapel: Mapel[]): { mapel: strin
     (a, b) => a.mapel.localeCompare(b.mapel, 'id') || a.kelas.localeCompare(b.kelas, 'id'),
   )
 }
+
+/**
+ * Mapel × kelas dari PENUGASAN saja (guru bidang studi), tanpa kelas wali dan tanpa admin.
+ * Dipakai Leger mode «Mapel diampu»: guru bidang hanya melihat mapel yang ia ampu, persis
+ * pasangan `kelas::mapel` yang diizinkan `lihatMapelKelas` di firestore.rules.
+ * Nama mapel memakai nama resmi master (IPAS/PJOK); alias baca menangani data lama.
+ */
+export function aksesMapelAmpu(akun: AkunAkses, mapel: Mapel[]): { mapel: string; kelas: string }[] {
+  if (isAdminRole(akun.role)) return []
+  const out: { mapel: string; kelas: string }[] = []
+  for (const p of akun.penugasan ?? []) {
+    if (!p.mapel || !p.kelas) continue
+    const kelas = p.kelas
+    const master = temukanMapelMaster(mapel, p.mapel)
+    if (master && !mapelBerlakuDiTingkatan(master, tingkatanDariKelas(kelas))) continue
+    out.push({ mapel: master?.nama ?? p.mapel, kelas })
+  }
+  return unik(out, (x) => `${x.mapel}|${x.kelas}`).sort(
+    (a, b) => a.kelas.localeCompare(b.kelas, 'id') || a.mapel.localeCompare(b.mapel, 'id'),
+  )
+}

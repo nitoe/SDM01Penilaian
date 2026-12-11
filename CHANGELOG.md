@@ -1,3 +1,36 @@
+## 2026-12-11a — Leger untuk guru bidang studi (mapel diampu saja)
+
+### Latar
+- Leger Nilai hanya terbuka untuk wali kelas (seluruh mapel) dan admin. Guru bidang studi (mis. PJOK, Bahasa Inggris) mendapat pesan «belum ditetapkan sebagai wali kelas» dan tidak bisa melihat leger nilainya sendiri.
+
+### Perubahan
+- `aksesAkademik.ts`: fungsi baru **`aksesMapelAmpu`** — pasangan mapel × kelas dari `penugasan` saja (tanpa kelas wali, tanpa admin), nama mapel resmi master (alias IPAS/PJOK), mapel yang tidak berlaku di tingkatan disaring. `aksesMapelKelas` / `aksesMapelTingkatan` tidak diubah.
+- `Leger.tsx`: dua mode lewat `?mode=kelas|mapel`.
+  - **kelas** (bawaan wali/admin): perilaku lama tidak berubah — seluruh mapel, Total, Rata, Peringkat.
+  - **mapel** (guru bidang studi): pilihan kelas = kelas penugasan; kolom **hanya mapel yang diampu di kelas itu**. Tab SLM, STS, SAS, dan Rapor (termasuk rincian per TP) memakai rumus yang sama (`hitungNilaiAkhirMapel`, `hitungStsMapel`, `nilaiSasMapel`).
+  - Bila hanya satu mapel: kolom Total/Rata disembunyikan (sama dengan nilai mapel); Peringkat = urutan nilai mapel di kelas; rata-rata kelas tetap di baris akhir.
+  - Guru yang sekaligus wali kelas dan pengampu mapel mendapat tombol **Tampilan: Kelas yang diwalikan / Mapel yang diampu**.
+  - Penjaga: kelas di luar hak mode aktif (URL lama/ketikan) tidak dimuat dan otomatis diganti ke kelas pertama yang sah.
+  - Pesan akun tanpa hak diperbarui: «belum ditetapkan sebagai wali kelas maupun pengampu mapel».
+- `AkademikHub.tsx`: deskripsi menu Leger Nilai menyebut mode guru bidang studi.
+- Uji baru `scripts/cek-leger-bidang.mjs`.
+
+### Tidak berubah
+- `firestore.rules` tidak diubah: baca `nilai_tp`, `asesmen_cakupan`, `nilai_sts`, `nilai_sas` untuk guru bidang sudah diizinkan `lihatMapelKelas` (pasangan `kelas::mapel` penugasan); query alias yang ditolak tetap ditoleransi `selesaikanAlias`.
+- Rumus nilai, rapor, dan leger mode kelas.
+
+### Berkas
+- `src/lib/aksesAkademik.ts`
+- `src/pages/akademik/Leger.tsx`
+- `src/pages/AkademikHub.tsx`
+- `scripts/cek-leger-bidang.mjs`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja.
+
+---
+
 ## 2026-12-10s — Highlight prestasi: Top SLM & Top Semester live
 
 ### Latar

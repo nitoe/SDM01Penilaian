@@ -78,7 +78,7 @@ const laporan: Item[] = [
   {
     to: '/akademik/leger',
     title: 'Leger Nilai',
-    desc: 'Tabel seluruh siswa × seluruh mapel (SLM/STS/SAS) + total, rata-rata, peringkat',
+    desc: 'SLM/STS/SAS/Rapor + peringkat — wali kelas: seluruh mapel; guru bidang studi: mapel yang diampu',
     icon: 'bars',
     tone: 'green',
     ready: true,

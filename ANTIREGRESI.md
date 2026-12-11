@@ -1,3 +1,14 @@
+## §Leger.BidangStudi — leger guru bidang studi (2026-12-11a)
+
+1. Mode **mapel** (`?mode=mapel`) hanya untuk peran guru akademik (`isGuruAkademikRole`) yang punya `penugasan`; admin tetap mode **kelas** (semua kelas). Jangan membuka mode ini untuk peran tahsin saja.
+2. Kolom mapel di mode mapel **wajib** disaring `aksesMapelAmpu(profile, mapelList)` untuk kelas aktif. Jangan memakai `aksesMapelKelas` di sini: fungsi itu ikut memasukkan seluruh mapel kelas wali, sehingga guru wali+bidang akan melihat mapel yang bukan ampuannya di kelas lain.
+3. Daftar kelas mode mapel = kelas dari `penugasan` (`kelasSaya().mengajar`), bukan `waliKelas`. Pemuatan data diabaikan bila kelas aktif di luar daftar mode (`if (!kelasBoleh.includes(kelas)) return`).
+4. Nilai per sel tetap dari fungsi bersama (`hitungNilaiAkhirMapel`, `hitungStsMapel`, `nilaiSasMapel`, `rincianNilaiTp`) — tidak ada rumus khusus mode mapel (lihat §Leger.RaporRincian).
+5. Mode **kelas** (wali/admin) tidak berubah: seluruh mapel, Total, Rata, Peringkat hanya untuk siswa lengkap. Total/Rata hanya disembunyikan di mode mapel bila kolom mapel tepat satu.
+6. Tidak perlu perubahan `firestore.rules`; jangan melonggarkan `lihatMapelKelas` demi leger. Query tetap per **mapel + kelas**.
+
+---
+
 ## Highlight prestasi Top SLM / Semester (2026-12-10s)
 
 - Dashboard wali: **Top SLM**, **Top STS**, **Top Semester** (bukan Top SAS).

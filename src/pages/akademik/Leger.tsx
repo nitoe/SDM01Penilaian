@@ -1,8 +1,12 @@
 /**
  * Leger nilai kelas: satu tabel seluruh siswa × seluruh mapel untuk SLM / STS / SAS / Rapor.
  * Kolom tambahan: Total, Rata-rata, Peringkat kelas.
- * Akses: wali kelas (kelas yang diwalikan) dan admin (semua kelas).
- * Route: /akademik/leger?jenis=slm|sts|sas|rapor&kelas=…
+ * Akses (dua mode, `mode=kelas|mapel`):
+ *  - `kelas` — wali kelas (kelas yang diwalikan, SELURUH mapel) dan admin (semua kelas).
+ *  - `mapel` — guru bidang studi: hanya kelas dari `penugasan` dan HANYA kolom mapel yang
+ *    diampunya di kelas itu (`aksesMapelAmpu`), sejalan dengan `lihatMapelKelas` di rules.
+ *    Guru yang sekaligus wali kelas dapat berpindah mode.
+ * Route: /akademik/leger?jenis=slm|sts|sas|rapor&kelas=…&mode=kelas|mapel
  *
  * - SLM / STS / SAS: nilai murni jenis itu (STS/SAS memakai hitungStsMapel + tpBobot cakupan).
  * - Rapor: nilai akhir mapel yang sama dengan cetak rapor semester (hitungSasMapel /
@@ -37,13 +41,16 @@ import { getSeniKelas, labelSeniBudaya } from '../../lib/seniKelas'
 import { usePeriodeAkademik } from '../../lib/usePeriodeAkademik'
 import { getSiswaList } from '../../lib/tahsinData'
 import { kelasSaya } from '../../lib/kelasSaya'
-import { isAdminRole } from '../../lib/roles'
+import { isAdminRole, isGuruAkademikRole } from '../../lib/roles'
+import { aksesMapelAmpu } from '../../lib/aksesAkademik'
 import { SEMUA_KELAS, type SiswaTahsin } from '../../types/tahsin'
 import { PageHeader } from '../../components/ui'
 import Tabs from '../../components/Tabs'
 import { BackLink, Notice, Spinner, btnPrimary, inputCls } from './shared'
 
 type JenisLeger = 'slm' | 'sts' | 'sas' | 'rapor'
+/** `kelas` = leger wali/admin (seluruh mapel); `mapel` = leger guru bidang studi (mapel diampu saja). */
+type ModeLeger = 'kelas' | 'mapel'
 
 type NilaiSlmKelas = Record<string, Record<string, NilaiTpDoc>>
 type NilaiAsesmenKelas = Record<string, Record<string, NilaiAsesmenDoc>>
@@ -184,11 +191,36 @@ export default function Leger({ profile }: { profile: AppUser }) {
    * (akan memicu muat ulang tak berujung / flicker spinner).
    */
   const waliKey = (profile.waliKelas ?? []).join('|')
-  const kelasBoleh = useMemo<string[]>(() => {
+  const kelasWali = useMemo<string[]>(() => {
     if (admin) return [...SEMUA_KELAS]
     return kelasSaya(profile).wali
     // eslint-disable-next-line react-hooks/exhaustive-deps -- stabil lewat waliKey
   }, [admin, waliKey])
+
+  /**
+   * Kelas tempat guru bidang studi mengampu mapel (dari `penugasan`). Admin tidak memakai mode ini
+   * (sudah melihat semua kelas). Peran harus guru akademik, sama dengan `tulisMapelKelas` di rules.
+   */
+  const penugasanKey = (profile.penugasan ?? []).map((p) => `${p.kelas}::${p.mapel}`).join('|')
+  const kelasAmpu = useMemo<string[]>(() => {
+    if (admin || !isGuruAkademikRole(profile.role)) return []
+    return kelasSaya(profile).mengajar
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- stabil lewat penugasanKey
+  }, [admin, profile.role, penugasanKey])
+
+  const bisaModeKelas = admin || kelasWali.length > 0
+  const bisaModeMapel = kelasAmpu.length > 0
+  const modeParam = params.get('mode')
+  const mode: ModeLeger =
+    modeParam === 'mapel' && bisaModeMapel
+      ? 'mapel'
+      : modeParam === 'kelas' && bisaModeKelas
+        ? 'kelas'
+        : bisaModeKelas
+          ? 'kelas'
+          : 'mapel'
+  const kelasBoleh = mode === 'mapel' ? kelasAmpu : kelasWali
+  const kelasBolehKey = kelasBoleh.join('|')
 
   const periodeAk = usePeriodeAkademik()
   const [kelas, setKelas] = useState(() => kelasParam || kelasBoleh[0] || '')
@@ -206,6 +238,24 @@ export default function Leger({ profile }: { profile: AppUser }) {
     }
   }, [kelasParam, kelas, kelasBoleh])
 
+  // Kelas aktif harus termasuk daftar mode yang berlaku (mis. setelah ganti mode / URL lama).
+  useEffect(() => {
+    if (kelasBoleh.length && !kelasBoleh.includes(kelas)) setKelas(kelasBoleh[0])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- stabil lewat kelasBolehKey
+  }, [kelas, kelasBolehKey])
+
+  function gantiMode(next: ModeLeger) {
+    const daftar = next === 'mapel' ? kelasAmpu : kelasWali
+    const k = daftar.includes(kelas) ? kelas : daftar[0] || ''
+    setKelas(k)
+    const q = new URLSearchParams(params)
+    q.set('mode', next)
+    q.set('jenis', jenis)
+    if (k) q.set('kelas', k)
+    else q.delete('kelas')
+    setParams(q, { replace: true })
+  }
+
   function setJenis(next: JenisLeger) {
     const q = new URLSearchParams(params)
     q.set('jenis', next)
@@ -222,6 +272,8 @@ export default function Leger({ profile }: { profile: AppUser }) {
 
   useEffect(() => {
     if (!kelas || !periodeAk.ready) return
+    // Jangan memuat kelas di luar hak mode aktif (URL lama/ketikan); efek di atas memperbaikinya.
+    if (!kelasBoleh.includes(kelas)) return
     let batal = false
     setLoading(true)
     setSumber(null)
@@ -241,8 +293,18 @@ export default function Leger({ profile }: { profile: AppUser }) {
         ])
         if (batal) return
         const disiplinAktif = semester === '2' ? seni.genap : seni.ganjil
+        // Mode mapel: HANYA mapel yang diampu di kelas ini (penugasan), bukan seluruh mapel kelas.
+        const ampuDiKelas =
+          mode === 'mapel'
+            ? new Set(
+                aksesMapelAmpu(profile, mapelList)
+                  .filter((x) => x.kelas === kelas)
+                  .map((x) => x.mapel),
+              )
+            : null
         const mapelBerlaku = mapelList
           .filter((m) => mapelBerlakuDiTingkatan(m, tingkatan))
+          .filter((m) => !ampuDiKelas || ampuDiKelas.has(m.nama))
           .sort((a, b) => (a.urutan ?? 0) - (b.urutan ?? 0) || a.nama.localeCompare(b.nama, 'id'))
 
         const sumberMapel: SumberMapel[] = await Promise.all(
@@ -319,22 +381,26 @@ export default function Leger({ profile }: { profile: AppUser }) {
     return () => {
       batal = true
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- profile stabil lewat penugasanKey/kelasBolehKey
   }, [
     kelas,
     jenis,
+    mode,
+    kelasBolehKey,
+    penugasanKey,
     periodeAk.ready,
     periodeAk.semester,
     periodeAk.tahunAjaran,
     profile.role,
   ])
 
-  if (!admin && kelasBoleh.length === 0) {
+  if (!bisaModeKelas && !bisaModeMapel) {
     return (
       <div className="space-y-4">
         <BackLink to="/akademik">Akademik & Rapor</BackLink>
         <Notice tone="warn">
-          Akun Anda belum ditetapkan sebagai wali kelas. Minta admin mengisi field wali kelas di
-          Kelola Akun.
+          Akun Anda belum ditetapkan sebagai wali kelas maupun pengampu mapel. Minta admin mengisi
+          wali kelas atau penugasan mapel di Kelola Akun.
         </Notice>
       </div>
     )
@@ -405,7 +471,11 @@ export default function Leger({ profile }: { profile: AppUser }) {
       return a.siswa.nama.localeCompare(b.siswa.nama, 'id')
     })
 
-  const judul = `Leger ${labelJenis(jenis)}`
+  const modeMapel = mode === 'mapel'
+  /** Total & rata-rata hanya bermakna bila ada lebih dari satu mapel (mode kelas selalu). */
+  const tampilTotal = !modeMapel || (sumber?.length ?? 0) > 1
+  const namaMapelTampil = (sumber ?? []).map((src) => src.label).join(', ')
+  const judul = modeMapel ? `Leger ${labelJenis(jenis)} — Mapel Diampu` : `Leger ${labelJenis(jenis)}`
   const sekolah = 'SD Muhammadiyah 01 Kukusan'
 
   return (
@@ -416,7 +486,9 @@ export default function Leger({ profile }: { profile: AppUser }) {
           title={admin ? `Rekap Leger ${labelJenis(jenis)}` : judul}
           subtitle={
             periodeAk.ready
-              ? `Periode ${periodeAk.label} · Capaian seluruh mapel dalam satu tabel (total, rata-rata, peringkat).`
+              ? modeMapel
+                ? `Periode ${periodeAk.label} · Nilai mapel yang Anda ampu saja, per kelas (guru bidang studi).`
+                : `Periode ${periodeAk.label} · Capaian seluruh mapel dalam satu tabel (total, rata-rata, peringkat).`
               : 'Pilih periode di header atau login ulang.'
           }
         />
@@ -438,6 +510,31 @@ export default function Leger({ profile }: { profile: AppUser }) {
       </div>
 
       <div className="card-soft flex flex-wrap items-end gap-3 p-4 print:hidden">
+        {bisaModeKelas && bisaModeMapel && (
+          <div className="block">
+            <span className="mb-1 block text-[11px] font-medium text-slate-600">Tampilan</span>
+            <div className="inline-flex rounded-lg border border-border p-0.5" role="group" aria-label="Mode leger">
+              {(
+                [
+                  { id: 'kelas', label: 'Kelas yang diwalikan' },
+                  { id: 'mapel', label: 'Mapel yang diampu' },
+                ] as { id: ModeLeger; label: string }[]
+              ).map((o) => (
+                <button
+                  key={o.id}
+                  type="button"
+                  aria-pressed={mode === o.id}
+                  className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium ${
+                    mode === o.id ? 'bg-muh-600 text-white' : 'text-slate-600 hover:bg-slate-50'
+                  }`}
+                  onClick={() => gantiMode(o.id)}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <label className="block min-w-[140px]">
           <span className="mb-1 block text-[11px] font-medium text-slate-600">Kelas</span>
           <select
@@ -463,16 +560,32 @@ export default function Leger({ profile }: { profile: AppUser }) {
         <Spinner />
       ) : siswa.length === 0 ? (
         <Notice>Tidak ada siswa aktif di kelas {kelas}.</Notice>
+      ) : modeMapel && sumber.length === 0 ? (
+        <Notice tone="warn">
+          Tidak ada mapel yang Anda ampu dan berlaku di kelas {kelas}. Periksa penugasan mapel di
+          Kelola Akun (admin).
+        </Notice>
       ) : (
         <article className="card-soft overflow-hidden print:border-0 print:shadow-none">
           <header className="border-b border-border px-4 py-4">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{sekolah}</p>
             <h1 className="mt-1 text-[18px] font-semibold text-slate-900">{judul}</h1>
             <p className="mt-1 text-[12.5px] text-slate-700">
-              Kelas {kelas} · Semester {periodeAk.semester} · Tahun ajaran {periodeAk.tahunAjaran}
+              Kelas {kelas}
+              {modeMapel && <> · Mapel {namaMapelTampil}</>} · Semester {periodeAk.semester} · Tahun
+              ajaran {periodeAk.tahunAjaran}
             </p>
             <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
-              {jenis === 'rapor' ? (
+              {modeMapel && !tampilTotal ? (
+                <>
+                  Hanya mapel yang Anda ampu di kelas ini.{' '}
+                  {jenis === 'rapor'
+                    ? 'Nilai = nilai akhir rapor mapel (gabungan SLM + STS efektif + SAS per TP, sama dengan cetak rapor semester); klik nilai untuk melihat rinciannya. '
+                    : ''}
+                  Peringkat = urutan nilai mapel ini di kelas; nilai sama = peringkat sama. Siswa
+                  tanpa nilai ditandai “–”. Rata-rata kelas tercantum di baris terakhir.
+                </>
+              ) : jenis === 'rapor' ? (
                 <>
                   Nilai per mapel = nilai akhir rapor (gabungan SLM + STS efektif + SAS per TP,
                   sama dengan yang dicetak di rapor semester). Total = jumlah nilai mapel yang terisi.
@@ -507,8 +620,12 @@ export default function Leger({ profile }: { profile: AppUser }) {
                       <span className="mx-auto block max-w-[4.5rem] truncate">{src.label}</span>
                     </th>
                   ))}
-                  <th className="px-2 py-2 text-center font-semibold">Total</th>
-                  <th className="px-2 py-2 text-center font-semibold">Rata</th>
+                  {tampilTotal && (
+                    <>
+                      <th className="px-2 py-2 text-center font-semibold">Total</th>
+                      <th className="px-2 py-2 text-center font-semibold">Rata</th>
+                    </>
+                  )}
                   <th className="py-2 pl-2 pr-4 text-center font-semibold">Peringkat</th>
                 </tr>
               </thead>
@@ -545,12 +662,16 @@ export default function Leger({ profile }: { profile: AppUser }) {
                         )}
                       </td>
                     ))}
-                    <td className="px-2 py-1.5 text-center font-semibold tabular-nums text-slate-800">
-                      {b.total == null ? '–' : Math.round(b.total)}
-                    </td>
-                    <td className="px-2 py-1.5 text-center tabular-nums text-slate-700">
-                      {fmtRata(b.rata)}
-                    </td>
+                    {tampilTotal && (
+                      <>
+                        <td className="px-2 py-1.5 text-center font-semibold tabular-nums text-slate-800">
+                          {b.total == null ? '–' : Math.round(b.total)}
+                        </td>
+                        <td className="px-2 py-1.5 text-center tabular-nums text-slate-700">
+                          {fmtRata(b.rata)}
+                        </td>
+                      </>
+                    )}
                     <td className="py-1.5 pl-2 pr-4 text-center font-semibold tabular-nums text-muh-800">
                       {b.peringkat == null ? (
                         <span title={`Belum lengkap: ${b.nTerisi} dari ${nMapelLengkap} mapel terisi`}>
@@ -585,25 +706,29 @@ export default function Leger({ profile }: { profile: AppUser }) {
                       </td>
                     )
                   })}
-                  <td className="px-2 py-2 text-center font-semibold text-slate-700">
-                    {(() => {
-                      const angka = baris
-                        .map((b) => b.total)
-                        .filter((n): n is number => n != null && Number.isFinite(n))
-                      return angka.length
-                        ? Math.round(angka.reduce((a, b) => a + b, 0) / angka.length)
-                        : '–'
-                    })()}
-                  </td>
-                  <td className="px-2 py-2 text-center text-[13px] font-bold text-muh-800">
-                    {fmtRata(
-                      rataDuaDigit(
-                        baris
-                          .map((b) => b.rata)
-                          .filter((n): n is number => n != null && Number.isFinite(n)),
-                      ),
-                    )}
-                  </td>
+                  {tampilTotal && (
+                    <>
+                      <td className="px-2 py-2 text-center font-semibold text-slate-700">
+                        {(() => {
+                          const angka = baris
+                            .map((b) => b.total)
+                            .filter((n): n is number => n != null && Number.isFinite(n))
+                          return angka.length
+                            ? Math.round(angka.reduce((a, b) => a + b, 0) / angka.length)
+                            : '–'
+                        })()}
+                      </td>
+                      <td className="px-2 py-2 text-center text-[13px] font-bold text-muh-800">
+                        {fmtRata(
+                          rataDuaDigit(
+                            baris
+                              .map((b) => b.rata)
+                              .filter((n): n is number => n != null && Number.isFinite(n)),
+                          ),
+                        )}
+                      </td>
+                    </>
+                  )}
                   <td className="py-2 pl-2 pr-4" />
                 </tr>
               </tfoot>
