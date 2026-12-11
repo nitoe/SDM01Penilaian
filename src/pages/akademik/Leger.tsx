@@ -6,6 +6,8 @@
  *  - `mapel` — guru bidang studi: hanya kelas dari `penugasan` dan HANYA kolom mapel yang
  *    diampunya di kelas itu (`aksesMapelAmpu`), sejalan dengan `lihatMapelKelas` di rules.
  *    Guru yang sekaligus wali kelas dapat berpindah mode.
+ *    Tab Rapor mode mapel: tiap mapel dipecah jadi SLM | SAS | Rapor. SLM = SLM efektif (STS yang
+ *    lebih tinggi sudah masuk ke SLM), sehingga tidak ada kolom STS (`komponenRaporMapel`).
  * Route: /akademik/leger?jenis=slm|sts|sas|rapor&kelas=…&mode=kelas|mapel
  *
  * - SLM / STS / SAS: nilai murni jenis itu (STS/SAS memakai hitungStsMapel + tpBobot cakupan).
@@ -36,7 +38,12 @@ import {
   tingkatanDariKelas,
   tpMasukSemester,
 } from '../../lib/akademik'
-import { hitungStsMapel, nilaiSasMapel, rincianNilaiTp } from '../../lib/asesmenRumus'
+import {
+  hitungStsMapel,
+  komponenRaporMapel,
+  nilaiSasMapel,
+  rincianNilaiTp,
+} from '../../lib/asesmenRumus'
 import { getSeniKelas, labelSeniBudaya } from '../../lib/seniKelas'
 import { usePeriodeAkademik } from '../../lib/usePeriodeAkademik'
 import { getSiswaList } from '../../lib/tahsinData'
@@ -177,6 +184,69 @@ function hitungPeringkat(skorList: (number | null)[]): (number | null)[] {
     out[indexed[k].i] = rank
   }
   return out
+}
+
+/** Sub-judul kolom Leger Rapor guru bidang studi (tanpa STS: sudah masuk SLM). */
+function SubKolomRapor() {
+  return (
+    <>
+      <th className="border-l border-border/70 px-1.5 py-1 text-center font-semibold" title="SLM efektif (termasuk STS yang lebih tinggi)">
+        SLM
+      </th>
+      <th className="px-1.5 py-1 text-center font-semibold" title="SAS pada TP cakupan SAS">
+        SAS
+      </th>
+      <th className="border-r border-border/70 px-1.5 py-1 text-center font-semibold text-muh-700" title="Nilai akhir rapor semester">
+        Rapor
+      </th>
+    </>
+  )
+}
+
+function SelKomponenRapor({
+  slm,
+  sas,
+  rapor,
+  onRincian,
+}: {
+  slm: number | null
+  sas: number | null
+  rapor: number | null
+  onRincian: () => void
+}) {
+  const ada = (n: number | null): n is number => n != null && Number.isFinite(n)
+  return (
+    <>
+      <td className="border-l border-border/70 px-1.5 py-1.5 text-center tabular-nums text-slate-700">
+        {ada(slm) ? Math.round(slm) : '–'}
+      </td>
+      <td className="px-1.5 py-1.5 text-center tabular-nums text-slate-700">{ada(sas) ? Math.round(sas) : '–'}</td>
+      <td className="border-r border-border/70 px-1.5 py-1.5 text-center tabular-nums text-slate-900">
+        {ada(rapor) ? (
+          <button
+            type="button"
+            className="rounded px-1 font-semibold underline decoration-dotted underline-offset-2 hover:bg-muh-50"
+            title="Lihat rincian perhitungan"
+            onClick={onRincian}
+          >
+            {Math.round(rapor)}
+          </button>
+        ) : (
+          '–'
+        )}
+      </td>
+    </>
+  )
+}
+
+function FooterKomponenRapor({ slm, sas, rapor }: { slm: string; sas: string; rapor: string }) {
+  return (
+    <>
+      <td className="border-l border-border/70 px-1.5 py-2 text-center font-semibold text-slate-700">{slm}</td>
+      <td className="px-1.5 py-2 text-center font-semibold text-slate-700">{sas}</td>
+      <td className="border-r border-border/70 px-1.5 py-2 text-center font-bold text-muh-800">{rapor}</td>
+    </>
+  )
 }
 
 export default function Leger({ profile }: { profile: AppUser }) {
@@ -426,6 +496,8 @@ export default function Leger({ profile }: { profile: AppUser }) {
   ]
 
   const semester = periodeAk.semester
+  /** Leger Rapor guru bidang studi: kolom SLM | SAS | Rapor per mapel (tanpa STS — sudah di SLM). */
+  const pecahRapor = mode === 'mapel' && jenis === 'rapor'
   const baris =
     sumber && siswa
       ? siswa.map((s) => {
@@ -445,10 +517,16 @@ export default function Leger({ profile }: { profile: AppUser }) {
               src.tpSemester,
             )
           })
+          // Komponen SLM/SAS hanya untuk tampilan; nilai rapor & peringkat tetap dari nilaiPerMapel.
+          const komponen = pecahRapor
+            ? sumber.map((src) =>
+                komponenRaporMapel(src.tpSemester ?? src.tpList, dataRapor(src), s.id, semester),
+              )
+            : null
           const terisi = nilaiPerMapel.filter((n) => n != null && Number.isFinite(n)) as number[]
           const total = terisi.length ? terisi.reduce((a, b) => a + b, 0) : null
           const rata = rataDuaDigit(terisi)
-          return { siswa: s, nilaiPerMapel, total, rata, nTerisi: terisi.length }
+          return { siswa: s, nilaiPerMapel, komponen, total, rata, nTerisi: terisi.length }
         })
       : []
 
@@ -576,7 +654,18 @@ export default function Leger({ profile }: { profile: AppUser }) {
               ajaran {periodeAk.tahunAjaran}
             </p>
             <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
-              {modeMapel && !tampilTotal ? (
+              {pecahRapor ? (
+                <>
+                  Hanya mapel yang Anda ampu di kelas ini. <b>SLM</b> = rata-rata tertimbang bobot TP
+                  dari SLM efektif (nilai STS yang lebih tinggi dari SLM sudah dimasukkan ke SLM
+                  sebagai satu penugasan lagi, jadi STS tidak ditampilkan terpisah). <b>SAS</b> =
+                  rata-rata SAS pada TP yang masuk cakupan SAS (yang ikut dihitung di rapor).{' '}
+                  <b>Rapor</b> = nilai akhir mapel yang dicetak di rapor semester; penggabungan SLM dan
+                  SAS dilakukan per TP sesuai bobot SLM/SAS masing-masing TP, sehingga tidak selalu
+                  sama dengan SLM×75% + SAS×25% — klik nilai Rapor untuk melihat rinciannya. Peringkat
+                  dari nilai Rapor; nilai sama = peringkat sama. Nilai kosong ditandai “–”.
+                </>
+              ) : modeMapel && !tampilTotal ? (
                 <>
                   Hanya mapel yang Anda ampu di kelas ini.{' '}
                   {jenis === 'rapor'
@@ -608,6 +697,36 @@ export default function Leger({ profile }: { profile: AppUser }) {
           <div className="overflow-x-auto pb-3">
             <table className="w-full min-w-[720px] border-collapse text-left text-[12px]">
               <thead>
+                {pecahRapor ? (
+                  <>
+                    <tr className="border-b border-border bg-slate-50 text-[10.5px] uppercase tracking-wide text-slate-500">
+                      <th rowSpan={2} className="sticky left-0 z-10 w-12 min-w-[3rem] bg-slate-50 py-2 pl-4 pr-2 align-bottom font-semibold">No</th>
+                      <th rowSpan={2} className="sticky left-12 z-10 bg-slate-50 px-2 py-2 align-bottom font-semibold">Nama</th>
+                      {sumber.map((src) => (
+                        <th
+                          key={src.mapel.nama}
+                          colSpan={3}
+                          className="border-x border-border/70 px-1.5 py-1.5 text-center font-semibold"
+                          title={src.mapel.nama}
+                        >
+                          {src.label}
+                        </th>
+                      ))}
+                      {tampilTotal && (
+                        <>
+                          <th rowSpan={2} className="px-2 py-2 text-center align-bottom font-semibold">Total</th>
+                          <th rowSpan={2} className="px-2 py-2 text-center align-bottom font-semibold">Rata</th>
+                        </>
+                      )}
+                      <th rowSpan={2} className="py-2 pl-2 pr-4 text-center align-bottom font-semibold">Peringkat</th>
+                    </tr>
+                    <tr className="border-b border-border bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500">
+                      {sumber.map((src) => (
+                        <SubKolomRapor key={src.mapel.nama} />
+                      ))}
+                    </tr>
+                  </>
+                ) : (
                 <tr className="border-b border-border bg-slate-50 text-[10.5px] uppercase tracking-wide text-slate-500">
                   <th className="sticky left-0 z-10 w-12 min-w-[3rem] bg-slate-50 py-2 pl-4 pr-2 font-semibold">No</th>
                   <th className="sticky left-12 z-10 bg-slate-50 px-2 py-2 font-semibold">Nama</th>
@@ -628,6 +747,7 @@ export default function Leger({ profile }: { profile: AppUser }) {
                   )}
                   <th className="py-2 pl-2 pr-4 text-center font-semibold">Peringkat</th>
                 </tr>
+                )}
               </thead>
               <tbody>
                 {barisUrut.map((b, idx) => (
@@ -641,7 +761,17 @@ export default function Leger({ profile }: { profile: AppUser }) {
                     <td className="sticky left-12 z-10 bg-inherit px-2 py-1.5 font-medium text-slate-800">
                       {b.siswa.nama}
                     </td>
-                    {b.nilaiPerMapel.map((n, mi) => (
+                    {b.komponen
+                      ? b.komponen.map((k, mi) => (
+                          <SelKomponenRapor
+                            key={sumber[mi].mapel.nama}
+                            slm={k.slm}
+                            sas={k.sas}
+                            rapor={b.nilaiPerMapel[mi]}
+                            onRincian={() => setDetail({ siswaId: b.siswa.id, mapelIdx: mi })}
+                          />
+                        ))
+                      : b.nilaiPerMapel.map((n, mi) => (
                       <td
                         key={sumber[mi].mapel.nama}
                         className="px-1.5 py-1.5 text-center tabular-nums text-slate-800"
@@ -700,6 +830,24 @@ export default function Leger({ profile }: { profile: AppUser }) {
                     const angka = baris
                       .map((b) => b.nilaiPerMapel[mi])
                       .filter((n): n is number => n != null && Number.isFinite(n))
+                    if (pecahRapor) {
+                      const rataKomp = (ambil: (k: { slm: number | null; sas: number | null }) => number | null) =>
+                        fmtRata(
+                          rataDuaDigit(
+                            baris
+                              .map((b) => (b.komponen ? ambil(b.komponen[mi]) : null))
+                              .filter((n): n is number => n != null && Number.isFinite(n)),
+                          ),
+                        )
+                      return (
+                        <FooterKomponenRapor
+                          key={src.mapel.nama}
+                          slm={rataKomp((k) => k.slm)}
+                          sas={rataKomp((k) => k.sas)}
+                          rapor={fmtRata(rataDuaDigit(angka))}
+                        />
+                      )
+                    }
                     return (
                       <td key={src.mapel.nama} className="px-1.5 py-2 text-center font-semibold text-slate-700">
                         {fmtRata(rataDuaDigit(angka))}

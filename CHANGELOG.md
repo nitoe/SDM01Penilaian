@@ -1,3 +1,32 @@
+## 2026-12-11b — Leger Rapor guru bidang studi: kolom SLM | SAS | Rapor
+
+### Latar
+- Leger Rapor guru bidang studi berbeda dengan leger guru kelas: hanya mapel yang diampu, tetapi tiap mapel perlu memperlihatkan nilai **SLM** dan **SAS** di samping nilai rapor.
+- **Tidak ada kolom STS**: STS yang lebih tinggi dari SLM sudah dimasukkan ke SLM sebagai satu penugasan lagi.
+
+### Perubahan
+- `asesmenRumus.ts`: fungsi murni baru **`komponenRaporMapel`** → `{ slm, sas, rapor }` satu mapel satu siswa.
+  - `slm` = rata-rata tertimbang bobot TP semester dari SLM efektif per TP (`hitungSlmEfektif`); TP tanpa SLM tidak dihitung.
+  - `sas` = rata-rata tertimbang bobot TP semester dari SAS pada TP yang masuk cakupan SAS (yang ikut dihitung di rapor); cakupan kosong → «–».
+  - `rapor` = `nilaiSasMapel` (identik dengan cetak rapor semester).
+- `Leger.tsx` mode **mapel** tab **Rapor**: judul mapel dua baris (nama mapel → SLM | SAS | Rapor), sel Rapor tetap bisa diklik untuk rincian per TP, baris rata-rata kelas per subkolom. Peringkat tetap dari nilai Rapor. Keterangan menjelaskan bahwa Rapor tidak selalu sama dengan SLM×75% + SAS×25% karena penggabungan per TP.
+- Uji `scripts/cek-leger-bidang.mjs` ditambah kasus komponen rapor (STS lebih tinggi/rendah, SAS di luar cakupan, cakupan kosong, siswa kosong).
+
+### Tidak berubah
+- Mode **kelas** (wali/admin) semua tab, dan mode mapel tab SLM/STS/SAS.
+- Rumus nilai akhir TP/mapel, cetak rapor, `firestore.rules`, functions.
+
+### Berkas
+- `src/lib/asesmenRumus.ts`
+- `src/pages/akademik/Leger.tsx`
+- `scripts/cek-leger-bidang.mjs`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja.
+
+---
+
 ## 2026-12-11a — Leger untuk guru bidang studi (mapel diampu saja)
 
 ### Latar

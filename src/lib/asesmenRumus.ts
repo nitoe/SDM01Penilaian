@@ -174,6 +174,47 @@ export function nilaiSasMapel(
 }
 
 /**
+ * Komponen nilai rapor satu mapel satu siswa untuk Leger Rapor guru bidang studi:
+ * - `slm`  : rata-rata tertimbang bobot TP semester dari **SLM efektif** per TP (SLM + STS bila lebih
+ *            tinggi, sebagai satu penugasan lagi — `hitungSlmEfektif`). STS tidak ditampilkan terpisah
+ *            karena sudah masuk ke SLM. TP tanpa SLM tidak dihitung (sama dengan rapor).
+ * - `sas`  : rata-rata tertimbang bobot TP semester dari nilai SAS pada TP yang masuk cakupan SAS
+ *            (`sasBerlakuUntukTp`) — hanya SAS yang ikut dihitung di rapor. Cakupan kosong → null.
+ * - `rapor`: nilai akhir mapel, identik dengan `nilaiSasMapel` (cetak rapor semester).
+ * Catatan: rapor ≠ SLM×75% + SAS×25% secara umum, karena SAS hanya berlaku pada TP cakupan SAS dan
+ * bobot SLM/SAS bisa berbeda per TP; penggabungan tetap per TP (lihat rincianNilaiTp).
+ */
+export function komponenRaporMapel(
+  tpSemester: TpRumus[],
+  data: SumberSas,
+  siswaId: string,
+  semester: string,
+): { slm: number | null; sas: number | null; rapor: number | null } {
+  if (!tpSemester.length) return { slm: null, sas: null, rapor: null }
+  const bobotTp = bobotEfektifPerTp(tpSemester, semester)
+  const slm = hitungNilaiAkhirMapel(
+    tpSemester.map((tp) => {
+      const dokSlm = data.slm[tp.id]?.[siswaId]
+      return {
+        nilai: hitungSlmEfektif(
+          angkaAtauNull(dokSlm?.slm),
+          angkaAtauNull(data.sts[tp.id]?.[siswaId]?.nilai),
+          jumlahSumberSlm(dokSlm),
+        ),
+        bobot: bobotTp.get(tp.id) ?? 0,
+      }
+    }),
+  )
+  const sas = hitungNilaiAkhirMapel(
+    tpSemester.map((tp) => ({
+      nilai: sasBerlakuUntukTp(tp.id, data.cakupanSas) ? angkaAtauNull(data.sas[tp.id]?.[siswaId]?.nilai) : null,
+      bobot: bobotTp.get(tp.id) ?? 0,
+    })),
+  )
+  return { slm, sas, rapor: nilaiSasMapel(tpSemester, data, siswaId, semester) }
+}
+
+/**
  * Muatan Yayasan pada rapor (A.2) — mengikuti rapor v1 (ISMUBA di luar Al-Islam): Bahasa Arab dan
  * Kemuhammadiyahan. Mapel lain masuk Muatan Wajib (A.1). Ubah di sini bila susunan rapor berubah.
  */

@@ -1,3 +1,13 @@
+## §Leger.BidangStudi.Rapor — kolom SLM | SAS | Rapor guru bidang (2026-12-11b)
+
+1. Hanya mode **mapel** tab **Rapor** (`pecahRapor`) yang memecah tiap mapel menjadi **SLM | SAS | Rapor**. Leger Rapor wali/admin tetap satu kolom per mapel.
+2. **Tidak ada kolom STS** di leger rapor guru bidang: STS sudah masuk SLM efektif (`hitungSlmEfektif`). Jangan menambah kolom STS di sini.
+3. Komponen dihitung `komponenRaporMapel` (`asesmenRumus.ts`); `rapor` wajib = `nilaiSasMapel`. Jangan menghitung Rapor dari SLM×bobot + SAS×bobot tingkat mapel — penggabungan tetap per TP.
+4. Kolom SAS hanya dari TP cakupan SAS (sama dengan yang dipakai rapor); berbeda dari Leger tab SAS murni yang memakai semua TP saat cakupan kosong — perbedaan ini disengaja (§Leger.RaporRincian).
+5. Peringkat dan Total/Rata tetap dari nilai Rapor (`nilaiPerMapel`), bukan dari kolom SLM/SAS.
+
+---
+
 ## §Leger.BidangStudi — leger guru bidang studi (2026-12-11a)
 
 1. Mode **mapel** (`?mode=mapel`) hanya untuk peran guru akademik (`isGuruAkademikRole`) yang punya `penugasan`; admin tetap mode **kelas** (semua kelas). Jangan membuka mode ini untuk peran tahsin saja.
