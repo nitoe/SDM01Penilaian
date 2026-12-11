@@ -1,3 +1,36 @@
+## 2026-12-11c — Simpan nilai SLM/STS/SAS guru bidang studi: mapel penugasan (bukan nama master)
+
+### Latar
+- Guru bidang studi (PJOK, IPAS, dll.) bisa membuka halaman Nilai SLM/STS/SAS dan melihat grid, tetapi **Simpan** gagal dengan `FirebaseError: Missing or insufficient permissions`.
+- Penyebab: UI menulis `mapel` dengan nama master/URL (mis. «Pendidikan Jasmani, Olahraga, dan Kesehatan»), sementara rules `tulisMapelKelas` hanya menerima string **persis** yang ada di `penugasanKelasMapel` (sering «PJOK»). Baca lolos karena `aliasNamaMapel` + `selesaikanAlias`; tulis tidak.
+
+### Perubahan
+- `aksesAkademik.ts`: fungsi baru **`mapelUntukTulis(akun, mapelUI, kelas)`** — mengembalikan string penugasan yang ekuivalen (exact lalu `ekuivalenMapel`); fallback nama UI untuk wali/admin.
+- `NilaiSlm.tsx` / `NilaiStsSas.tsx`: sebelum `saveNilaiTPBatch` / `saveNilaiAsesmenBatch` / `saveCakupanTP`, resolve `mapelTulis = mapelUntukTulis(profile, mapel, kelas)`.
+- `akademik.ts` `saveNilaiTPBatch` & `saveNilaiAsesmenBatch`: saat **update** dokumen yang sudah ada, pertahankan `mapel` yang tersimpan di dokumen (supaya `tulisMapelKelas(resource.data.mapel, …)` tetap lolos); create memakai `ctx.mapel` (sudah di-resolve).
+
+### Tidak berubah
+- `firestore.rules`, rumus nilai, leger, baca alias.
+- Nama mapel di URL/UI tetap nama master.
+
+### Berkas
+- `src/lib/aksesAkademik.ts`
+- `src/lib/akademik.ts`
+- `src/pages/akademik/NilaiSlm.tsx`
+- `src/pages/akademik/NilaiStsSas.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja.
+
+### Uji cepat
+1. Akun guru bidang studi dengan penugasan `1A::PJOK` (atau sebaliknya nama panjang).
+2. Buka Nilai SLM mapel PJOK / Pendidikan Jasmani… kelas 1A → isi beberapa sel → **Simpan** harus sukses.
+3. Ulangi untuk STS dan SAS (termasuk simpan cakupan materi ujian).
+4. Wali kelas (cabang `waliKelas`) tetap bisa menyimpan seperti sebelumnya.
+
+---
+
 ## 2026-12-11b — Leger Rapor guru bidang studi: kolom SLM | SAS | Rapor
 
 ### Latar

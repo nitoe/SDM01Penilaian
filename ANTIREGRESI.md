@@ -1,3 +1,13 @@
+## §Nilai.MapelTulis — tulis nilai pakai string penugasan, bukan nama master UI (2026-12-11c)
+
+1. **Gejala:** guru bidang studi melihat grid SLM/STS/SAS tetapi Simpan → `Missing or insufficient permissions`. Baca lolos lewat alias; tulis ditolak karena string `mapel` di dokumen ≠ `penugasanKelasMapel`.
+2. **Tulis wajib** memakai `mapelUntukTulis(profile, mapelUI, kelas)` sebelum `saveNilaiTPBatch` / `saveNilaiAsesmenBatch` / `saveCakupanTP`. Jangan menulis nama master/URL mentah ke field `mapel`.
+3. **Update dokumen lama:** `saveNilaiTPBatch` / `saveNilaiAsesmenBatch` mempertahankan `found.mapel` (string yang sudah di dokumen) agar `tulisMapelKelas(resource.data.mapel, …)` lolos. Create memakai `ctx.mapel` (hasil `mapelUntukTulis`).
+4. **Jangan** melonggarkan `tulisMapelKelas` di `firestore.rules` demi alias — perbaikan di klien saja. Alias tetap hanya untuk **baca** (`selesaikanAlias` / `aliasNamaMapel`).
+5. Wali kelas tidak terdampak (rules lewat `waliKelas`); admin tetap mode lihat.
+
+---
+
 ## §Leger.BidangStudi.Rapor — kolom SLM | SAS | Rapor guru bidang (2026-12-11b)
 
 1. Hanya mode **mapel** tab **Rapor** (`pecahRapor`) yang memecah tiap mapel menjadi **SLM | SAS | Rapor**. Leger Rapor wali/admin tetap satu kolom per mapel.

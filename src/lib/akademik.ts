@@ -733,6 +733,9 @@ export async function saveNilaiTPBatch(
   entries: { siswaId: string; slm: number | null }[],
   existing: Record<string, NilaiTpDoc>,
 ): Promise<number> {
+  // mapel di ctx HARUS string yang lolos tulisMapelKelas (nama di penugasan user).
+  // Untuk dokumen yang sudah ada, pertahankan mapel yang tersimpan agar
+  // tulisMapelKelas(resource.data.mapel, …) tetap lolos saat update/delete.
   let n = 0
   for (let i = 0; i < entries.length; i += 400) {
     const batch = writeBatch(db)
@@ -745,10 +748,11 @@ export async function saveNilaiTPBatch(
         }
         continue
       }
+      const mapelTulis = (found?.mapel && String(found.mapel).trim()) || ctx.mapel
       const data = {
         tpId: ctx.tpId,
         siswaId,
-        mapel: ctx.mapel,
+        mapel: mapelTulis,
         kelas: ctx.kelas,
         tingkatan: String(ctx.tingkatan),
         semester: ctx.semester,
@@ -828,6 +832,7 @@ export async function getCakupanTP(ctx: {
 }
 
 export async function saveCakupanTP(payload: Omit<AsesmenCakupan, 'id'>, existingId?: string): Promise<void> {
+  // payload.mapel HARUS string yang lolos tulisMapelKelas (nama di penugasan user).
   const tpBobot: Record<string, number> = {}
   if (payload.tpBobot && typeof payload.tpBobot === 'object') {
     for (const id of payload.tpIds) {
@@ -924,6 +929,8 @@ export async function saveNilaiAsesmenBatch(
   entries: { siswaId: string; nilai: number | null }[],
   existing: Record<string, NilaiAsesmenDoc>,
 ): Promise<number> {
+  // Sama pola saveNilaiTPBatch: mapel di ctx = string penugasan; dokumen lama
+  // mempertahankan mapel yang sudah tersimpan.
   const kol = KOLEKSI_ASESMEN[ctx.jenis]
   let n = 0
   for (let i = 0; i < entries.length; i += 400) {
@@ -937,10 +944,11 @@ export async function saveNilaiAsesmenBatch(
         }
         continue
       }
+      const mapelTulis = (found?.mapel && String(found.mapel).trim()) || ctx.mapel
       const data = {
         tpId: ctx.tpId,
         siswaId,
-        mapel: ctx.mapel,
+        mapel: mapelTulis,
         kelas: ctx.kelas,
         tingkatan: String(ctx.tingkatan),
         semester: ctx.semester,

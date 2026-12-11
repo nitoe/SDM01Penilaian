@@ -25,7 +25,7 @@ import {
 } from '../../lib/nilaiDraftCache'
 import { useUnsavedGuard } from '../../lib/useUnsavedGuard'
 import { getSiswaList } from '../../lib/tahsinData'
-import { aksesMapelKelas } from '../../lib/aksesAkademik'
+import { aksesMapelKelas, mapelUntukTulis } from '../../lib/aksesAkademik'
 import { isAdminRole, isGuruAkademikRole } from '../../lib/roles'
 import { usePeriodeAkademik } from '../../lib/usePeriodeAkademik'
 import {
@@ -333,6 +333,7 @@ export default function NilaiSlm({ profile }: { profile: AppUser }) {
       show={show}
       node={node}
       onSegarkan={segarkanNilai}
+      profile={profile}
     />
   )
 }
@@ -352,6 +353,7 @@ function Detail({
   show,
   node,
   onSegarkan,
+  profile,
 }: {
   mapel: string
   kelas: string
@@ -365,6 +367,7 @@ function Detail({
   show: (msg: string, err?: boolean) => void
   node: React.ReactNode
   onSegarkan: () => Promise<void>
+  profile: AppUser
 }) {
   const [rincian, setRincian] = useState<{ tpId: string; siswaId: string } | null>(null)
   const [busy, setBusy] = useState(false)
@@ -537,12 +540,14 @@ function Detail({
         byTp.set(p.tpId, list)
         if (p.slm === null) nHapus++
       }
+      // Nama mapel yang rules terima = string di penugasan user (bukan nama master UI).
+      const mapelTulis = mapelUntukTulis(profile, mapel, kelas)
       let total = 0
       for (const [tpId, entries] of byTp) {
         const n = await saveNilaiTPBatch(
           {
             tpId,
-            mapel,
+            mapel: mapelTulis,
             kelas,
             tingkatan,
             semester: config.semesterAktif,

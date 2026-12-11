@@ -27,7 +27,7 @@ import {
 } from '../../lib/nilaiDraftCache'
 import { useUnsavedGuard } from '../../lib/useUnsavedGuard'
 import { getSiswaList } from '../../lib/tahsinData'
-import { aksesMapelKelas } from '../../lib/aksesAkademik'
+import { aksesMapelKelas, mapelUntukTulis } from '../../lib/aksesAkademik'
 import { isAdminRole, isGuruAkademikRole } from '../../lib/roles'
 import { usePeriodeAkademik } from '../../lib/usePeriodeAkademik'
 import {
@@ -363,6 +363,7 @@ export default function NilaiStsSas({ profile }: { profile: AppUser }) {
       show={show}
       node={node}
       muat={muat}
+      profile={profile}
     />
   )
 }
@@ -390,8 +391,9 @@ function Detail(props: {
   show: (msg: string, err?: boolean) => void
   node: ReactNode
   muat: () => Promise<void>
+  profile: AppUser
 }) {
-  const { jenis, mapel, kelas, tingkatan, tulis, config, tp, siswa, siap } = props
+  const { jenis, mapel, kelas, tingkatan, tulis, config, tp, siswa, siap, profile } = props
   const [busy, setBusy] = useState(false)
   const [busyCakupan, setBusyCakupan] = useState(false)
   /** draf[tpId][siswaId] = teks input */
@@ -540,9 +542,10 @@ function Detail(props: {
         const n = Number(props.tpBobot[id])
         bobot[id] = Number.isFinite(n) && n > 0 ? n : 1
       }
+      const mapelTulis = mapelUntukTulis(profile, mapel, kelas)
       await saveCakupanTP(
         {
-          mapel,
+          mapel: mapelTulis,
           kelas,
           tingkatan,
           semester: config.semesterAktif,
@@ -584,13 +587,15 @@ function Detail(props: {
         byTp.set(p.tpId, list)
         if (p.nilai === null) nHapus++
       }
+      // Nama mapel yang rules terima = string di penugasan user (bukan nama master UI).
+      const mapelTulis = mapelUntukTulis(profile, mapel, kelas)
       let total = 0
       for (const [tpId, entries] of byTp) {
         const n = await saveNilaiAsesmenBatch(
           {
             jenis,
             tpId,
-            mapel,
+            mapel: mapelTulis,
             kelas,
             tingkatan,
             semester: config.semesterAktif,

@@ -97,3 +97,28 @@ export function aksesMapelAmpu(akun: AkunAkses, mapel: Mapel[]): { mapel: string
     (a, b) => a.kelas.localeCompare(b.kelas, 'id') || a.mapel.localeCompare(b.mapel, 'id'),
   )
 }
+
+/**
+ * Nama mapel yang HARUS dipakai saat menulis `nilai_tp` / `nilai_sts` / `nilai_sas` /
+ * `asesmen_cakupan`. Rules memeriksa string persis `kelas::mapel` di
+ * `penugasanKelasMapel`. UI boleh menampilkan nama master (IPAS / PJOK / nama panjang);
+ * tulis harus memakai string yang ada di penugasan user agar tidak kena
+ * `permission-denied`. Wali kelas / admin boleh memakai nama UI apa adanya (rules
+ * lewat cabang `waliKelas` / admin).
+ *
+ * Urutan:
+ * 1. Cocok persis di penugasan kelas itu.
+ * 2. Cocok lewat alias (`ekuivalenMapel`) di penugasan kelas itu → pakai string penugasan.
+ * 3. Fallback: nama UI (untuk wali / admin / kasus tanpa penugasan).
+ */
+export function mapelUntukTulis(akun: AkunAkses, mapelUI: string, kelas: string): string {
+  const k = String(kelas || '').trim()
+  const m = String(mapelUI || '').trim()
+  if (!m || !k) return m
+  const daftar = akun.penugasan ?? []
+  const exact = daftar.find((p) => p.kelas === k && p.mapel === m)
+  if (exact) return exact.mapel
+  const eku = daftar.find((p) => p.kelas === k && ekuivalenMapel(p.mapel, m))
+  if (eku) return eku.mapel
+  return m
+}
