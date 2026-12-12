@@ -169,17 +169,20 @@ function nilaiRaporMapel(
   return nilaiSasMapel(tpSemester, dataRapor(src), siswaId, semester)
 }
 
-/** Peringkat dari skor (total). Nilai lebih tinggi = peringkat lebih baik. Seri = peringkat sama. */
+/** Peringkat padat dari skor (rata-rata). Nilai lebih tinggi = peringkat lebih baik.
+ * Skor sama = peringkat sama; berikutnya naik 1 (1, 2, 2, 3 — tanpa lompatan).
+ * Siswa tanpa nilai (null) tidak mendapat nomor peringkat.
+ */
 function hitungPeringkat(skorList: (number | null)[]): (number | null)[] {
   const indexed = skorList
     .map((r, i) => ({ r, i }))
     .filter((x) => x.r != null && Number.isFinite(x.r as number)) as { r: number; i: number }[]
   indexed.sort((a, b) => b.r - a.r)
   const out: (number | null)[] = skorList.map(() => null)
-  let rank = 1
+  let rank = 0
   for (let k = 0; k < indexed.length; k++) {
-    if (k > 0 && indexed[k].r < indexed[k - 1].r) {
-      rank = k + 1
+    if (k === 0 || indexed[k].r < indexed[k - 1].r) {
+      rank += 1
     }
     out[indexed[k].i] = rank
   }
@@ -530,12 +533,13 @@ export default function Leger({ profile }: { profile: AppUser }) {
         })
       : []
 
-  // Peringkat berdasarkan total, HANYA untuk siswa yang mapelnya lengkap (jumlah mapel terisi sama
-  // dengan yang terbanyak di kelas). Total dari mapel yang tidak sama banyak tidak sebanding
-  // (ANTIREGRESI §Peringkat-Leger): siswa yang belum lengkap diberi «–», bukan peringkat rendah.
+  // Peringkat padat berdasarkan rata-rata mapel yang sudah terisi.
+  // Semua siswa yang punya ≥1 nilai ikut diperingkat (termasuk yang belum lengkap).
+  // Rata-rata dipakai (bukan total) agar jumlah mapel berbeda tetap sebanding
+  // (ANTIREGRESI §Peringkat-Leger).
   const nMapelLengkap = baris.reduce((m, b) => Math.max(m, b.nTerisi), 0)
   const peringkat = hitungPeringkat(
-    baris.map((b) => (b.nTerisi > 0 && b.nTerisi === nMapelLengkap ? b.total : null)),
+    baris.map((b) => (b.nTerisi > 0 && b.rata != null ? b.rata : null)),
   )
 
   // Urutkan tampilan: peringkat naik, lalu nama
@@ -671,25 +675,28 @@ export default function Leger({ profile }: { profile: AppUser }) {
                   {jenis === 'rapor'
                     ? 'Nilai = nilai akhir rapor mapel (gabungan SLM + STS efektif + SAS per TP, sama dengan cetak rapor semester); klik nilai untuk melihat rinciannya. '
                     : ''}
-                  Peringkat = urutan nilai mapel ini di kelas; nilai sama = peringkat sama. Siswa
-                  tanpa nilai ditandai “–”. Rata-rata kelas tercantum di baris terakhir.
+                  Peringkat = urutan nilai mapel ini di kelas (padat: nilai sama = peringkat sama,
+                  berikutnya naik 1). Siswa tanpa nilai ditandai “–”. Rata-rata kelas tercantum di
+                  baris terakhir.
                 </>
               ) : jenis === 'rapor' ? (
                 <>
                   Nilai per mapel = nilai akhir rapor (gabungan SLM + STS efektif + SAS per TP,
                   sama dengan yang dicetak di rapor semester). Total = jumlah nilai mapel yang terisi.
                   Rata-rata = rata-rata mapel yang terisi (2 digit desimal). Peringkat dihitung dari
-                  total hanya untuk siswa yang nilai seluruh mapelnya lengkap ({nMapelLengkap}{' '}
-                  mapel); total sama = peringkat sama. Siswa dengan mapel yang belum terisi ditandai
-                  “–” pada peringkat. Mapel tanpa nilai ditandai “–” dan tidak masuk total/rata-rata.
+                  rata-rata untuk semua siswa yang sudah punya nilai (termasuk yang belum lengkap);
+                  rata-rata sama = peringkat sama (padat, tanpa lompatan). Penanda (n/
+                  {nMapelLengkap}) di samping peringkat menunjukkan jumlah mapel yang sudah terisi.
+                  Mapel tanpa nilai ditandai “–” dan tidak masuk total/rata-rata.
                 </>
               ) : (
                 <>
                   Total = jumlah nilai mapel yang terisi. Rata-rata = rata-rata mapel yang terisi (2
-                  digit desimal). Peringkat dihitung dari total hanya untuk siswa yang nilai seluruh
-                  mapelnya lengkap ({nMapelLengkap} mapel); total sama = peringkat sama. Siswa dengan
-                  mapel yang belum terisi ditandai “–” pada peringkat. Mapel tanpa nilai ditandai “–”
-                  dan tidak masuk total/rata-rata.
+                  digit desimal). Peringkat dihitung dari rata-rata untuk semua siswa yang sudah
+                  punya nilai (termasuk yang belum lengkap); rata-rata sama = peringkat sama (padat,
+                  tanpa lompatan). Penanda (n/{nMapelLengkap}) di samping peringkat menunjukkan
+                  jumlah mapel yang sudah terisi. Mapel tanpa nilai ditandai “–” dan tidak masuk
+                  total/rata-rata.
                 </>
               )}
             </p>
@@ -804,16 +811,22 @@ export default function Leger({ profile }: { profile: AppUser }) {
                     )}
                     <td className="py-1.5 pl-2 pr-4 text-center font-semibold tabular-nums text-muh-800">
                       {b.peringkat == null ? (
-                        <span title={`Belum lengkap: ${b.nTerisi} dari ${nMapelLengkap} mapel terisi`}>
-                          –
-                          {b.nTerisi > 0 && (
+                        '–'
+                      ) : (
+                        <span
+                          title={
+                            b.nTerisi > 0 && b.nTerisi < nMapelLengkap
+                              ? `Peringkat berdasarkan rata-rata ${b.nTerisi} dari ${nMapelLengkap} mapel terisi`
+                              : undefined
+                          }
+                        >
+                          {b.peringkat}
+                          {b.nTerisi > 0 && b.nTerisi < nMapelLengkap && (
                             <span className="ml-0.5 text-[9px] font-medium text-amber-700">
                               ({b.nTerisi}/{nMapelLengkap})
                             </span>
                           )}
                         </span>
-                      ) : (
-                        b.peringkat
                       )}
                     </td>
                   </tr>

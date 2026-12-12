@@ -1,3 +1,14 @@
+## §Peringkat-Leger — peringkat padat dari rata-rata, semua siswa ber-nilai (2026-12-12)
+
+1. **Dasar skor:** rata-rata mapel yang sudah terisi (`rata`), bukan total. Total tidak sebanding bila jumlah mapel terisi berbeda antar siswa.
+2. **Siapa yang diperingkat:** semua siswa dengan `nTerisi > 0`. Siswa tanpa nilai sama sekali tetap «–».
+3. **Sistem peringkat padat** (1, 2, 2, 3): skor sama → peringkat sama; skor berikutnya lebih rendah → peringkat naik tepat 1 (tanpa lompatan seperti 1, 2, 2, 4).
+4. **Penanda kelengkapan:** bila `nTerisi < nMapelLengkap`, tampilkan `(nTerisi/nMapelLengkap)` di samping nomor peringkat (bukan mengganti peringkat menjadi «–»).
+5. Jangan mengembalikan aturan lama «hanya siswa lengkap yang diperingkat» — itu membuat siswa ber-rata tinggi tampil di bawah tanpa nomor dan membingungkan urutan prestasi.
+6. Mode mapel (satu atau beberapa mapel ampuan) memakai fungsi `hitungPeringkat` yang sama.
+
+---
+
 ## §Nilai.MapelTulis — tulis nilai pakai string penugasan, bukan nama master UI (2026-12-11c)
 
 1. **Gejala:** guru bidang studi melihat grid SLM/STS/SAS tetapi Simpan → `Missing or insufficient permissions`. Baca lolos lewat alias; tulis ditolak karena string `mapel` di dokumen ≠ `penugasanKelasMapel`.
@@ -24,7 +35,7 @@
 2. Kolom mapel di mode mapel **wajib** disaring `aksesMapelAmpu(profile, mapelList)` untuk kelas aktif. Jangan memakai `aksesMapelKelas` di sini: fungsi itu ikut memasukkan seluruh mapel kelas wali, sehingga guru wali+bidang akan melihat mapel yang bukan ampuannya di kelas lain.
 3. Daftar kelas mode mapel = kelas dari `penugasan` (`kelasSaya().mengajar`), bukan `waliKelas`. Pemuatan data diabaikan bila kelas aktif di luar daftar mode (`if (!kelasBoleh.includes(kelas)) return`).
 4. Nilai per sel tetap dari fungsi bersama (`hitungNilaiAkhirMapel`, `hitungStsMapel`, `nilaiSasMapel`, `rincianNilaiTp`) — tidak ada rumus khusus mode mapel (lihat §Leger.RaporRincian).
-5. Mode **kelas** (wali/admin) tidak berubah: seluruh mapel, Total, Rata, Peringkat hanya untuk siswa lengkap. Total/Rata hanya disembunyikan di mode mapel bila kolom mapel tepat satu.
+5. Mode **kelas** (wali/admin): seluruh mapel, Total, Rata; **Peringkat padat dari rata-rata** untuk semua siswa yang sudah punya ≥1 nilai (termasuk yang belum lengkap). Total/Rata hanya disembunyikan di mode mapel bila kolom mapel tepat satu. Lihat §Peringkat-Leger.
 6. Tidak perlu perubahan `firestore.rules`; jangan melonggarkan `lihatMapelKelas` demi leger. Query tetap per **mapel + kelas**.
 
 ---

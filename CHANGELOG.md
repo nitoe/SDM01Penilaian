@@ -1,3 +1,35 @@
+## 2026-12-12 — Leger: peringkat padat dari rata-rata, siswa belum lengkap ikut ranking
+
+### Latar
+- Tabel Leger menempatkan siswa yang mapelnya belum lengkap di bagian bawah dengan «– (n/m)», meskipun rata-ratanya tinggi, sehingga urutan tampil terasa tidak mencerminkan prestasi.
+- Peringkat memakai sistem kompetisi (1, 2, 2, 4) yang melompati nomor setelah seri.
+
+### Perubahan
+- `hitungPeringkat` diganti ke **peringkat padat** (1, 2, 2, 3): nilai sama = peringkat sama; berikutnya naik 1 tanpa lompatan.
+- Dasar skor peringkat: **rata-rata** mapel yang sudah terisi (bukan total), agar jumlah mapel berbeda tetap sebanding.
+- Semua siswa yang punya ≥1 nilai ikut diperingkat; penanda `(n/m)` hanya sebagai keterangan kelengkapan di samping nomor peringkat.
+- Teks bantuan di header Leger disesuaikan.
+
+### Tidak berubah
+- Kolom Total dan Rata tetap dihitung dari mapel yang terisi saja.
+- Rumus nilai mapel, mode mapel guru bidang, tab Rapor SLM|SAS|Rapor.
+- `firestore.rules`.
+
+### Berkas
+- `src/pages/akademik/Leger.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja.
+
+### Uji cepat
+1. Buka Leger kelas yang sebagian siswa belum punya nilai di satu mapel.
+2. Siswa dengan rata tinggi (meski 6/7 mapel) harus mendapat nomor peringkat dan berada di posisi sesuai ratanya, bukan di bawah dengan «–».
+3. Dua siswa rata sama → peringkat sama; siswa berikutnya → peringkat +1 (bukan +2).
+4. Siswa tanpa nilai sama sekali tetap «–».
+
+---
+
 ## 2026-12-11c — Simpan nilai SLM/STS/SAS guru bidang studi: mapel penugasan (bukan nama master)
 
 ### Latar
