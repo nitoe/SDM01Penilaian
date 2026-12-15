@@ -1,3 +1,14 @@
+## §DataSiswa.EditWali — edit data siswa oleh wali kelas (2026-12-15b)
+
+1. **Siapa yang boleh edit di UI `/data-siswa`:** hanya **wali kelas** kelas yang sedang difilter (`profile.waliKelas` berisi kelas itu). Guru bidang / Tahsin non-wali hanya baca.
+2. **Field `siswa` yang boleh diubah wali (rules):** `nama`, `nisn`, `tempatLahir`, `tanggalLahir`, `jenjang`, `nis`. **Tidak** termasuk `kelas`, `aktif`, `nipd`/id dokumen, `tamatIqro`.
+3. **Pindah kelas** tetap lewat alur **Mutasi**, bukan form edit. Rules menolak jika `request.resource.data.kelas != resource.data.kelas`.
+4. **Biodata** (`identitas_siswa`) sudah boleh ditulis wali (`bolehWaliKelas`); form wali memakai `updateSiswaOlehWali` yang merge + hapus field kosong.
+5. **Admin** tetap satu-satunya yang create/delete siswa, ubah aktif, impor massal, dan ubah kelas di `/admin/siswa`.
+6. Jangan membuka edit `siswa` untuk semua `isGuru()` — hanya `waliKelasSendiri`.
+
+---
+
 ## §Laporan.Tahsin.HafalanLengkap — semua entri hafalan di cetak (2026-12-15)
 
 1. **Bagian Menghapal** di cetak Laporan Tahsin-Tahfizh **wajib** menampilkan **seluruh** entri setoran hafalan pada rentang tanggal, tanpa potongan «…dan N entri lainnya».

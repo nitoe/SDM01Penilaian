@@ -1,3 +1,37 @@
+## 2026-12-15b — Edit data siswa oleh wali kelas
+
+### Latar
+- Halaman **Data Siswa** untuk guru (`/data-siswa`) hanya menampilkan detail; tidak ada tombol edit.
+- Admin sudah bisa edit penuh di `/admin/siswa`. Wali kelas sering perlu memperbaiki ejaan nama, NISN, TTL, atau biodata orang tua tanpa menunggu admin.
+- Rules `identitas_siswa` sudah mengizinkan tulis wali; `siswa` (nama, NISN, TTL, jenjang) masih hanya admin / tamatIqro guru Tahsin.
+
+### Perubahan
+- `firestore.rules` `siswa/{id}` **update**: wali kelas kelas tersebut boleh mengubah field terbatas: `nama`, `nisn`, `tempatLahir`, `tanggalLahir`, `jenjang`, `nis`. **Kelas** dan **aktif** tidak boleh diubah lewat jalur ini (pindah kelas tetap lewat Mutasi; nonaktif hanya admin).
+- `siswaAdmin.ts`: fungsi baru **`updateSiswaOlehWali`** — menulis field dasar yang diizinkan + merge identitas (kolom biodata kosong di form dihapus dari `identitas_siswa`).
+- `DataSiswaGuru.tsx`: tombol **Edit data** di panel detail (hanya jika user adalah wali kelas filter aktif); form lengkap biodata; NIPD & kelas read-only.
+
+### Tidak berubah
+- Admin `/admin/siswa` (tambah, impor, ekspor, nonaktif, ubah kelas).
+- Guru non-wali tetap hanya baca data dasar.
+- NIPD = ID dokumen tetap tidak bisa diganti.
+
+### Berkas
+- `firestore.rules`
+- `src/lib/siswaAdmin.ts`
+- `src/pages/DataSiswaGuru.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- **Rules** + Hosting (`npm run deploy:rules` lalu hosting).
+
+### Uji cepat
+1. Login sebagai wali kelas 3A → Data Siswa → pilih siswa → **Edit data** → ubah nama/HP → Simpan → detail & daftar terbarui.
+2. Coba ubah kelas di form (disabled) / lewat devtools menulis kelas lain → rules menolak.
+3. Guru bidang (bukan wali) di kelas yang diampu: tidak ada tombol Edit; biodata sensitif tidak tampil.
+4. Admin tetap edit penuh di `/admin/siswa`.
+
+---
+
 ## 2026-12-15 — Cetak Laporan Tahsin: semua entri hafalan ditampilkan
 
 ### Latar

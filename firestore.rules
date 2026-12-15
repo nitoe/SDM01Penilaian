@@ -308,10 +308,17 @@ service cloud.firestore {
       allow get: if isGuru() || perpusPustakawan() || anakSaya(id) || true;
       allow list: if isGuru() || perpusPustakawan() || true;
       allow create, delete: if isAdmin();
+      // Update: admin penuh; guru Tahsin hanya tamatIqro; wali kelas kelas ini boleh
+      // memperbaiki nama/NISN/TTL/jenjang (bukan NIPD/id, bukan kelas/aktif — pindah kelas lewat Mutasi).
       allow update: if isAdmin()
         || (isGuruTahsin()
             && request.resource.data.diff(resource.data).affectedKeys()
-                 .hasOnly(['tamatIqro']));
+                 .hasOnly(['tamatIqro']))
+        || (waliKelasSendiri(resource.data.kelas)
+            && request.resource.data.kelas == resource.data.kelas
+            && request.resource.data.get('aktif', true) == resource.data.get('aktif', true)
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['nama', 'nisn', 'tempatLahir', 'tanggalLahir', 'jenjang', 'nis']));
     }
 
     // ---- identitas_siswa/{id} -----------------------------------------------

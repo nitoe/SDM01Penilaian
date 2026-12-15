@@ -91,6 +91,40 @@ export async function upsertSiswa(raw: SiswaInput, opsi: { hapusKosong?: boolean
 }
 
 /**
+ * Edit oleh wali kelas: hanya field dasar yang diizinkan rules (nama, nisn, tempat/tanggal lahir, jenjang)
+ * + biodata di identitas_siswa. NIPD/id, kelas, dan aktif tidak diubah (pindah kelas lewat Mutasi).
+ * `hapusKosong` = true selalu untuk edit (kolom biodata yang dikosongkan di form dihapus dari identitas).
+ */
+export async function updateSiswaOlehWali(raw: SiswaInput): Promise<SiswaTahsin> {
+  const s = normalizeSiswa(raw)
+  if (!s.id) throw new Error('ID siswa (NIPD) wajib')
+
+  const dasarTerbatas: Record<string, unknown> = {
+    nama: s.nama,
+    nisn: s.nisn || null,
+    tempatLahir: s.tempatLahir || null,
+    tanggalLahir: s.tanggalLahir || null,
+    jenjang: s.jenjang,
+  }
+  // hapus null agar tidak menulis null jika rules ketat; merge updateDoc lebih aman
+  const dasarUpdate: Record<string, unknown> = {}
+  for (const [k, v] of Object.entries(dasarTerbatas)) {
+    if (v !== null && v !== undefined && v !== '') dasarUpdate[k] = v
+    else if (k === 'nisn' || k === 'tempatLahir' || k === 'tanggalLahir') dasarUpdate[k] = deleteField()
+  }
+
+  const { identitas } = pisahSiswa(s)
+  const ident: Record<string, unknown> = { ...identitas }
+  for (const kid of Object.values(IDENTITAS_KEY)) if (!(kid in ident)) ident[kid] = deleteField()
+
+  const batch = writeBatch(db)
+  batch.update(doc(db, 'siswa', s.id), dasarUpdate)
+  batch.set(doc(db, 'identitas_siswa', s.id), ident, { merge: true })
+  await batch.commit()
+  return s
+}
+
+/**
  * Jalankan hasil praLihatImpor(). Baris berstatus 'error' dilewati. Untuk siswa yang sudah ada, impor TIDAK menimpa
  * `aktif`, `tamatIqro`, dan `jenjang` (kecuali aktif/tamatIqro memang ada di sumber) — seperti aturan v2.
  * Tiap siswa menulis paling banyak 2 dokumen; dipecah per 150 siswa agar di bawah batas 500 operasi per batch.

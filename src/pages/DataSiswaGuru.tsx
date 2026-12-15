@@ -3,14 +3,23 @@ import { Navigate } from 'react-router-dom'
 import { doc, getDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase'
 import { kelasSaya } from '../lib/kelasSaya'
-import { listAllSiswa } from '../lib/siswaAdmin'
+import { listAllSiswa, updateSiswaOlehWali, type SiswaInput } from '../lib/siswaAdmin'
 import { gabungSiswa } from '../lib/siswaImport'
 import { isAdminRole } from '../lib/roles'
 import { SEMUA_KELAS } from '../types/tahsin'
-import type { SiswaTahsin } from '../types/tahsin'
+import type { JenjangTahsin, SiswaTahsin } from '../types/tahsin'
 import type { AppUser } from '../types/user'
 import { PageHeader } from '../components/ui'
-import { ChipToggle, Notice, Spinner, inputCls } from './akademik/shared'
+import {
+  ChipToggle,
+  Field,
+  Notice,
+  Spinner,
+  btnGhost,
+  btnPrimary,
+  inputCls,
+  useToast,
+} from './akademik/shared'
 
 interface Props {
   profile: AppUser
@@ -28,6 +37,33 @@ function isWaliKelas(p: AppUser, kelas: string): boolean {
   return (p.waliKelas ?? []).includes(kelas)
 }
 
+const emptyForm: SiswaInput = {
+  nipd: '',
+  nisn: '',
+  nama: '',
+  kelas: '1A',
+  jk: '',
+  tempatLahir: '',
+  tanggalLahir: '',
+  agama: 'Islam',
+  alamat: '',
+  rt: '',
+  rw: '',
+  kelurahan: '',
+  kecamatan: '',
+  kodePos: '',
+  hp: '',
+  email: '',
+  ayahNama: '',
+  ayahPekerjaan: '',
+  ibuNama: '',
+  ibuPekerjaan: '',
+  sekolahAsal: '',
+  beratBadan: undefined,
+  tinggiBadan: undefined,
+  jenjang: undefined,
+}
+
 export default function DataSiswaGuru({ profile }: Props) {
   const kelasSayaList = useMemo(() => kelasYangDiampu(profile), [profile])
   const [kelasFilter, setKelasFilter] = useState(kelasSayaList[0] || '')
@@ -36,6 +72,10 @@ export default function DataSiswaGuru({ profile }: Props) {
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState<SiswaTahsin | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [mode, setMode] = useState<'list' | 'form'>('list')
+  const [form, setForm] = useState<SiswaInput>({ ...emptyForm })
+  const [busy, setBusy] = useState(false)
+  const { show: showToast, node: toastNode } = useToast()
 
   const load = useCallback(async () => {
     if (!kelasFilter) {
@@ -116,6 +156,286 @@ export default function DataSiswaGuru({ profile }: Props) {
   const waliIni = isWaliKelas(profile, kelasFilter)
   const backTo = profile.role === 'guru_tahsin_tahfizh' ? '/tahsin' : '/akademik'
 
+  function openEdit(s: SiswaTahsin) {
+    setForm({
+      ...emptyForm,
+      ...s,
+      nipd: s.nipd || s.nis || s.id,
+      nisn: s.nisn || '',
+      kelas: s.kelas,
+      jenjang: s.jenjang,
+      beratBadan: s.beratBadan ?? undefined,
+      tinggiBadan: s.tinggiBadan ?? undefined,
+    })
+    setMode('form')
+  }
+
+  function setF<K extends keyof SiswaInput>(key: K, value: SiswaInput[K]) {
+    setForm((prev) => ({ ...prev, [key]: value }))
+  }
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault()
+    if (!waliIni) {
+      showToast('Hanya wali kelas yang dapat mengedit data siswa.', true)
+      return
+    }
+    setBusy(true)
+    try {
+      await updateSiswaOlehWali(form)
+      showToast('Data siswa diperbarui.')
+      setMode('list')
+      setSelected(null)
+      await load()
+    } catch (err) {
+      console.error(err)
+      showToast(err instanceof Error ? err.message : 'Gagal menyimpan.', true)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (mode === 'form') {
+    return (
+      <div className="space-y-5 pb-16">
+        <PageHeader
+          back={{ to: backTo, label: backTo === '/tahsin' ? 'Tahsin-Tahfizh' : 'Akademik & Rapor' }}
+          title="Edit data siswa"
+          subtitle={`Kelas ${form.kelas} · NIPD ${form.nipd || form.id || '—'} (tidak dapat diubah). Pindah kelas lewat menu Mutasi.`}
+          actions={
+            <button
+              type="button"
+              onClick={() => setMode('list')}
+              className={btnGhost}
+            >
+              ← Kembali ke daftar
+            </button>
+          }
+        />
+        {toastNode}
+        <section className="card-soft max-w-5xl p-4 sm:p-5">
+          <form onSubmit={(e) => void handleSave(e)} className="space-y-6">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <Field label="NIPD">
+                <input className={inputCls} value={form.nipd || ''} disabled />
+              </Field>
+              <Field label="NISN">
+                <input
+                  className={inputCls}
+                  value={form.nisn || ''}
+                  onChange={(e) => setF('nisn', e.target.value)}
+                />
+              </Field>
+              <Field label="Nama" required>
+                <input
+                  required
+                  className={inputCls}
+                  value={form.nama || ''}
+                  onChange={(e) => setF('nama', e.target.value)}
+                />
+              </Field>
+              <Field label="Kelas">
+                <input className={inputCls} value={form.kelas || ''} disabled />
+              </Field>
+              <Field label="Jenjang">
+                <select
+                  className={inputCls}
+                  value={form.jenjang || ''}
+                  onChange={(e) =>
+                    setF('jenjang', (e.target.value || undefined) as JenjangTahsin | undefined)
+                  }
+                >
+                  <option value="">Otomatis dari kelas</option>
+                  <option value="iqro">Iqro</option>
+                  <option value="quran">Al-Qur&apos;an</option>
+                </select>
+              </Field>
+              <Field label="Jenis kelamin">
+                <select
+                  className={inputCls}
+                  value={form.jk || ''}
+                  onChange={(e) => setF('jk', e.target.value)}
+                >
+                  <option value="">—</option>
+                  <option value="L">Laki-laki</option>
+                  <option value="P">Perempuan</option>
+                </select>
+              </Field>
+              <Field label="Tempat lahir">
+                <input
+                  className={inputCls}
+                  value={form.tempatLahir || ''}
+                  onChange={(e) => setF('tempatLahir', e.target.value)}
+                />
+              </Field>
+              <Field label="Tanggal lahir">
+                <input
+                  type="date"
+                  className={inputCls}
+                  value={form.tanggalLahir || ''}
+                  onChange={(e) => setF('tanggalLahir', e.target.value)}
+                />
+              </Field>
+              <Field label="Agama">
+                <input
+                  className={inputCls}
+                  value={form.agama || ''}
+                  onChange={(e) => setF('agama', e.target.value)}
+                />
+              </Field>
+            </div>
+
+            <div>
+              <h3 className="mb-3 text-[13px] font-semibold text-slate-800">Alamat & kontak</h3>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <Field label="Alamat">
+                  <input
+                    className={inputCls}
+                    value={form.alamat || ''}
+                    onChange={(e) => setF('alamat', e.target.value)}
+                  />
+                </Field>
+                <Field label="RT">
+                  <input
+                    className={inputCls}
+                    value={form.rt || ''}
+                    onChange={(e) => setF('rt', e.target.value)}
+                  />
+                </Field>
+                <Field label="RW">
+                  <input
+                    className={inputCls}
+                    value={form.rw || ''}
+                    onChange={(e) => setF('rw', e.target.value)}
+                  />
+                </Field>
+                <Field label="Kelurahan">
+                  <input
+                    className={inputCls}
+                    value={form.kelurahan || ''}
+                    onChange={(e) => setF('kelurahan', e.target.value)}
+                  />
+                </Field>
+                <Field label="Kecamatan">
+                  <input
+                    className={inputCls}
+                    value={form.kecamatan || ''}
+                    onChange={(e) => setF('kecamatan', e.target.value)}
+                  />
+                </Field>
+                <Field label="Kode pos">
+                  <input
+                    className={inputCls}
+                    value={form.kodePos || ''}
+                    onChange={(e) => setF('kodePos', e.target.value)}
+                  />
+                </Field>
+                <Field label="HP">
+                  <input
+                    className={inputCls}
+                    value={form.hp || ''}
+                    onChange={(e) => setF('hp', e.target.value)}
+                  />
+                </Field>
+                <Field label="Email">
+                  <input
+                    type="email"
+                    className={inputCls}
+                    value={form.email || ''}
+                    onChange={(e) => setF('email', e.target.value)}
+                  />
+                </Field>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="mb-3 text-[13px] font-semibold text-slate-800">Orang tua & lain-lain</h3>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <Field label="Nama ayah">
+                  <input
+                    className={inputCls}
+                    value={form.ayahNama || ''}
+                    onChange={(e) => setF('ayahNama', e.target.value)}
+                  />
+                </Field>
+                <Field label="Pekerjaan ayah">
+                  <input
+                    className={inputCls}
+                    value={form.ayahPekerjaan || ''}
+                    onChange={(e) => setF('ayahPekerjaan', e.target.value)}
+                  />
+                </Field>
+                <Field label="Nama ibu">
+                  <input
+                    className={inputCls}
+                    value={form.ibuNama || ''}
+                    onChange={(e) => setF('ibuNama', e.target.value)}
+                  />
+                </Field>
+                <Field label="Pekerjaan ibu">
+                  <input
+                    className={inputCls}
+                    value={form.ibuPekerjaan || ''}
+                    onChange={(e) => setF('ibuPekerjaan', e.target.value)}
+                  />
+                </Field>
+                <Field label="Sekolah asal">
+                  <input
+                    className={inputCls}
+                    value={form.sekolahAsal || ''}
+                    onChange={(e) => setF('sekolahAsal', e.target.value)}
+                  />
+                </Field>
+                <Field label="Berat badan (kg)">
+                  <input
+                    type="number"
+                    step="0.1"
+                    className={inputCls}
+                    value={form.beratBadan ?? ''}
+                    onChange={(e) =>
+                      setF(
+                        'beratBadan',
+                        e.target.value === '' ? undefined : Number(e.target.value),
+                      )
+                    }
+                  />
+                </Field>
+                <Field label="Tinggi badan (cm)">
+                  <input
+                    type="number"
+                    step="0.1"
+                    className={inputCls}
+                    value={form.tinggiBadan ?? ''}
+                    onChange={(e) =>
+                      setF(
+                        'tinggiBadan',
+                        e.target.value === '' ? undefined : Number(e.target.value),
+                      )
+                    }
+                  />
+                </Field>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2 border-t border-border pt-4">
+              <button type="submit" disabled={busy} className={btnPrimary}>
+                {busy ? 'Menyimpan…' : 'Simpan perubahan'}
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setMode('list')}
+                className={btnGhost}
+              >
+                Batal
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-5 pb-16">
       <PageHeader
@@ -123,11 +443,12 @@ export default function DataSiswaGuru({ profile }: Props) {
         title="Data Siswa"
         subtitle={
           waliIni
-            ? `Kelas ${kelasFilter} · Anda wali kelas — biodata lengkap tersedia. ${list.length} siswa aktif.`
+            ? `Kelas ${kelasFilter} · Anda wali kelas — biodata lengkap & edit tersedia. ${list.length} siswa aktif.`
             : `Kelas ${kelasFilter} · data dasar (nama, NIPD, kelas, JK, TTL). ${list.length} siswa aktif.`
         }
       />
 
+      {toastNode}
       {error && <Notice tone="error">{error}</Notice>}
 
       <div className="grid items-start gap-5 lg:grid-cols-[1fr_340px]">
@@ -222,7 +543,7 @@ export default function DataSiswaGuru({ profile }: Props) {
             <p className="text-[13px] leading-relaxed text-muted">
               Pilih baris siswa untuk melihat detail.
               {waliIni
-                ? ' Sebagai wali kelas Anda dapat melihat biodata lengkap.'
+                ? ' Sebagai wali kelas Anda dapat melihat biodata lengkap dan mengedit data.'
                 : ' Hanya data dasar yang ditampilkan untuk kelas ini.'}
             </p>
           ) : (
@@ -286,9 +607,18 @@ export default function DataSiswaGuru({ profile }: Props) {
                 )}
               </dl>
 
-              {!waliIni && (
+              {waliIni ? (
+                <button
+                  type="button"
+                  onClick={() => openEdit(selected)}
+                  className={`${btnPrimary} w-full`}
+                >
+                  Edit data
+                </button>
+              ) : (
                 <p className="text-[12px] leading-snug text-muted">
-                  Biodata sensitif (alamat, HP, data orang tua) hanya dapat dilihat wali kelas.
+                  Biodata sensitif (alamat, HP, data orang tua) hanya dapat dilihat dan diedit wali
+                  kelas.
                 </p>
               )}
             </div>
