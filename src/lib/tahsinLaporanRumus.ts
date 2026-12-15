@@ -240,16 +240,25 @@ export function susunLaporanSiswa(
     })
   }
 
-  const sesiHafalan = setoran.filter((r) => r.jenis !== 'tahsin')
+  // Iqro murni mengunci jenis ke 'tahsin' di Input Setoran — sesi itu tetap dihitung sebagai
+  // bimbingan/hafalan agar bagian «Menghapal» tidak kosong. Quran: hanya ziyadah + muroja'ah.
+  const sesiHafalan = iqro ? setoran : setoran.filter((r) => r.jenis !== 'tahsin')
   const ziyadahLulus = sesiHafalan.filter((r) => r.jenis === 'ziyadah' && r.statusHafalan === 'lulus').length
   const murojaah = sesiHafalan.filter((r) => r.jenis === 'murojaah').length
   const posisiTerakhir = setoran.length ? setoran[0].materi?.label || '-' : '-'
-  const logHafalan: ItemLog[] = sesiHafalan.map((r) => ({
-    tanggal: keMs(r.createdAt),
-    materi: r.materi?.label || '-',
-    meta: r.jenis === 'ziyadah' ? 'Ziyadah' : "Muroja'ah",
-    dot: r.statusHafalan === 'lulus' ? 'green' : 'red',
-  }))
+  // Urutan cetak: lama → baru (setoran masuk terbaru dulu; dibalik untuk riwayat perkembangan).
+  const logHafalan: ItemLog[] = [...sesiHafalan].reverse().map((r) => {
+    const status =
+      r.statusHafalan === 'lulus' ? 'Lulus' : r.statusHafalan === 'ulang' ? 'Perlu diulang' : ''
+    const jenisLabel =
+      r.jenis === 'ziyadah' ? 'Ziyadah' : r.jenis === 'murojaah' ? "Muroja'ah" : r.jenis === 'tahsin' ? 'Tahsin' : ''
+    return {
+      tanggal: keMs(r.createdAt),
+      materi: r.materi?.label || '-',
+      meta: [jenisLabel, status].filter(Boolean).join(' · '),
+      dot: r.statusHafalan === 'lulus' ? 'green' : r.statusHafalan === 'ulang' ? 'red' : 'gold',
+    }
+  })
 
   const terakhirMenulis = menulis[0]
   const logMenulis: ItemLog[] = menulis.map((r) => {

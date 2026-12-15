@@ -1,3 +1,14 @@
+## §Laporan.Tahsin.HafalanLengkap — semua entri hafalan di cetak (2026-12-15)
+
+1. **Bagian Menghapal** di cetak Laporan Tahsin-Tahfizh **wajib** menampilkan **seluruh** entri setoran hafalan pada rentang tanggal, tanpa potongan «…dan N entri lainnya».
+2. Pemanggilan `daftarLog` untuk hafalan memakai `maks = 0` (tanpa batas). Baca & Menulis boleh tetap `maks = 4`.
+3. **Iqro:** setoran `jenis === 'tahsin'` **ikut** dihitung di sesi/log hafalan (Input Setoran mengunci jenis ke tahsin untuk iqro murni). Jangan mengembalikan filter `jenis !== 'tahsin'` untuk siswa iqro — itu mengosongkan seluruh bagian Menghapal.
+4. **Quran:** tetap hanya `ziyadah` + `murojaah` (bukan tahsin).
+5. Urutan log hafalan di cetak: **lama → baru**. Meta memuat jenis + status (Lulus / Perlu diulang).
+6. Jangan memotong daftar hafalan demi «hemat halaman» tanpa opsi; orang tua membutuhkan riwayat lengkap.
+
+---
+
 ## §Peringkat-Leger — peringkat padat dari rata-rata, semua siswa ber-nilai (2026-12-12)
 
 1. **Dasar skor:** rata-rata mapel yang sudah terisi (`rata`), bukan total. Total tidak sebanding bila jumlah mapel terisi berbeda antar siswa.

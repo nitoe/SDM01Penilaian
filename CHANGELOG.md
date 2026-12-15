@@ -1,3 +1,34 @@
+## 2026-12-15 — Cetak Laporan Tahsin: semua entri hafalan ditampilkan
+
+### Latar
+- Bagian **2. Menghapal Al-Qur'an** di cetak Laporan Tahsin-Tahfizh hanya menampilkan maksimal **4** entri (`daftarLog` default `maks = 4`); sisanya diganti teks «…dan N entri lainnya».
+- Siswa jenjang **Iqro** (jenis setoran dikunci `tahsin`) tidak masuk filter `jenis !== 'tahsin'`, sehingga total sesi dan daftar hafalan selalu kosong.
+
+### Perubahan
+- `tahsinLaporanHtml.ts`: bagian hafalan memanggil `daftarLog(..., 0)` = **tanpa batas**; Baca & Menulis tetap default 4.
+- `tahsinLaporanRumus.ts`:
+  - Iqro: seluruh setoran dihitung sebagai sesi hafalan/bimbingan.
+  - Quran: tetap hanya ziyadah + muroja'ah.
+  - Log hafalan diurutkan **lama → baru**; meta menampilkan jenis + status (Lulus / Perlu diulang).
+
+### Tidak berubah
+- Query `getSetoranKelasPeriode`, filter rentang tanggal, target hafalan, bagian membaca & menulis, rules.
+
+### Berkas
+- `src/lib/tahsinLaporanHtml.ts`
+- `src/lib/tahsinLaporanRumus.ts`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja.
+
+### Uji cepat
+1. Siswa Al-Qur'an dengan >4 setoran ziyadah/muroja'ah pada rentang tanggal → cetak: **semua** baris tampil, tanpa «…dan N entri lainnya».
+2. Siswa Iqro dengan beberapa setoran tahsin → bagian Menghapal menampilkan Total Sesi > 0 dan daftar materi.
+3. Pratinjau iframe sama dengan hasil Cetak/PDF.
+
+---
+
 ## 2026-12-12 — Leger: peringkat padat dari rata-rata, siswa belum lengkap ikut ranking
 
 ### Latar

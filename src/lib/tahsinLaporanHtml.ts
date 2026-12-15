@@ -37,10 +37,16 @@ export function esc(s: unknown): string {
 const stat = (n: string | number, l: string) =>
   `<div class="lpr-stat"><span class="n">${esc(n)}</span><span class="l">${esc(l)}</span></div>`
 
+/**
+ * Daftar entri log di cetak laporan.
+ * `maks` default 4 untuk Baca & Menulis (hemat ruang A4).
+ * Bagian **hafalan** memanggil dengan `maks = 0` (= tanpa batas) agar semua setoran tampil.
+ */
 function daftarLog(log: ItemLog[], kosong: string, maks = 4): string {
   if (!log.length) return `<p class="lpr-kosong">${esc(kosong)}</p>`
-  const tampil = log.slice(0, maks)
-  const sisa = log.length - tampil.length
+  const tanpaBatas = !maks || maks <= 0
+  const tampil = tanpaBatas ? log : log.slice(0, maks)
+  const sisa = tanpaBatas ? 0 : log.length - tampil.length
   return `<ul class="lpr-log">${tampil
     .map(
       (i) =>
@@ -110,7 +116,7 @@ export function bangunHalamanTahsin(d: HalamanTahsin): string {
       : `${stat(l.hafalan.ziyadahLulus, 'Materi Baru Lulus')}${stat(l.hafalan.murojaah, "Sesi Muroja'ah")}`
   }</div>
   <p class="lpr-narasi">${esc(l.hafalan.narasi)}</p>
-  ${daftarLog(l.hafalan.log, 'Belum ada riwayat setoran hafalan pada periode ini.')}
+  ${daftarLog(l.hafalan.log, 'Belum ada riwayat setoran hafalan pada periode ini.', 0)}
 </div>
 
 ${target}
