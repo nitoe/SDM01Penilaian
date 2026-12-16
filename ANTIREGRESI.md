@@ -1,3 +1,12 @@
+## 2026-12-16 — getMapelList wajib menggabungkan MAPEL_BAWAAN
+
+1. **`getMapelList` tidak boleh hanya mengembalikan snapshot Firestore** bila koleksi `mapel` tidak kosong. Harus menggabungkan `MAPEL_BAWAAN` agar mapel kurikulum (Kemuhammadiyahan, Bahasa Arab, …) tetap ada di Leger, Rapor, Setup TP, meski dokumen master belum diunggah admin.
+2. Prioritas field: dokumen Firestore menimpa urutan/tingkatan yang **terisi**; `tingkatanBerlaku` **kosong** di Firestore diganti isi bawaan. Mapel custom di luar bawaan tetap ditampilkan.
+3. Jangan menghapus filter `mapelBerlakuDiTingkatan` di Leger/Rapor — Kemuhammadiyahan tetap hanya kelas 3–6.
+4. Regresi yang dicegah: kolom Leger Rapor wali kelas “hilang” untuk Kemuhammadiyahan padahal nilai sudah diinput guru bidang.
+
+---
+
 ## §DataSiswa.EditWali — edit data siswa oleh wali kelas (2026-12-15b)
 
 1. **Siapa yang boleh edit di UI `/data-siswa`:** hanya **wali kelas** kelas yang sedang difilter (`profile.waliKelas` berisi kelas itu). Guru bidang / Tahsin non-wali hanya baca.

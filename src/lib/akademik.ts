@@ -77,12 +77,48 @@ function dokumenKeMapel(id: string, data: Record<string, unknown>): Mapel {
 }
 
 export async function getMapelList(): Promise<Mapel[]> {
+  /**
+   * Gabungkan MAPEL_BAWAAN dengan koleksi Firestore `mapel`.
+   * Tanpa gabungan, mapel kurikulum yang belum diunggah admin (sering:
+   * Kemuhammadiyahan, Bahasa Arab, Koding…) hilang dari Leger/Rapor/Setup TP
+   * meskipun nilai & TP sudah ada di bawah nama resmi tersebut.
+   * - Bawaan selalu menjadi basis (tingkatanBerlaku & urutan default).
+   * - Dokumen Firestore menimpa field yang terisi (urutan, tingkatan non-kosong).
+   * - Mapel custom di Firestore (di luar bawaan) tetap ikut.
+   */
   try {
     const snap = await getDocs(collection(db, 'mapel'))
-    if (snap.empty) return MAPEL_BAWAAN.map((m) => ({ ...m, tingkatanBerlaku: [...(m.tingkatanBerlaku ?? [])] }))
-    return snap.docs
-      .map((d) => dokumenKeMapel(d.id, d.data() as Record<string, unknown>))
-      .sort((a, b) => (a.urutan ?? 0) - (b.urutan ?? 0) || a.nama.localeCompare(b.nama, 'id'))
+    const dariFs = new Map<string, Mapel>()
+    for (const d of snap.docs) {
+      const m = dokumenKeMapel(d.id, d.data() as Record<string, unknown>)
+      if (m.nama) dariFs.set(m.nama, m)
+    }
+    const out = new Map<string, Mapel>()
+    for (const b of MAPEL_BAWAAN) {
+      const fs = dariFs.get(b.nama)
+      if (fs) {
+        const tingkatan =
+          fs.tingkatanBerlaku && fs.tingkatanBerlaku.length
+            ? fs.tingkatanBerlaku
+            : [...(b.tingkatanBerlaku ?? [])]
+        out.set(b.nama, {
+          ...b,
+          ...fs,
+          nama: b.nama,
+          id: fs.id || b.id,
+          urutan: fs.urutan ?? b.urutan,
+          tingkatanBerlaku: tingkatan,
+        })
+      } else {
+        out.set(b.nama, { ...b, tingkatanBerlaku: [...(b.tingkatanBerlaku ?? [])] })
+      }
+    }
+    for (const [nama, m] of dariFs) {
+      if (!out.has(nama)) out.set(nama, m)
+    }
+    return [...out.values()].sort(
+      (a, b) => (a.urutan ?? 0) - (b.urutan ?? 0) || a.nama.localeCompare(b.nama, 'id'),
+    )
   } catch {
     return MAPEL_BAWAAN.map((m) => ({ ...m, tingkatanBerlaku: [...(m.tingkatanBerlaku ?? [])] }))
   }

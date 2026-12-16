@@ -1,3 +1,37 @@
+## 2026-12-16 — Leger/Rapor: mapel bawaan (Kemuhammadiyahan) selalu muncul
+
+### Latar
+- Akun **wali kelas** (mode Leger kelas, termasuk tab **Rapor**) tidak menampilkan nilai **Kemuhammadiyahan** (dan mapel bawaan lain yang sama nasibnya).
+- `getMapelList()` mengembalikan **hanya** dokumen koleksi Firestore `mapel`. Bila koleksi sudah terisi sebagian (unggah master tidak lengkap), mapel kurikulum di `MAPEL_BAWAAN` yang belum punya dokumen — sering **Kemuhammadiyahan**, **Bahasa Arab**, **Koding dan Kecerdasan Artifisial** — tidak masuk daftar.
+- Filter `mapelBerlakuDiTingkatan` di Leger/Rapor/Setup TP memakai daftar itu, sehingga kolom hilang meski TP & nilai sudah tersimpan di bawah nama resmi.
+- Mode mapel (guru bidang) juga terdampak jika master mapel tidak lengkap; wali yang dikonfirmasi adalah kasus utama.
+
+### Perubahan
+- `src/lib/akademik.ts` **`getMapelList`**: gabungkan `MAPEL_BAWAAN` + dokumen Firestore.
+  - Setiap mapel bawaan selalu ada (tingkatanBerlaku & urutan default dari kode).
+  - Dokumen Firestore menimpa urutan / tingkatan yang terisi; `tingkatanBerlaku` kosong di Firestore diganti bawaan.
+  - Mapel custom di Firestore (di luar bawaan) tetap ikut.
+- Tidak mengubah skema Firestore, rules, atau cara simpan nilai.
+
+### Tidak berubah
+- `tingkatanBerlaku` resmi: Kemuhammadiyahan & Bahasa Arab tetap kelas **3–6** (Fase A tidak memuat kolom tersebut — disengaja).
+- Alias IPAS/PJOK, rules `lihatMapelKelas` / wali, rumus leger rapor.
+
+### Berkas
+- `src/lib/akademik.ts`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- **Hosting saja** (`npm run deploy` / hosting). Tidak perlu rules/functions.
+
+### Uji cepat
+1. Pastikan di Firestore ada nilai_tp / nilai_sas untuk mapel `Kemuhammadiyahan` di kelas 3A (atau 4–6).
+2. Login wali kelas 3A → Leger → tab SLM / STS / SAS / **Rapor** → kolom **Kemuhammadiyahan** muncul dan angka terisi (bukan hanya “–”).
+3. Kelas 1–2: Kemuhammadiyahan tetap **tidak** muncul (filter tingkatan).
+4. Setup TP / Rapor cetak semester: daftar mapel memuat Kemuhammadiyahan untuk tingkatan 3–6.
+
+---
+
 ## 2026-12-15b — Edit data siswa oleh wali kelas
 
 ### Latar
