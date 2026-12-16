@@ -136,6 +136,20 @@ export function gabungPenugasanGuru(
 }
 
 /**
+ * Penugasan default guru kelas murni: semua nama mapel × setiap kelas wali.
+ * Dipakai Kelola Akun saat tugas «Guru Kelas» aktif tanpa «Guru Bidang Studi»,
+ * supaya `penugasanKelasMapel` terisi dan rules `tulisMapelKelas` mengizinkan input.
+ * Bila mapel tertentu diampu guru bidang, admin harus menghapus pasangan itu dari
+ * penugasan wali (atau centang Bidang Studi + isi baris secara eksplisit).
+ */
+export function penugasanDefaultGuruKelas(
+  waliKelas: string[],
+  namaMapel: string[],
+): { kelas: string; mapel: string }[] {
+  return gabungPenugasanGuru(waliKelas, namaMapel, [])
+}
+
+/**
  * Susun dokumen profil sekaligus field yang dibaca rules.
  * Peran yang tidak memakai sebuah tugas menyimpannya sebagai array kosong,
  * supaya akses lama tidak tertinggal saat peran diganti (ANTIREGRESI §7.4 / §12).

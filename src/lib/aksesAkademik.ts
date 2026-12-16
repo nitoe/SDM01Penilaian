@@ -52,7 +52,12 @@ export function aksesMapelTingkatan(akun: AkunAkses, mapel: Mapel[]): { mapel: s
   )
 }
 
-/** Mapel × kelas untuk input dan laporan nilai. Guru kelas mendapat setiap mapel di kelas yang diwalikan. */
+/**
+ * Mapel × kelas untuk baca/laporan (leger, rapor, setup TP, bobot).
+ * Guru kelas (wali) mendapat setiap mapel di kelas yang diwalikan — untuk melihat
+ * ringkasan, bukan untuk menulis nilai mapel yang diampu guru bidang.
+ * Untuk **input nilai** (SLM/STS/SAS) pakai `aksesMapelKelasInput`.
+ */
 export function aksesMapelKelas(akun: AkunAkses, mapel: Mapel[]): { mapel: string; kelas: string }[] {
   const out: { mapel: string; kelas: string }[] = []
   const kelasAdmin = isAdminRole(akun.role) ? [...SEMUA_KELAS] : []
@@ -99,17 +104,34 @@ export function aksesMapelAmpu(akun: AkunAkses, mapel: Mapel[]): { mapel: string
 }
 
 /**
+ * Mapel × kelas untuk **input nilai** (SLM / STS / SAS).
+ * - Admin: sama dengan `aksesMapelKelas` (semua, mode lihat di UI).
+ * - Guru: **hanya penugasan** (`aksesMapelAmpu`) — tidak otomatis semua mapel kelas wali.
+ *   Mapel yang diampu guru bidang tidak muncul di picker input guru kelas, selaras
+ *   rules `tulisMapelKelas` yang hanya memeriksa `penugasanKelasMapel`.
+ * Guru kelas yang juga mengampu mapel tertentu harus punya pasangan itu di `penugasan`
+ * (Kelola Akun mengisi otomatis semua mapel kelas bila tugas «Guru Kelas» tanpa bidang,
+ * atau baris penugasan eksplisit bila ada pembagian dengan guru bidang).
+ */
+export function aksesMapelKelasInput(akun: AkunAkses, mapel: Mapel[]): { mapel: string; kelas: string }[] {
+  if (isAdminRole(akun.role)) return aksesMapelKelas(akun, mapel)
+  return aksesMapelAmpu(akun, mapel)
+}
+
+/**
  * Nama mapel yang HARUS dipakai saat menulis `nilai_tp` / `nilai_sts` / `nilai_sas` /
  * `asesmen_cakupan`. Rules memeriksa string persis `kelas::mapel` di
  * `penugasanKelasMapel`. UI boleh menampilkan nama master (IPAS / PJOK / nama panjang);
  * tulis harus memakai string yang ada di penugasan user agar tidak kena
- * `permission-denied`. Wali kelas / admin boleh memakai nama UI apa adanya (rules
- * lewat cabang `waliKelas` / admin).
+ * `permission-denied`. Setelah 2026-12-16d, tulis nilai **hanya** lewat penugasan
+ * (cabang waliKelas dihapus dari `tulisMapelKelas`); fallback nama UI tetap ada untuk
+ * kompatibilitas tampilan, tetapi simpan akan ditolak rules bila string tidak ada di
+ * `penugasanKelasMapel`.
  *
  * Urutan:
  * 1. Cocok persis di penugasan kelas itu.
  * 2. Cocok lewat alias (`ekuivalenMapel`) di penugasan kelas itu → pakai string penugasan.
- * 3. Fallback: nama UI (untuk wali / admin / kasus tanpa penugasan).
+ * 3. Fallback: nama UI (hanya berguna jika penugasan memakai string yang sama).
  */
 export function mapelUntukTulis(akun: AkunAkses, mapelUI: string, kelas: string): string {
   const k = String(kelas || '').trim()

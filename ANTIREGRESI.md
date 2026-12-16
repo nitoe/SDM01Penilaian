@@ -1,3 +1,14 @@
+## §Nilai.AmpuPenugasan — tulis nilai hanya penugasan, bukan semua mapel wali (2026-12-16d)
+
+1. **`tulisMapelKelas` di firestore.rules** hanya `(kelas + '::' + mapel) in penugasanKelasMapel`. **Jangan** mengembalikan cabang `kelas in waliKelas` untuk tulis nilai — itu membuat guru kelas bisa menulis mapel guru bidang.
+2. **`lihatMapelKelas`** tetap mengizinkan wali kelas membaca semua mapel di kelasnya (leger, rapor, query nilai). Baca ≠ tulis.
+3. **UI input** (Nilai SLM / STS / SAS) memakai **`aksesMapelKelasInput`** (penugasan saja untuk guru), bukan `aksesMapelKelas`.
+4. **`aksesMapelKelas`** tetap untuk leger/laporan/setup TP/bobot (wali melihat ringkasan semua mapel).
+5. **Kelola Akun**: guru kelas murni → simpan mengisi `penugasan` = semua mapel × kelas wali (`penugasanDefaultGuruKelas`). Pembagian dengan guru bidang: cantumkan hanya mapel yang diampu di form penugasan; jangan biarkan mapel bidang tetap di penugasan wali.
+6. Setelah deploy rules, akun wali lama dengan `penugasan` kosong harus **disimpan ulang** sekali di Kelola Akun agar field turunan terisi.
+
+---
+
 ## 2026-12-16c — Laporan Tahsin: log Membaca tanpa potong 4
 
 1. Cetak bagian **Membaca Al-Qur'an** dan **Menghapal Al-Qur'an** memanggil `daftarLog(..., 0)` (= tanpa batas). Jangan mengembalikan default 4 untuk kedua bagian itu.

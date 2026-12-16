@@ -25,7 +25,7 @@ import {
 } from '../../lib/nilaiDraftCache'
 import { useUnsavedGuard } from '../../lib/useUnsavedGuard'
 import { getSiswaList } from '../../lib/tahsinData'
-import { aksesMapelKelas, mapelUntukTulis } from '../../lib/aksesAkademik'
+import { aksesMapelKelasInput, mapelUntukTulis } from '../../lib/aksesAkademik'
 import { isAdminRole, isGuruAkademikRole } from '../../lib/roles'
 import { usePeriodeAkademik } from '../../lib/usePeriodeAkademik'
 import {
@@ -130,7 +130,7 @@ export default function NilaiSlm({ profile }: { profile: AppUser }) {
   const admin = isAdminRole(profile.role)
   const [mapelMaster, setMapelMaster] = useState<Mapel[] | null>(null)
   const pilihan = useMemo(
-    () => (mapelMaster ? aksesMapelKelas(profile, mapelMaster) : []),
+    () => (mapelMaster ? aksesMapelKelasInput(profile, mapelMaster) : []),
     [profile, mapelMaster],
   )
   const berhak = pilihan.some((p) => p.mapel === mapel && p.kelas === kelas)

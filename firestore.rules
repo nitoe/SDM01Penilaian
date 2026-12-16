@@ -218,9 +218,13 @@ service cloud.firestore {
     //   penugasanKelasMapel = ["4A::Matematika", ...]   penugasanKelas = ["4A", ...]
     //   waliKelas           = ["4A", ...]
     // Field ini WAJIB sinkron dengan `penugasan` (lihat ANTIREGRESI §6).
-    // Guru kelas menulis nilai setiap mapel di kelas yang diwalikan.
-    // Guru bidang studi hanya pasangan kelas::mapel pada penugasannya.
-    // Admin boleh membaca, tidak boleh menulis (UI juga hanya mode lihat).
+    // TULIS nilai (nilai_tp / nilai_sts / nilai_sas / asesmen_cakupan): HANYA lewat
+    // penugasanKelasMapel. Guru kelas yang mengampu mapel tertentu harus punya
+    // pasangan kelas::mapel di penugasan (diisi Kelola Akun). Cabang waliKelas
+    // SENGAJA dihapus dari tulis agar mapel yang diampu guru bidang tidak bisa
+    // diinput ulang oleh guru kelas (ANTIREGRESI §Nilai.AmpuPenugasan).
+    // BACA: admin, pengampu (penugasan), atau wali kelas kelas tersebut (leger/rapor).
+    // Admin tidak boleh menulis (UI mode lihat).
     function daftarAda(field) {
       return field in myProfile() && myProfile()[field] is list;
     }
@@ -228,14 +232,17 @@ service cloud.firestore {
     function tulisMapelKelas(mapel, kelas) {
       return akunAktif()
         && myRole() in ['guru_akademik', 'guru']
-        && (
-          (daftarAda('penugasanKelasMapel') && (kelas + '::' + mapel) in myProfile().penugasanKelasMapel)
-          || (daftarAda('waliKelas') && kelas in myProfile().waliKelas)
-        );
+        && daftarAda('penugasanKelasMapel')
+        && (kelas + '::' + mapel) in myProfile().penugasanKelasMapel;
     }
 
     function lihatMapelKelas(mapel, kelas) {
-      return isAdmin() || tulisMapelKelas(mapel, kelas);
+      return isAdmin()
+        || tulisMapelKelas(mapel, kelas)
+        || (akunAktif()
+            && myRole() in ['guru_akademik', 'guru']
+            && daftarAda('waliKelas')
+            && kelas in myProfile().waliKelas);
     }
 
     function bolehWaliKelas(kelas) {

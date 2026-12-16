@@ -17,6 +17,7 @@ import {
   useToast,
 } from '../akademik/shared'
 import {
+  penugasanDefaultGuruKelas,
   ringkasTugas,
   roleDariTugas,
   tugasDariAkun,
@@ -51,8 +52,8 @@ type Saringan = 'semua' | 'guru_tahsin_tahfizh' | 'guru_akademik' | 'admin' | 'n
 
 const TUGAS_OPSI: { key: keyof TugasGuru; label: string; desk: string }[] = [
   { key: 'tahsin', label: 'Guru Tahsin-Tahfizh', desk: 'Mencatat setoran di kelas yang dipilih.' },
-  { key: 'guruKelas', label: 'Guru Kelas', desk: 'Wali kelas. Semua mapel di kelas itu, tanpa menu Tahsin.' },
-  { key: 'bidangStudi', label: 'Guru Bidang Studi', desk: 'Hanya mapel yang ditugaskan.' },
+  { key: 'guruKelas', label: 'Guru Kelas', desk: 'Wali kelas. Input nilai hanya mapel yang tercantum di penugasan (otomatis semua mapel kelas bila tanpa bidang studi).' },
+  { key: 'bidangStudi', label: 'Guru Bidang Studi', desk: 'Hanya mapel yang ditugaskan. Mapel ini tidak boleh diinput guru kelas lain.' },
 ]
 
 const SARINGAN: { id: Saringan; label: string }[] = [
@@ -130,7 +131,9 @@ function EditorPenugasan({
         </button>
       </div>
       <p className="mb-2 text-[11.5px] leading-snug text-muted">
-        Hanya mapel yang diampu guru ini. Setiap baris adalah satu kelas dan satu mapel.
+        Hanya mapel yang diampu guru ini (sumber izin input nilai). Setiap baris = satu kelas + satu mapel.
+        Jika guru ini juga wali kelas, cantumkan mapel yang tetap diampunya di kelas wali; mapel yang
+        diserahkan ke guru bidang lain jangan dicantumkan di sini.
       </p>
       {rows.length === 0 ? (
         <p className="rounded-lg border border-dashed border-border px-3 py-3 text-[12px] text-muted">
@@ -327,12 +330,43 @@ export default function KelolaAkun({ profile }: Props) {
       showToast('Pilih minimal satu tugas guru.', true)
       return
     }
+    // Penugasan = sumber tulis nilai (rules tulisMapelKelas).
+    // - Bidang studi: baris form (boleh mencakup kelas wali bila guru kelas juga mengampu mapel tertentu).
+    // - Guru kelas murni (tanpa bidang): otomatis semua mapel master × kelas wali.
+    // - Keduanya: form penugasan saja (admin mencantumkan mapel yang diampu di kelas wali + di luar).
+    let penugasanSiap: { kelas: string; mapel: string }[] = []
+    if (!sebagaiAdmin) {
+      if (tugas.bidangStudi) {
+        penugasanSiap = form.penugasan
+      } else if (tugas.guruKelas) {
+        const namaMapel = (mapel.length ? mapel : []).map((m) => m.nama)
+        const daftar =
+          namaMapel.length > 0
+            ? namaMapel
+            : [
+                'Al-Islam',
+                'Pendidikan Pancasila',
+                'Bahasa Indonesia',
+                'Matematika',
+                'IPAS',
+                'Seni Budaya',
+                'PJOK',
+                'Bahasa Inggris',
+                'Informatika',
+                'Koding dan Kecerdasan Artifisial',
+                'Bahasa Sunda',
+                'Bahasa Arab',
+                'Kemuhammadiyahan',
+              ]
+        penugasanSiap = penugasanDefaultGuruKelas(form.waliKelas, daftar)
+      }
+    }
     const inputSiap: InputAkunGuru & { password: string } = {
       ...form,
       role: sebagaiAdmin ? 'admin' : roleDariTugas(tugas),
       kelasAmpu: !sebagaiAdmin && tugas.tahsin ? form.kelasAmpu : [],
       waliKelas: !sebagaiAdmin && tugas.guruKelas ? form.waliKelas : [],
-      penugasan: !sebagaiAdmin && tugas.bidangStudi ? form.penugasan : [],
+      penugasan: penugasanSiap,
     }
     const galat = validasiAkun(inputSiap, {
       baru: !editing,

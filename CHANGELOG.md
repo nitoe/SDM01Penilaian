@@ -1,3 +1,50 @@
+## 2026-12-16d — Input nilai hanya mapel yang diampu (guru kelas vs guru bidang)
+
+### Latar
+- Rules `tulisMapelKelas` mengizinkan **wali kelas** menulis nilai **semua** mapel di kelasnya (`waliKelas` OR penugasan).
+- UI `aksesMapelKelas` juga membuka semua mapel kelas wali di picker Nilai SLM/STS/SAS.
+- Akibatnya guru kelas bisa mengisi mapel yang sudah diampu guru bidang studi, mengaburkan tanggung jawab dan menambah beban wali.
+
+### Perubahan
+1. **`firestore.rules`**
+   - `tulisMapelKelas`: **hanya** `penugasanKelasMapel` (cabang `waliKelas` dihapus).
+   - `lihatMapelKelas`: admin **atau** penugasan **atau** wali kelas (baca leger/rapor tetap penuh).
+2. **`aksesAkademik.ts`**
+   - Fungsi baru **`aksesMapelKelasInput`**: admin = semua; guru = hanya penugasan (`aksesMapelAmpu`).
+   - `aksesMapelKelas` tetap untuk leger/laporan/setup (wali melihat semua mapel).
+3. **`NilaiSlm.tsx` / `NilaiStsSas.tsx`**: picker & hak buka memakai `aksesMapelKelasInput`.
+4. **`akunGuru.ts`**: `penugasanDefaultGuruKelas` — semua mapel × kelas wali.
+5. **`KelolaAkun.tsx`**: guru kelas murni (tanpa bidang) saat simpan mengisi `penugasan` otomatis dengan semua mapel master di kelas wali, agar input tidak kosong setelah rules baru. Bila ada pembagian dengan guru bidang, centang Bidang Studi dan cantumkan hanya mapel yang diampu (jangan cantumkan mapel yang diserahkan ke bidang).
+
+### Tidak berubah
+- Leger/rapor wali (baca semua mapel kelas).
+- Setup TP / Bobot (masih `aksesMapelKelas`).
+- Alias mapel tulis (`mapelUntukTulis`), rumus nilai.
+
+### Migrasi akun lama
+- Akun **guru kelas murni** yang `penugasan` masih kosong: buka **Kelola Akun** → edit → **Simpan** sekali (tanpa ubah apa pun) agar penugasan terisi otomatis.
+- Akun yang sudah punya guru bidang untuk mapel tertentu: pastikan pasangan `kelas::mapel` itu **tidak** ada di penugasan wali (hapus baris atau jangan auto-default dengan mencentang Bidang Studi + daftar eksplisit).
+
+### Berkas
+- `firestore.rules`
+- `src/lib/aksesAkademik.ts`
+- `src/lib/akunGuru.ts`
+- `src/pages/admin/KelolaAkun.tsx`
+- `src/pages/akademik/NilaiSlm.tsx`
+- `src/pages/akademik/NilaiStsSas.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- **Rules** + Hosting (`npm run deploy:rules` lalu hosting).
+
+### Uji cepat
+1. Guru bidang PJOK kelas 4A: input SLM/STS/SAS PJOK tetap berhasil.
+2. Wali 4A **tanpa** penugasan PJOK: picker input **tidak** menampilkan PJOK; URL paksa → ditolak UI; simpan (devtools) → permission-denied.
+3. Wali 4A murni setelah Simpan ulang di Kelola Akun: semua mapel (kecuali yang sengaja dihapus dari penugasan) bisa diinput.
+4. Leger mode kelas wali: kolom semua mapel tetap tampil (baca).
+
+---
+
 ## 2026-12-16c — Laporan Tahsin: seluruh entri Membaca Al-Qur'an
 
 ### Latar
