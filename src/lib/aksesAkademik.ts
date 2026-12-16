@@ -5,7 +5,20 @@ import { mapelBerlakuDiTingkatan, tingkatanDariKelas } from './akademikRumus.ts'
 import { ekuivalenMapel } from './tpImport.ts'
 import { isAdminRole } from './roles.ts'
 
-type AkunAkses = Pick<AppUser, 'role' | 'waliKelas' | 'penugasan'>
+type AkunAkses = Pick<AppUser, 'role' | 'waliKelas' | 'penugasan' | 'email' | 'uid'>
+
+/** Akun pemilik (boleh input semua mapel kelas wali, selaras rules). */
+const EMAIL_PENGECUALIAN_INPUT = 'arif.azwar79@gmail.com'
+const UID_PENGECUALIAN_INPUT = 'v4fQXsqCzYUtHrqcDM0u48sxIfn1'
+
+/** true bila akun adalah pemilik yang dikecualikan dari pembatasan input mapel bidang. */
+export function adalahPengecualianInputNilai(akun: Pick<AppUser, 'email' | 'uid'> | null | undefined): boolean {
+  if (!akun) return false
+  const email = (akun.email ?? '').trim().toLowerCase()
+  if (email === EMAIL_PENGECUALIAN_INPUT) return true
+  if ((akun.uid ?? '').trim() === UID_PENGECUALIAN_INPUT) return true
+  return false
+}
 
 const TINGKAT = ['1', '2', '3', '4', '5', '6']
 
@@ -109,12 +122,16 @@ export function aksesMapelAmpu(akun: AkunAkses, mapel: Mapel[]): { mapel: string
  * - Guru: **hanya penugasan** (`aksesMapelAmpu`) — tidak otomatis semua mapel kelas wali.
  *   Mapel yang diampu guru bidang tidak muncul di picker input guru kelas, selaras
  *   rules `tulisMapelKelas` yang hanya memeriksa `penugasanKelasMapel`.
+ * - Pengecualian: `arif.azwar79@gmail.com` (UID pemilik) memakai `aksesMapelKelas`
+ *   penuh di kelas wali — sama dengan cabang pengecualian di `tulisMapelKelas` rules.
  * Guru kelas yang juga mengampu mapel tertentu harus punya pasangan itu di `penugasan`
  * (Kelola Akun mengisi otomatis semua mapel kelas bila tugas «Guru Kelas» tanpa bidang,
  * atau baris penugasan eksplisit bila ada pembagian dengan guru bidang).
  */
 export function aksesMapelKelasInput(akun: AkunAkses, mapel: Mapel[]): { mapel: string; kelas: string }[] {
   if (isAdminRole(akun.role)) return aksesMapelKelas(akun, mapel)
+  // Pengecualian pemilik: boleh input semua mapel di kelas wali (seperti perilaku lama).
+  if (adalahPengecualianInputNilai(akun)) return aksesMapelKelas(akun, mapel)
   return aksesMapelAmpu(akun, mapel)
 }
 

@@ -1,3 +1,13 @@
+## §Nilai.AmpuPenugasan.Pengecualian — arif.azwar79@gmail.com (2026-12-16e)
+
+1. Akun **UID `v4fQXsqCzYUtHrqcDM0u48sxIfn1`** / email **`arif.azwar79@gmail.com`** dikecualikan: boleh tulis semua mapel di `waliKelas` meskipun tidak ada di `penugasanKelasMapel`.
+2. UI: `adalahPengecualianInputNilai` + `aksesMapelKelasInput` → `aksesMapelKelas` penuh.
+3. Rules: `adalahPengecualianInputNilai()` (UID Auth, token.email, atau users.email) di cabang `tulisMapelKelas`.
+4. **Jangan** memperluas pengecualian ke email/UID lain tanpa keputusan eksplisit. Guru lain tetap hanya penugasan.
+5. Tetap hormati poin §Nilai.AmpuPenugasan untuk akun non-pengecualian.
+
+---
+
 ## §Nilai.AmpuPenugasan — tulis nilai hanya penugasan, bukan semua mapel wali (2026-12-16d)
 
 1. **`tulisMapelKelas` di firestore.rules** hanya `(kelas + '::' + mapel) in penugasanKelasMapel`. **Jangan** mengembalikan cabang `kelas in waliKelas` untuk tulis nilai — itu membuat guru kelas bisa menulis mapel guru bidang.

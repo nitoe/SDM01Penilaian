@@ -1,3 +1,31 @@
+## 2026-12-16e — Pengecualian input nilai: arif.azwar79@gmail.com
+
+### Latar
+- Setelah 2026-12-16d, tulis nilai hanya lewat `penugasanKelasMapel`; guru kelas tidak bisa menginput mapel guru bidang.
+- Pemilik sistem (`arif.azwar79@gmail.com` / UID `v4fQXsqCzYUtHrqcDM0u48sxIfn1`) perlu tetap bisa menginput semua mapel di kelas wali (uji & operasional).
+
+### Perubahan
+- `firestore.rules`: fungsi `adalahPengecualianInputNilai()`; cabang `tulisMapelKelas` mengizinkan wali kelas **hanya** untuk akun pengecualian.
+- `aksesAkademik.ts`: `adalahPengecualianInputNilai` + `aksesMapelKelasInput` memakai `aksesMapelKelas` penuh untuk akun itu.
+
+### Tidak berubah
+- Guru lain tetap terikat penugasan saja.
+- Leger/baca wali umum tidak berubah.
+
+### Berkas
+- `firestore.rules`
+- `src/lib/aksesAkademik.ts`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- **Rules** + Hosting.
+
+### Uji cepat
+1. Login `arif.azwar79@gmail.com` sebagai wali → picker SLM menampilkan semua mapel kelas → simpan OK.
+2. Akun wali lain tanpa penugasan mapel bidang → mapel bidang tidak muncul / simpan ditolak.
+
+---
+
 ## 2026-12-16d — Input nilai hanya mapel yang diampu (guru kelas vs guru bidang)
 
 ### Latar

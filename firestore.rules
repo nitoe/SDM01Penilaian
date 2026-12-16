@@ -218,22 +218,42 @@ service cloud.firestore {
     //   penugasanKelasMapel = ["4A::Matematika", ...]   penugasanKelas = ["4A", ...]
     //   waliKelas           = ["4A", ...]
     // Field ini WAJIB sinkron dengan `penugasan` (lihat ANTIREGRESI §6).
-    // TULIS nilai (nilai_tp / nilai_sts / nilai_sas / asesmen_cakupan): HANYA lewat
+    // TULIS nilai (nilai_tp / nilai_sts / nilai_sas / asesmen_cakupan): lewat
     // penugasanKelasMapel. Guru kelas yang mengampu mapel tertentu harus punya
     // pasangan kelas::mapel di penugasan (diisi Kelola Akun). Cabang waliKelas
-    // SENGAJA dihapus dari tulis agar mapel yang diampu guru bidang tidak bisa
+    // umum SENGAJA dihapus dari tulis agar mapel yang diampu guru bidang tidak
     // diinput ulang oleh guru kelas (ANTIREGRESI §Nilai.AmpuPenugasan).
+    // Pengecualian: arif.azwar79@gmail.com / UID pemilik — boleh tulis semua mapel
+    // di kelas yang diwalikan (uji & operasional pemilik).
     // BACA: admin, pengampu (penugasan), atau wali kelas kelas tersebut (leger/rapor).
     // Admin tidak boleh menulis (UI mode lihat).
     function daftarAda(field) {
       return field in myProfile() && myProfile()[field] is list;
     }
 
+    // Pengecualian pemilik (arif.azwar79@gmail.com): boleh tulis semua mapel di kelas wali.
+    // Token email Auth + field users.email + UID — salah satu cukup (ANTIREGRESI §Nilai.AmpuPenugasan).
+    function adalahPengecualianInputNilai() {
+      return request.auth != null && (
+        request.auth.uid == 'v4fQXsqCzYUtHrqcDM0u48sxIfn1'
+        || (request.auth.token.email is string
+            && request.auth.token.email.lower() == 'arif.azwar79@gmail.com')
+        || (akunAktif()
+            && 'email' in myProfile()
+            && myProfile().email is string
+            && myProfile().email.lower() == 'arif.azwar79@gmail.com')
+      );
+    }
+
     function tulisMapelKelas(mapel, kelas) {
       return akunAktif()
         && myRole() in ['guru_akademik', 'guru']
-        && daftarAda('penugasanKelasMapel')
-        && (kelas + '::' + mapel) in myProfile().penugasanKelasMapel;
+        && (
+          (daftarAda('penugasanKelasMapel') && (kelas + '::' + mapel) in myProfile().penugasanKelasMapel)
+          || (adalahPengecualianInputNilai()
+              && daftarAda('waliKelas')
+              && kelas in myProfile().waliKelas)
+        );
     }
 
     function lihatMapelKelas(mapel, kelas) {
