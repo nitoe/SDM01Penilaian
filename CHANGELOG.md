@@ -1,3 +1,39 @@
+## 2026-12-16b — Rapor/Leger: deduplikasi alias mapel (PJOK / IPAS)
+
+### Latar
+- Cetak rapor menampilkan **dua baris** untuk mapel yang sama, misalnya:
+  - «Pendidikan Jasmani, Olahraga, dan Kesehatan» (nilai 93)
+  - «PJOK» (nilai 93)
+- Sama untuk IPAS ↔ nama panjang. Nilai identik karena baca multi-alias sudah menggabungkan dokumen nilai, tetapi **daftar mapel** dari `getMapelList` masih memuat kedua nama sebagai entri terpisah.
+- Penyebab: koleksi Firestore `mapel` berisi dokumen nama panjang (sering dari unggah/master lama atau penugasan), dan loop «mapel custom FS» di `getMapelList` menambahkannya tanpa mengecek `ekuivalenMapel` / `MAPEL_ALIAS_GROUPS`.
+- Perbaikan baca multi-nama untuk guru bidang (agar bisa simpan/baca nilai di bawah string penugasan) **tetap** — regresi hanya pada daftar tampilan.
+
+### Perubahan
+- `src/lib/akademik.ts` **`getMapelList`**:
+  1. Untuk setiap `MAPEL_BAWAAN`, cari dokumen FS yang **nama resminya atau alias-nya** cocok; metadata (urutan/tingkatan) diambil dari situ, tetapi **`nama` / `id` tampilan dipaksa nama resmi** (PJOK, IPAS, …).
+  2. Dokumen FS yang merupakan alias nama resmi **tidak** ditambahkan sebagai baris kedua.
+  3. Mapel custom di luar kelompok alias tetap ditampilkan.
+- Tidak mengubah: `aliasNamaMapel` / `selesaikanAlias` (baca nilai+TP), `mapelUntukTulis` (tulis pakai string penugasan), rules, rumus nilai.
+
+### Tidak berubah
+- Guru PJOK dengan penugasan nama panjang tetap bisa menyimpan dan membaca nilai.
+- Leger/Rapor/Setup memakai daftar yang sama → satu kolom/baris per mapel kanonik.
+
+### Berkas
+- `src/lib/akademik.ts`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- **Hosting saja**.
+
+### Uji cepat
+1. Cetak rapor semester kelas yang punya nilai PJOK → hanya **satu** baris «PJOK» (bukan ganda dengan nama panjang).
+2. Leger tab Rapor: satu kolom PJOK; angka sama seperti sebelum perbaikan.
+3. Login guru bidang penugasan «Pendidikan Jasmani, Olahraga, dan Kesehatan» → input nilai SLM/STS/SAS masih berhasil (permission + alias baca).
+4. IPAS: tidak dobel dengan «Ilmu Pengetahuan Alam dan Sosial».
+
+---
+
 ## 2026-12-16 — Leger/Rapor: mapel bawaan (Kemuhammadiyahan) selalu muncul
 
 ### Latar

@@ -1,3 +1,13 @@
+## 2026-12-16b — getMapelList dedup alias (PJOK / IPAS) — satu baris tampilan
+
+1. **`getMapelList` wajib menggabungkan alias** (`ekuivalenMapel` / `MAPEL_ALIAS_GROUPS` / `normalisasiMapel`): PJOK dan «Pendidikan Jasmani, Olahraga, dan Kesehatan» (serta IPAS ↔ nama panjang, Pendidikan Pancasila ↔ PPKn, Seni Budaya ↔ SBdP) **tidak boleh** muncul sebagai dua entri.
+2. Nama tampilan untuk mapel bawaan selalu **nama resmi** `MAPEL_BAWAAN` (PJOK, IPAS, …), meski dokumen Firestore hanya menyimpan nama panjang.
+3. **Jangan** menghapus baca multi-nama (`aliasNamaMapel` + `selesaikanAlias`) di `getTPList` / `getNilaiTPKelas` / `getNilaiAsesmenKelas` / `getCakupanTP` — itu yang membuat guru bidang dengan penugasan nama panjang tetap bisa baca/tulis nilai (ANTIREGRESI §30 / §Nilai.MapelTulis).
+4. **Jangan** memaksa `mapelUntukTulis` ke nama resmi: tulis tetap string penugasan agar rules `penugasanKelasMapel` lolos.
+5. Regresi yang dicegah: rapor/leger menampilkan dua baris PJOK dengan nilai sama setelah perbaikan alias baca.
+
+---
+
 ## 2026-12-16 — getMapelList wajib menggabungkan MAPEL_BAWAAN
 
 1. **`getMapelList` tidak boleh hanya mengembalikan snapshot Firestore** bila koleksi `mapel` tidak kosong. Harus menggabungkan `MAPEL_BAWAAN` agar mapel kurikulum (Kemuhammadiyahan, Bahasa Arab, …) tetap ada di Leger, Rapor, Setup TP, meski dokumen master belum diunggah admin.

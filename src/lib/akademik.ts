@@ -15,7 +15,7 @@ import {
 } from 'firebase/firestore'
 import { auth, db } from './firebase'
 import { bobotSlmSasEfektif, faseDariTingkatan, LEVEL_RANGE_DEFAULT, tingkatanDariKelas } from './akademikRumus'
-import { aliasNamaMapel } from './tpImport'
+import { aliasNamaMapel, ekuivalenMapel, normalisasiMapel } from './tpImport'
 import { adalahSeniBudaya, normalisasiDisiplinSeni } from './disiplinSeniRumus'
 import { MAPEL_BAWAAN } from './mapelBawaan'
 import type {
@@ -82,9 +82,15 @@ export async function getMapelList(): Promise<Mapel[]> {
    * Tanpa gabungan, mapel kurikulum yang belum diunggah admin (sering:
    * Kemuhammadiyahan, Bahasa Arab, Koding…) hilang dari Leger/Rapor/Setup TP
    * meskipun nilai & TP sudah ada di bawah nama resmi tersebut.
-   * - Bawaan selalu menjadi basis (tingkatanBerlaku & urutan default).
+   * - Bawaan selalu menjadi basis (nama resmi, tingkatanBerlaku, urutan).
    * - Dokumen Firestore menimpa field yang terisi (urutan, tingkatan non-kosong).
-   * - Mapel custom di Firestore (di luar bawaan) tetap ikut.
+   * - **Alias digabung** (PJOK ↔ «Pendidikan Jasmani…», IPAS ↔ nama panjang, dst.):
+   *   hanya satu baris per mapel kanonik. Tanpa ini rapor/leger menampilkan dua baris
+   *   untuk mapel yang sama bila master Firestore menyimpan nama panjang di samping
+   *   nama resmi (regresi setelah baca multi-nama untuk penugasan guru bidang).
+   * - Mapel custom di Firestore yang BUKAN alias bawaan tetap ikut.
+   * Baca nilai/TP tetap lewat `aliasNamaMapel` (multi-query); tulis tetap memakai
+   * string penugasan (`mapelUntukTulis`) — tidak diubah di sini.
    */
   try {
     const snap = await getDocs(collection(db, 'mapel'))
@@ -93,9 +99,20 @@ export async function getMapelList(): Promise<Mapel[]> {
       const m = dokumenKeMapel(d.id, d.data() as Record<string, unknown>)
       if (m.nama) dariFs.set(m.nama, m)
     }
+
+    /** Cari dokumen FS yang nama-nya ekuivalen dengan nama resmi bawaan. */
+    function fsUntukBawaan(namaResmi: string): Mapel | undefined {
+      const exact = dariFs.get(namaResmi)
+      if (exact) return exact
+      for (const [nama, m] of dariFs) {
+        if (ekuivalenMapel(nama, namaResmi)) return m
+      }
+      return undefined
+    }
+
     const out = new Map<string, Mapel>()
     for (const b of MAPEL_BAWAAN) {
-      const fs = dariFs.get(b.nama)
+      const fs = fsUntukBawaan(b.nama)
       if (fs) {
         const tingkatan =
           fs.tingkatanBerlaku && fs.tingkatanBerlaku.length
@@ -104,8 +121,9 @@ export async function getMapelList(): Promise<Mapel[]> {
         out.set(b.nama, {
           ...b,
           ...fs,
+          // Paksa nama + id tampilan = nama resmi (bukan nama panjang di FS)
           nama: b.nama,
-          id: fs.id || b.id,
+          id: b.nama,
           urutan: fs.urutan ?? b.urutan,
           tingkatanBerlaku: tingkatan,
         })
@@ -113,9 +131,16 @@ export async function getMapelList(): Promise<Mapel[]> {
         out.set(b.nama, { ...b, tingkatanBerlaku: [...(b.tingkatanBerlaku ?? [])] })
       }
     }
+
+    // Mapel custom FS: skip jika alias dari yang sudah ada di out
     for (const [nama, m] of dariFs) {
-      if (!out.has(nama)) out.set(nama, m)
+      if (out.has(nama)) continue
+      const kanonik = normalisasiMapel(nama)
+      if (kanonik && out.has(kanonik)) continue
+      if ([...out.keys()].some((k) => ekuivalenMapel(k, nama))) continue
+      out.set(nama, m)
     }
+
     return [...out.values()].sort(
       (a, b) => (a.urutan ?? 0) - (b.urutan ?? 0) || a.nama.localeCompare(b.nama, 'id'),
     )
