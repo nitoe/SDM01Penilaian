@@ -1,3 +1,27 @@
+## 2026-12-16c — Laporan Tahsin: seluruh entri Membaca Al-Qur'an
+
+### Latar
+- Bagian **1. Membaca Al-Qur'an** di cetak Laporan Tahsin-Tahfizh memotong daftar sesi ke **maksimal 4** (`daftarLog` default), sisanya diganti «…dan N entri lainnya».
+- Bagian **2. Menghapal** sudah tanpa batas sejak 2026-12-15; Membaca belum diselaraskan.
+- Data di `tahsinLaporanRumus` sudah lengkap; potongan hanya di HTML cetak.
+
+### Perubahan
+- `tahsinLaporanHtml.ts`: panggilan `daftarLog` untuk `l.membaca.log` memakai `maks = 0` (tanpa batas), sama seperti hafalan.
+- Menulis tetap default 4 (hemat ruang A4).
+
+### Berkas
+- `src/lib/tahsinLaporanHtml.ts`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja.
+
+### Uji cepat
+1. Siswa dengan >4 sesi Baca & Tandai pada periode laporan → cetak menampilkan **semua** baris log membaca, tanpa «…dan N entri lainnya».
+2. Hafalan tetap penuh; menulis tetap maksimal 4 + ringkasan bila lebih.
+
+---
+
 ## 2026-12-16b — Rapor/Leger: deduplikasi alias mapel (PJOK / IPAS)
 
 ### Latar

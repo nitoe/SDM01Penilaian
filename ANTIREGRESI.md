@@ -1,3 +1,11 @@
+## 2026-12-16c — Laporan Tahsin: log Membaca tanpa potong 4
+
+1. Cetak bagian **Membaca Al-Qur'an** dan **Menghapal Al-Qur'an** memanggil `daftarLog(..., 0)` (= tanpa batas). Jangan mengembalikan default 4 untuk kedua bagian itu.
+2. Bagian **Menulis** boleh tetap `maks` default 4.
+3. Jangan memotong `logMembaca` di `tahsinLaporanRumus` — potongan hanya di lapisan HTML bila sengaja dibatasi.
+
+---
+
 ## 2026-12-16b — getMapelList dedup alias (PJOK / IPAS) — satu baris tampilan
 
 1. **`getMapelList` wajib menggabungkan alias** (`ekuivalenMapel` / `MAPEL_ALIAS_GROUPS` / `normalisasiMapel`): PJOK dan «Pendidikan Jasmani, Olahraga, dan Kesehatan» (serta IPAS ↔ nama panjang, Pendidikan Pancasila ↔ PPKn, Seni Budaya ↔ SBdP) **tidak boleh** muncul sebagai dua entri.

@@ -39,8 +39,9 @@ const stat = (n: string | number, l: string) =>
 
 /**
  * Daftar entri log di cetak laporan.
- * `maks` default 4 untuk Baca & Menulis (hemat ruang A4).
- * Bagian **hafalan** memanggil dengan `maks = 0` (= tanpa batas) agar semua setoran tampil.
+ * `maks` default 4 (hemat ruang A4) — dipakai **Menulis**.
+ * Bagian **Membaca Al-Qur'an** dan **Menghapal Al-Qur'an** memanggil `maks = 0`
+ * (= tanpa batas) agar seluruh sesi/setoran pada periode laporan tampil.
  */
 function daftarLog(log: ItemLog[], kosong: string, maks = 4): string {
   if (!log.length) return `<p class="lpr-kosong">${esc(kosong)}</p>`
@@ -105,7 +106,7 @@ export function bangunHalamanTahsin(d: HalamanTahsin): string {
       : ''
   }
   <p class="lpr-narasi">${esc(l.membaca.narasi)}</p>
-  ${daftarLog(l.membaca.log, 'Belum ada sesi dengan data Baca & Tandai pada periode ini.')}
+  ${daftarLog(l.membaca.log, 'Belum ada sesi dengan data Baca & Tandai pada periode ini.', 0)}
 </div>
 
 <div class="lpr-section">
