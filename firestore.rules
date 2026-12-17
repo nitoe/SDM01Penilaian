@@ -1246,14 +1246,11 @@ match /g7kaih/{id} {
 
 
     // ############################################################################
-    // ##  REPO: nitoe/lms — helper akses (termasuk ruang TKA kelas 6)
-    // ##  TKA (Tes Kemampuan Akademik) dikelola sebagai RUANG KHUSUS di pipeline kuis LMS:
-    // ##  kelas 6A/6B/6C × mapel «TKA Matematika» / «TKA Bahasa Indonesia». Tidak ada koleksi
-    // ##  baru; bank soal = lms_paket_soal, kuis = lms_kuis, hasil = lms_jawaban.
-    // ##    tkaEmailKhusus  = akun arif.azwar79@gmail.com (wali kelas 5A; pengecualian untuk uji
-    // ##                      sistem; boleh di semua kelas 6)
-    // ##    tkaWaliKelas6Any = wali 6A atau 6B (bank bersama kelas kanonik «6»)
-    // ##  Harus sama dengan src/lib/tkaAkses.ts di repo LMS (ubah keduanya bersamaan).
+    // ##  REPO: nitoe/lms — helper akses (ruang TKA + Ujian Sekolah kelas 6)
+    // ##  TKA: mapel «TKA …» · bank kelas «6» · wali 6A/6B + email khusus.
+    // ##  Ujian Sekolah (US): mapel «US …» · bank kelas «6» · wali 6A/6B + email khusus.
+    // ##  Tidak ada koleksi baru; bank = lms_paket_soal / lms_materi, kuis = lms_kuis,
+    // ##  praktik = lms_tugas. Harus selaras src/lib/tkaAkses.ts & ujianSekolahAkses.ts.
     // ##  lmsTulisMapelKelas / lmsLihatMapelKelas HANYA dipakai koleksi lms_*; helper bersama
     // ##  tulisMapelKelas / lihatMapelKelas (dipakai Penilaian) sengaja TIDAK diubah.
     // ############################################################################
@@ -1297,12 +1294,56 @@ match /g7kaih/{id} {
         && (tkaEmailKhusus() || tkaWaliKelas6Any());
     }
 
+    // ---- Ujian Sekolah (US) — selaras src/lib/ujianSekolahAkses.ts (ANTIREGRESI §Us.Rules) ----
+    // Email khusus sama dengan TKA. Wali 6A/6B kelola bank bersama kelas «6».
+    function usEmailKhusus() {
+      return akunAktif()
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'arif.azwar79@gmail.com';
+    }
+
+    function usKelas6(kelas) {
+      return kelas in ['6', '6A', '6B'];
+    }
+
+    function usWaliKelas6Any() {
+      return akunAktif()
+        && myRole() in ['guru', 'guru_akademik']
+        && daftarAda('waliKelas')
+        && myProfile().waliKelas.hasAny(['6A', '6B']);
+    }
+
+    // Daftar mapel harus sama dengan MAPEL_US di ujianSekolahAkses.ts.
+    function mapelUs(mapel) {
+      return mapel in [
+        'US Al-Islam',
+        'US Pendidikan Pancasila',
+        'US Bahasa Indonesia',
+        'US Matematika',
+        'US IPAS',
+        'US Seni Budaya',
+        'US PJOK',
+        'US Bahasa Inggris',
+        'US Informatika',
+        'US Koding dan Kecerdasan Artifisial',
+        'US Bahasa Sunda',
+        'US Bahasa Arab',
+        'US Kemuhammadiyahan'
+      ];
+    }
+
+    function ruangUs(mapel, kelas) {
+      return mapelUs(mapel)
+        && usKelas6(kelas)
+        && (usEmailKhusus() || usWaliKelas6Any());
+    }
+
     function lmsTulisMapelKelas(mapel, kelas) {
-      return tulisMapelKelas(mapel, kelas) || ruangTka(mapel, kelas);
+      return tulisMapelKelas(mapel, kelas) || ruangTka(mapel, kelas) || ruangUs(mapel, kelas);
     }
 
     function lmsLihatMapelKelas(mapel, kelas) {
-      return lihatMapelKelas(mapel, kelas) || ruangTka(mapel, kelas);
+      return lihatMapelKelas(mapel, kelas) || ruangTka(mapel, kelas) || ruangUs(mapel, kelas);
     }
 
 
