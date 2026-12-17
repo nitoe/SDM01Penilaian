@@ -43,7 +43,15 @@ function nilaiSatuSoal(soal, jawabanSiswa) {
   const tipe = soal.tipe
 
   if (tipe === 'pg') {
-    const benar = jawabanSiswa === soal.kunci
+    // kunci boleh string (lama) atau string[] — salah satu ID cocok = skor penuh.
+    // Siswa tetap memilih satu opsi (bukan PGK).
+    const kunciList = Array.isArray(soal.kunci)
+      ? soal.kunci.map(String).filter((k) => k)
+      : soal.kunci != null && String(soal.kunci) !== ''
+        ? [String(soal.kunci)]
+        : []
+    const jawab = typeof jawabanSiswa === 'string' ? jawabanSiswa : ''
+    const benar = kunciList.length > 0 && kunciList.includes(jawab)
     return { benar, skor: benar ? poin : 0, butuhManual: false }
   }
   if (tipe === 'pgk') {
