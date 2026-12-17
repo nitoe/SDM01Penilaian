@@ -3,9 +3,12 @@ import type { Mapel } from '../types/akademik'
 const SEMUA = ['1', '2', '3', '4', '5', '6']
 
 /**
- * Nama resmi mapel akademik, sama dengan seed penilaian-v2
- * (IPAS dan PJOK, bukan nama panjang). Tahsin dan Tahfizh tidak ada di sini —
- * keduanya milik modul Tahsin-Tahfizh, bukan TP/KKTP.
+ * Nama resmi mapel akademik (kunci data / penugasan / Firestore).
+ * - Urutan di sini = urutan cetak rapor A.1 Muatan Wajib (Al-Islam pertama =
+ *   pengganti PAI dan Budi Pekerti).
+ * - Nama pendek (IPAS, PJOK) dipakai di UI/input; cetak rapor memakai
+ *   `labelMapelRapor` (nama penuh).
+ * - Tahsin/Tahfizh tidak ada di sini (modul Tahsin-Tahfizh).
  */
 export const MAPEL_BAWAAN: Mapel[] = [
   { id: 'Al-Islam', nama: 'Al-Islam', urutan: 1, tingkatanBerlaku: SEMUA },
@@ -24,3 +27,18 @@ export const MAPEL_BAWAAN: Mapel[] = [
   { id: 'Bahasa Arab', nama: 'Bahasa Arab', urutan: 12, tingkatanBerlaku: ['3', '4', '5', '6'] },
   { id: 'Kemuhammadiyahan', nama: 'Kemuhammadiyahan', urutan: 13, tingkatanBerlaku: ['3', '4', '5', '6'] },
 ]
+
+/**
+ * Label mata pelajaran pada **cetak rapor** (STS & Semester).
+ * Nama resmi data tetap pendek (IPAS / PJOK) agar penugasan & query tidak pecah;
+ * di printout tampil nama penuh sesuai kurikulum.
+ */
+export const LABEL_MAPEL_RAPOR: Readonly<Record<string, string>> = {
+  IPAS: 'Ilmu Pengetahuan Alam dan Sosial',
+  PJOK: 'Pendidikan Jasmani, Olahraga, dan Kesehatan',
+}
+
+export function labelMapelRapor(nama: string): string {
+  const t = String(nama ?? '').trim()
+  return LABEL_MAPEL_RAPOR[t] ?? t
+}

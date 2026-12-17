@@ -15,6 +15,7 @@ import {
   tpMasukSemester,
 } from './akademik'
 import { getSeniKelas, labelSeniBudaya } from './seniKelas'
+import { labelMapelRapor } from './mapelBawaan'
 import { getSiswaList } from './tahsinData'
 import { cetakDokumenHtml } from './cetakIframe'
 import { hitungStsMapel, muatanMapel } from './asesmenRumus'
@@ -79,7 +80,7 @@ async function muatSumberSts(kelas: string, semester: Semester, tahunAjaran: str
       const tpSemester = tpList.filter((tp) => tpMasukSemester(tp, semester))
       return {
         mapel: m,
-        labelMapel: m.nama === 'Seni Budaya' ? labelSeniBudaya(disiplinAktif) : m.nama,
+        labelMapel: m.nama === 'Seni Budaya' ? labelSeniBudaya(disiplinAktif) : labelMapelRapor(m.nama),
         tpCakupan: tpSemester.filter((tp) => ids.has(tp.id)),
         tpSemester,
         nilaiKelas,

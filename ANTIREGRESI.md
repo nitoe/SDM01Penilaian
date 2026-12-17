@@ -1,3 +1,12 @@
+## §Rapor.LabelMapelNamaPenuh — IPAS/PJOK & urutan Al-Islam (2026-12-17e)
+
+1. **Cetak rapor** memakai `labelMapelRapor(nama)` — jangan menaruh nama panjang sebagai `Mapel.nama` di master (akan memecah penugasan/`kelas::mapel` rules).
+2. **Al-Islam** = urutan 1 di `MAPEL_BAWAAN`; `getMapelList` memaksa `urutan` bawaan agar FS tidak menggeser.
+3. Seni Budaya tetap lewat `labelSeniBudaya` (disiplin kelas), bukan `labelMapelRapor`.
+4. Leger/UI boleh tetap singkat (IPAS/PJOK); hanya print rapor yang nama penuh.
+
+---
+
 ## §Mapel.SembunyiNilaiRapor — Koding & KA belum di rapor (2026-12-17d)
 
 1. **`MAPEL_SEMBUNYI_NILAI_RAPOR`** di `akademikRumus.ts` memuat nama resmi mapel yang **tidak** boleh muncul di nilai/leger/rapor meskipun `tingkatanBerlaku` memuat kelas tersebut.

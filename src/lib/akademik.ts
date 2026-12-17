@@ -124,7 +124,8 @@ export async function getMapelList(): Promise<Mapel[]> {
           // Paksa nama + id tampilan = nama resmi (bukan nama panjang di FS)
           nama: b.nama,
           id: b.nama,
-          urutan: fs.urutan ?? b.urutan,
+          // Urutan kurikulum bawaan menang (Al-Islam = 1 di rapor); FS boleh ubah field lain
+          urutan: b.urutan ?? fs.urutan,
           tingkatanBerlaku: tingkatan,
         })
       } else {
