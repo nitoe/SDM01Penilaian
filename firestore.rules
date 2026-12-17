@@ -220,11 +220,9 @@ service cloud.firestore {
     // Field ini WAJIB sinkron dengan `penugasan` (lihat ANTIREGRESI §6).
     // TULIS nilai (nilai_tp / nilai_sts / nilai_sas / asesmen_cakupan):
     // 1) pasangan di penugasanKelasMapel, atau
-    // 2) pengecualian pemilik (arif.azwar79@gmail.com) + waliKelas, atau
-    // 3) penugasanKelasMapel kosong + waliKelas (akun guru kelas murni belum migrasi —
-    //    hindari regresi akses; setelah Kelola Akun mengisi penugasan, mode ketat).
-    // Bila penugasan sudah terisi, mapel yang tidak tercantum (mis. diampu guru bidang)
-    // tidak bisa ditulis guru kelas (ANTIREGRESI §Nilai.AmpuPenugasan).
+    // 2) kelas di waliKelas (guru kelas / rangkap — semua mapel di kelas yang diwalikan).
+    // Guru bidang murni hanya lewat (1). Wali rangkap bidang di kelas lain tidak kehilangan
+    // hak tulis di kelas wali hanya karena penugasan non-kosong (§Nilai.AmpuPenugasan.WaliRangkap).
     // BACA: admin, pengampu, atau wali kelas (leger/rapor). Admin tidak menulis.
     function daftarAda(field) {
       return field in myProfile() && myProfile()[field] is list;
@@ -244,24 +242,20 @@ service cloud.firestore {
       );
     }
 
-    // penugasanKelasMapel kosong / tidak ada = guru kelas murni belum dimigrasi → boleh tulis
-    // semua mapel di kelas wali (selaras aksesMapelKelasInput fallback). Setelah penugasan
-    // terisi, hanya pasangan di daftar yang boleh ditulis.
-    function penugasanMapelKosong() {
-      return !daftarAda('penugasanKelasMapel') || myProfile().penugasanKelasMapel.size() == 0;
-    }
-
+    // Tulis nilai:
+    // 1) pasangan di penugasanKelasMapel (guru bidang / mapel eksplisit), atau
+    // 2) kelas di waliKelas (guru kelas: semua mapel di kelas yang diwalikan — termasuk
+    //    rangkap bidang di kelas lain; penugasan non-kosong TIDAK menghilangkan hak wali),
+    // 3) pengecualian pemilik tetap tercakup lewat (2) bila ia wali.
+    // Catatan: memblokir mapel yang diampu guru bidang di kelas wali secara keras di rules
+    // membutuhkan daftar global; untuk sekarang hak tulis wali penuh di kelasnya, UI
+    // menampilkan aksesMapelKelas. Lihat ANTIREGRESI §Nilai.AmpuPenugasan.WaliRangkap.
     function tulisMapelKelas(mapel, kelas) {
       return akunAktif()
         && myRole() in ['guru_akademik', 'guru']
         && (
           (daftarAda('penugasanKelasMapel') && (kelas + '::' + mapel) in myProfile().penugasanKelasMapel)
-          || (adalahPengecualianInputNilai()
-              && daftarAda('waliKelas')
-              && kelas in myProfile().waliKelas)
-          || (penugasanMapelKosong()
-              && daftarAda('waliKelas')
-              && kelas in myProfile().waliKelas)
+          || (daftarAda('waliKelas') && kelas in myProfile().waliKelas)
         );
     }
 

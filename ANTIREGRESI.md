@@ -1,3 +1,13 @@
+## §Nilai.AmpuPenugasan.WaliRangkap — wali + bidang di kelas lain (2026-12-17b)
+
+1. **Jangan** memetakan «penugasan non-kosong → hanya `aksesMapelAmpu`» untuk akun yang punya `waliKelas`. Guru rangkap akan kehilangan seluruh mapel di kelas yang diwalikan (hanya tersisa mapel bidang di kelas lain).
+2. **`aksesMapelKelasInput`:** ada `waliKelas` → `aksesMapelKelas`; tanpa wali → `aksesMapelAmpu` (atau []).
+3. **`tulisMapelKelas`:** `(kelas::mapel) in penugasanKelasMapel` **atau** `kelas in waliKelas`. Jangan menghapus cabang wali hanya karena penugasan terisi.
+4. **Kelola Akun rangkap:** simpan = penugasan default (semua mapel × kelas wali) digabung baris form bidang.
+5. Tetap hormati §Nilai.AmpuPenugasan.FallbackWaliKosong dan §Nilai.AmpuPenugasan.Pengecualian.
+
+---
+
 ## §Nilai.AmpuPenugasan.FallbackWaliKosong — guru kelas murni belum migrasi (2026-12-17a)
 
 1. **Jangan** mengembalikan `aksesMapelKelasInput` ke «hanya `aksesMapelAmpu` untuk semua non-admin» tanpa cabang fallback: akun wali dengan `penugasan` kosong akan kehilangan seluruh input nilai (regresi 2026-12-17).

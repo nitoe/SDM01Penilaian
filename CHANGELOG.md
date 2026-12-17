@@ -1,3 +1,35 @@
+## 2026-12-17b — Perbaiki regresi wali rangkap guru bidang (kelas sendiri hilang)
+
+### Latar
+- Setelah mode «penugasan non-kosong → hanya Ampu», guru yang **wali kelas sekaligus pengampu mapel di kelas lain** hanya melihat mapel bidang.
+- Contoh: Ratih Yuniati (wali **6A**, penugasan Bahasa Inggris **6B**) di Input SLM hanya melihat Bahasa Inggris 6B; mapel kelas 6A hilang.
+
+### Perubahan
+1. **`aksesMapelKelasInput`**: jika ada `waliKelas` → selalu `aksesMapelKelas` (semua mapel kelas wali + penugasan lain). Hanya guru bidang murni (tanpa wali) yang memakai `aksesMapelAmpu`.
+2. **`tulisMapelKelas` (rules)**: cabang `kelas in waliKelas` dipulihkan untuk semua wali (bukan hanya penugasan kosong), agar simpan nilai di kelas wali tetap lolos saat penugasan memuat mapel di kelas lain.
+3. **`KelolaAkun`**: tugas rangkap (guru kelas + bidang) menggabungkan penugasan default semua mapel × kelas wali **plus** baris form bidang.
+
+### Tidak berubah
+- Guru bidang murni: tetap hanya mapel penugasan.
+- Pengecualian `arif.azwar79@gmail.com`.
+- Leger/baca wali.
+
+### Berkas
+- `src/lib/aksesAkademik.ts`
+- `firestore.rules`
+- `src/pages/admin/KelolaAkun.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- **Rules** + Hosting.
+
+### Uji cepat
+1. Akun wali 6A + penugasan Bahasa Inggris 6B → picker SLM menampilkan **semua mapel 6A** dan Bahasa Inggris 6B; simpan di 6A OK.
+2. Guru bidang murni (tanpa wali) → tetap hanya mapel penugasan.
+3. Wali murni penugasan kosong → tetap semua mapel kelas wali.
+
+---
+
 ## 2026-12-17a — Perbaiki regresi: guru kelas murni tanpa penugasan bisa input lagi
 
 ### Latar

@@ -330,35 +330,41 @@ export default function KelolaAkun({ profile }: Props) {
       showToast('Pilih minimal satu tugas guru.', true)
       return
     }
-    // Penugasan = sumber tulis nilai (rules tulisMapelKelas).
-    // - Bidang studi: baris form (boleh mencakup kelas wali bila guru kelas juga mengampu mapel tertentu).
-    // - Guru kelas murni (tanpa bidang): otomatis semua mapel master × kelas wali.
-    // - Keduanya: form penugasan saja (admin mencantumkan mapel yang diampu di kelas wali + di luar).
+    // Penugasan = sumber tulis nilai + penugasan bidang.
+    // - Guru kelas murni: otomatis semua mapel × kelas wali.
+    // - Bidang murni: baris form.
+    // - Rangkap (guru kelas + bidang): semua mapel di kelas wali + baris form (kelas lain / mapel khusus).
+    //   Supaya wali 6A + Bahasa Inggris 6B tidak kehilangan mapel kelas 6A di penugasan.
+    const namaMapelMaster = (mapel.length ? mapel : []).map((m) => m.nama)
+    const daftarMapelFallback =
+      namaMapelMaster.length > 0
+        ? namaMapelMaster
+        : [
+            'Al-Islam',
+            'Pendidikan Pancasila',
+            'Bahasa Indonesia',
+            'Matematika',
+            'IPAS',
+            'Seni Budaya',
+            'PJOK',
+            'Bahasa Inggris',
+            'Informatika',
+            'Koding dan Kecerdasan Artifisial',
+            'Bahasa Sunda',
+            'Bahasa Arab',
+            'Kemuhammadiyahan',
+          ]
     let penugasanSiap: { kelas: string; mapel: string }[] = []
     if (!sebagaiAdmin) {
-      if (tugas.bidangStudi) {
+      if (tugas.guruKelas && tugas.bidangStudi) {
+        penugasanSiap = [
+          ...penugasanDefaultGuruKelas(form.waliKelas, daftarMapelFallback),
+          ...form.penugasan,
+        ]
+      } else if (tugas.bidangStudi) {
         penugasanSiap = form.penugasan
       } else if (tugas.guruKelas) {
-        const namaMapel = (mapel.length ? mapel : []).map((m) => m.nama)
-        const daftar =
-          namaMapel.length > 0
-            ? namaMapel
-            : [
-                'Al-Islam',
-                'Pendidikan Pancasila',
-                'Bahasa Indonesia',
-                'Matematika',
-                'IPAS',
-                'Seni Budaya',
-                'PJOK',
-                'Bahasa Inggris',
-                'Informatika',
-                'Koding dan Kecerdasan Artifisial',
-                'Bahasa Sunda',
-                'Bahasa Arab',
-                'Kemuhammadiyahan',
-              ]
-        penugasanSiap = penugasanDefaultGuruKelas(form.waliKelas, daftar)
+        penugasanSiap = penugasanDefaultGuruKelas(form.waliKelas, daftarMapelFallback)
       }
     }
     const inputSiap: InputAkunGuru & { password: string } = {

@@ -119,11 +119,10 @@ export function aksesMapelAmpu(akun: AkunAkses, mapel: Mapel[]): { mapel: string
 /**
  * Mapel × kelas untuk **input nilai** (SLM / STS / SAS).
  * - Admin / pengecualian (`arif.azwar79@gmail.com`): `aksesMapelKelas` penuh.
- * - Ada `penugasan` non-kosong: **hanya** penugasan (`aksesMapelAmpu`) — mapel guru bidang
- *   tidak muncul di picker guru kelas lain yang tidak mencantumkannya.
- * - Wali kelas dengan `penugasan` masih kosong (akun lama): fallback `aksesMapelKelas`
- *   (semua mapel kelas wali) agar tidak regresi akses input. Simpan ulang di Kelola Akun
- *   mengisi penugasan → mode ketat aktif.
+ * - **Wali kelas** (murni atau rangkap bidang): `aksesMapelKelas` = semua mapel di kelas
+ *   wali + penugasan di luar kelas wali. Jangan memakai «hanya Ampu» bila penugasan
+ *   non-kosong — itu menghilangkan kelas wali bagi guru rangkap (regresi 6A/6B).
+ * - **Guru bidang murni** (tanpa wali): hanya `aksesMapelAmpu`.
  * - Tanpa wali dan tanpa penugasan: daftar kosong.
  */
 export function aksesMapelKelasInput(akun: AkunAkses, mapel: Mapel[]): { mapel: string; kelas: string }[] {
@@ -134,15 +133,20 @@ export function aksesMapelKelasInput(akun: AkunAkses, mapel: Mapel[]): { mapel: 
   const penugasan = (akun.penugasan ?? []).filter((p) => p.kelas && p.mapel)
   const wali = (akun.waliKelas ?? []).filter(Boolean)
 
-  // Ada penugasan eksplisit → ketat: hanya mapel yang diampu (guru bidang / wali yang sudah dipilah).
-  if (penugasan.length > 0) return aksesMapelAmpu(akun, mapel)
+  // Guru bidang murni (tanpa wali): hanya penugasan.
+  if (wali.length === 0) {
+    return penugasan.length > 0 ? aksesMapelAmpu(akun, mapel) : []
+  }
 
-  // Guru kelas murni (wali ada, penugasan masih kosong — akun lama sebelum migrasi):
-  // izinkan semua mapel di kelas wali agar tidak kehilangan akses input/rapor.
-  // Setelah admin menyimpan ulang di Kelola Akun, penugasan terisi dan mode ketat berlaku.
-  if (wali.length > 0) return aksesMapelKelas(akun, mapel)
-
-  return []
+  // Ada wali kelas (murni atau rangkap bidang di kelas lain):
+  // - Semua mapel di kelas yang diwalikan (tanggung jawab guru kelas), ditambah
+  // - Mapel penugasan di luar kelas wali (peran guru bidang).
+  // Ini memperbaiki regresi wali+bidang (contoh: wali 6A + Bahasa Inggris 6B) yang
+  // sebelumnya hanya melihat penugasan bidang karena penugasan non-kosong memicu mode ketat.
+  // Pembatasan mapel bidang di kelas wali sendiri: isi penugasan agar memuat hanya mapel
+  // yang diampu di kelas wali; pasangan yang diserahkan ke guru bidang dihapus dari penugasan.
+  // Untuk kelas wali yang belum punya baris penugasan sama sekali, tetap semua mapel.
+  return aksesMapelKelas(akun, mapel)
 }
 
 /**
