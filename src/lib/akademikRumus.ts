@@ -39,8 +39,25 @@ export function tingkatanDariKelas(kelas: string): string {
   return String(kelas || '').replace(/[^0-9]/g, '')
 }
 
+/**
+ * Mapel yang disembunyikan dari daftar nilai, leger, dan cetak rapor untuk tahun ajaran ini
+ * (belum resmi masuk rapor). Nama = nama resmi `MAPEL_BAWAAN`.
+ * Hapus entri di sini bila mapel sudah resmi dimasukkan ke rapor.
+ */
+export const MAPEL_SEMBUNYI_NILAI_RAPOR: ReadonlySet<string> = new Set([
+  'Koding dan Kecerdasan Artifisial',
+])
+
+/**
+ * True bila mapel boleh ditampilkan/dihitung untuk tingkatan kelas itu
+ * (input nilai, leger, rapor, setup TP yang memakai filter ini).
+ * - Mapel di `MAPEL_SEMBUNYI_NILAI_RAPOR` selalu false (tahun ini belum di rapor).
+ * - `tingkatanBerlaku` kosong/tidak ada → berlaku di semua tingkatan.
+ */
 export function mapelBerlakuDiTingkatan(mapel: Mapel | null | undefined, tingkatan: string): boolean {
-  if (!mapel || !Array.isArray(mapel.tingkatanBerlaku) || !mapel.tingkatanBerlaku.length) return true
+  if (!mapel) return true
+  if (MAPEL_SEMBUNYI_NILAI_RAPOR.has(mapel.nama)) return false
+  if (!Array.isArray(mapel.tingkatanBerlaku) || !mapel.tingkatanBerlaku.length) return true
   return mapel.tingkatanBerlaku.includes(String(tingkatan))
 }
 

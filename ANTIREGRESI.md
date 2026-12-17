@@ -1,3 +1,12 @@
+## §Mapel.SembunyiNilaiRapor — Koding & KA belum di rapor (2026-12-17d)
+
+1. **`MAPEL_SEMBUNYI_NILAI_RAPOR`** di `akademikRumus.ts` memuat nama resmi mapel yang **tidak** boleh muncul di nilai/leger/rapor meskipun `tingkatanBerlaku` memuat kelas tersebut.
+2. **`mapelBerlakuDiTingkatan` wajib** menghormati set itu (return false) sebelum cek `tingkatanBerlaku`.
+3. Tahun ini: **Koding dan Kecerdasan Artifisial**. Jangan menghapus entri `MAPEL_BAWAAN`; cukup keluarkan nama dari set saat mapel resmi masuk rapor.
+4. Jangan mengandalkan mengosongkan `tingkatanBerlaku` saja — array kosong di helper lama berarti «berlaku di semua tingkatan».
+
+---
+
 ## §Nilai.AmpuPenugasan.RulesBersih — tanpa fungsi pengecualian menganggur (2026-12-17c)
 
 1. Jangan menyisakan `adalahPengecualianInputNilai` / `penugasanMapelKosong` di `firestore.rules` bila tidak dipanggil — compiler memperingatkan Unused function / Invalid variable name: request.

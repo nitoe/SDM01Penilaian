@@ -1,3 +1,32 @@
+## 2026-12-17d — Sembunyikan Koding & Kecerdasan Artifisial dari nilai/leger/rapor
+
+### Latar
+- Mapel **Koding dan Kecerdasan Artifisial** (kelas 5–6) belum resmi masuk rapor tahun ajaran ini, tetapi masih muncul di daftar nilai, leger, dan cetak rapor.
+
+### Perubahan
+- `akademikRumus.ts`: konstanta **`MAPEL_SEMBUNYI_NILAI_RAPOR`** (berisi nama resmi KKA) + `mapelBerlakuDiTingkatan` mengembalikan **false** untuk mapel tersebut.
+- Semua jalur yang memakai `mapelBerlakuDiTingkatan` ikut tersembunyi: input nilai (picker), leger, rapor STS/Semester, setup TP/bobot per tingkatan, akses mapel kelas.
+- `MAPEL_BAWAAN` tetap mencantumkan KKA dengan `tingkatanBerlaku: ['5','6']` (dokumen kurikulum); cukup hapus nama dari `MAPEL_SEMBUNYI_NILAI_RAPOR` bila sudah resmi di rapor.
+
+### Tidak berubah
+- Data nilai/TP yang sudah tersimpan di Firestore (tidak dihapus).
+- Mapel lain; rules.
+
+### Berkas
+- `src/lib/akademikRumus.ts`
+- `src/lib/mapelBawaan.ts` (komentar)
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja.
+
+### Uji cepat
+1. Leger / Input SLM kelas 5A atau 6B: kolom/baris **Koding dan Kecerdasan Artifisial** tidak muncul.
+2. Cetak rapor STS & Semester kelas 5–6: tidak ada baris KKA.
+3. Mapel lain (Informatika, Matematika, …) tetap tampil sesuai tingkatan.
+
+---
+
 ## 2026-12-17c — Bersihkan fungsi rules tidak terpakai (peringatan deploy)
 
 ### Latar
