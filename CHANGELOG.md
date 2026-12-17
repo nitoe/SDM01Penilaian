@@ -1,3 +1,21 @@
+## 2026-12-17g — Cetak rapor: Seni Budaya tanpa sufiks disiplin
+
+### Latar
+- Cetak rapor menampilkan «Seni Budaya (Seni Rupa, Seni Musik)» dll.; diminta cukup **Seni Budaya**.
+
+### Perubahan
+- `raporSts.ts` / `raporSas.ts`: `labelMapel` memakai `labelMapelRapor(m.nama)` untuk semua mapel, termasuk Seni Budaya (tanpa `labelSeniBudaya`).
+- Pengaturan disiplin seni kelas (seni_kelas) tidak diubah; hanya tidak lagi disisipkan ke nama di printout.
+
+### Berkas
+- `src/lib/raporSts.ts`, `src/lib/raporSas.ts`, `src/lib/mapelBawaan.ts` (catatan)
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja.
+
+---
+
 ## 2026-12-17f — Cetak rapor: Al-Islam → Pendidikan Agama Islam dan Budi Pekerti
 
 ### Latar

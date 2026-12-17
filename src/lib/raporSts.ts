@@ -14,7 +14,6 @@ import {
   tingkatanDariKelas,
   tpMasukSemester,
 } from './akademik'
-import { getSeniKelas, labelSeniBudaya } from './seniKelas'
 import { labelMapelRapor } from './mapelBawaan'
 import { getSiswaList } from './tahsinData'
 import { cetakDokumenHtml } from './cetakIframe'
@@ -63,8 +62,7 @@ interface SumberMapelSts {
 /** Query selalu memuat mapel + kelas (ANTIREGRESI §7.3). Tidak ada nilai yang ditulis. */
 async function muatSumberSts(kelas: string, semester: Semester, tahunAjaran: string): Promise<SumberMapelSts[]> {
   const tingkatan = tingkatanDariKelas(kelas)
-  const [mapelList, seni] = await Promise.all([getMapelList(), getSeniKelas(kelas)])
-  const disiplinAktif = semester === '2' ? seni.genap : seni.ganjil
+  const mapelList = await getMapelList()
   const mapelBerlaku = mapelList
     .filter((m) => mapelBerlakuDiTingkatan(m, tingkatan))
     .sort((a, b) => (a.urutan ?? 0) - (b.urutan ?? 0) || a.nama.localeCompare(b.nama, 'id'))
@@ -80,7 +78,7 @@ async function muatSumberSts(kelas: string, semester: Semester, tahunAjaran: str
       const tpSemester = tpList.filter((tp) => tpMasukSemester(tp, semester))
       return {
         mapel: m,
-        labelMapel: m.nama === 'Seni Budaya' ? labelSeniBudaya(disiplinAktif) : labelMapelRapor(m.nama),
+        labelMapel: labelMapelRapor(m.nama),
         tpCakupan: tpSemester.filter((tp) => ids.has(tp.id)),
         tpSemester,
         nilaiKelas,
@@ -109,7 +107,7 @@ function barisDariSumber(sumber: SumberMapelSts[], siswaId: string, semester: Se
 
 /**
  * Susun baris rapor STS untuk satu siswa.
- * Mapel difilter `tingkatanBerlaku`; Seni Budaya memakai label disiplin kelas.
+ * Mapel difilter `tingkatanBerlaku`. Label cetak: labelMapelRapor (Seni Budaya tanpa disiplin).
  */
 export async function getRaporSTSSiswa(ctx: {
   siswaId: string

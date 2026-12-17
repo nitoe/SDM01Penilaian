@@ -1,3 +1,11 @@
+## §Rapor.SeniBudayaTanpaDisiplin — nama mapel di cetak (2026-12-17g)
+
+1. Label cetak Seni Budaya = **«Seni Budaya»** saja. Jangan mengembalikan `labelSeniBudaya(...)` ke kolom mata pelajaran rapor.
+2. Disiplin (rupa/musik/tari/teater) tetap bisa diatur di seni_kelas untuk keperluan lain; tidak wajib tampil di nama mapel printout.
+3. Tetap hormati §Rapor.LabelMapelNamaPenuh dan §Rapor.LabelAlIslamPAIBP.
+
+---
+
 ## §Rapor.LabelAlIslamPAIBP — Al-Islam di cetak = PAI dan Budi Pekerti (2026-12-17f)
 
 1. Kunci data / penugasan / `kelas::mapel` tetap **`Al-Islam`**. Jangan ganti `Mapel.nama` jadi nama panjang.

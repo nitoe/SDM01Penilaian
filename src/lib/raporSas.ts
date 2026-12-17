@@ -8,7 +8,6 @@ import {
   tingkatanDariKelas,
   tpMasukSemester,
 } from './akademik'
-import { getSeniKelas, labelSeniBudaya } from './seniKelas'
 import { labelMapelRapor } from './mapelBawaan'
 import { getSiswaList } from './tahsinData'
 import { hitungSasMapel, muatanMapel } from './asesmenRumus'
@@ -36,8 +35,7 @@ interface SumberMapelSas {
 
 async function muatSumberSas(kelas: string, semester: Semester, tahunAjaran: string): Promise<SumberMapelSas[]> {
   const tingkatan = tingkatanDariKelas(kelas)
-  const [mapelList, seni] = await Promise.all([getMapelList(), getSeniKelas(kelas)])
-  const disiplin = semester === '2' ? seni.genap : seni.ganjil
+  const mapelList = await getMapelList()
   const berlaku = mapelList
     .filter((m) => mapelBerlakuDiTingkatan(m, tingkatan))
     .sort((a, b) => (a.urutan ?? 0) - (b.urutan ?? 0) || a.nama.localeCompare(b.nama, 'id'))
@@ -53,7 +51,7 @@ async function muatSumberSas(kelas: string, semester: Semester, tahunAjaran: str
       ])
       return {
         mapel: m,
-        labelMapel: m.nama === 'Seni Budaya' ? labelSeniBudaya(disiplin) : labelMapelRapor(m.nama),
+        labelMapel: labelMapelRapor(m.nama),
         tpSemester: tpList.filter((tp) => tpMasukSemester(tp, semester)),
         slm,
         sts,
