@@ -4,8 +4,8 @@ const SEMUA = ['1', '2', '3', '4', '5', '6']
 
 /**
  * Nama resmi mapel akademik (kunci data / penugasan / Firestore).
- * - Urutan di sini = urutan cetak rapor A.1 Muatan Wajib (Al-Islam pertama =
- *   pengganti PAI dan Budi Pekerti).
+ * - Urutan di sini = urutan cetak rapor A.1 Muatan Wajib (Al-Islam pertama).
+ * - Cetak rapor: Al-Islam → «Pendidikan Agama Islam dan Budi Pekerti».
  * - Nama pendek (IPAS, PJOK) dipakai di UI/input; cetak rapor memakai
  *   `labelMapelRapor` (nama penuh).
  * - Tahsin/Tahfizh tidak ada di sini (modul Tahsin-Tahfizh).
@@ -30,15 +30,24 @@ export const MAPEL_BAWAAN: Mapel[] = [
 
 /**
  * Label mata pelajaran pada **cetak rapor** (STS & Semester).
- * Nama resmi data tetap pendek (IPAS / PJOK) agar penugasan & query tidak pecah;
- * di printout tampil nama penuh sesuai kurikulum.
+ * Nama resmi data tetap kunci pendek (Al-Islam / IPAS / PJOK) agar penugasan &
+ * query tidak pecah; di printout tampil nama kurikulum penuh.
+ * - Al-Islam = pengganti Pendidikan Agama Islam dan Budi Pekerti (urutan 1).
  */
 export const LABEL_MAPEL_RAPOR: Readonly<Record<string, string>> = {
+  'Al-Islam': 'Pendidikan Agama Islam dan Budi Pekerti',
   IPAS: 'Ilmu Pengetahuan Alam dan Sosial',
   PJOK: 'Pendidikan Jasmani, Olahraga, dan Kesehatan',
 }
 
+/** Cocokkan nama resmi tanpa peka huruf (antisipasi "al-islam" di data lama). */
 export function labelMapelRapor(nama: string): string {
   const t = String(nama ?? '').trim()
-  return LABEL_MAPEL_RAPOR[t] ?? t
+  if (!t) return t
+  if (LABEL_MAPEL_RAPOR[t]) return LABEL_MAPEL_RAPOR[t]
+  const lower = t.toLowerCase()
+  for (const [k, v] of Object.entries(LABEL_MAPEL_RAPOR)) {
+    if (k.toLowerCase() === lower) return v
+  }
+  return t
 }

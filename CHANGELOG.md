@@ -1,31 +1,23 @@
-## 2026-12-17e — Cetak rapor: Al-Islam urutan 1; IPAS/PJOK nama penuh
+## 2026-12-17f — Cetak rapor: Al-Islam → Pendidikan Agama Islam dan Budi Pekerti
 
 ### Latar
-- Cetak rapor menampilkan singkatan **IPAS** / **PJOK**; diminta nama kurikulum penuh.
-- **Al-Islam** (pengganti PAI dan Budi Pekerti) harus di urutan pertama Muatan Wajib.
+- Di cetak rapor, mapel **Al-Islam** masih tampil sebagai «Al-Islam» / «al-islam».
+- Al-Islam adalah pengganti **Pendidikan Agama Islam dan Budi Pekerti** dan harus memakai nama itu di printout.
 
 ### Perubahan
-1. **`labelMapelRapor`** (`mapelBawaan.ts`):
-   - IPAS → *Ilmu Pengetahuan Alam dan Sosial*
-   - PJOK → *Pendidikan Jasmani, Olahraga, dan Kesehatan*
-   - Dipakai di `raporSts.ts` / `raporSas.ts` saat menyusun `labelMapel` (cetak saja).
-2. **`getMapelList`**: `urutan` mapel bawaan **selalu** dari `MAPEL_BAWAAN` (bukan FS), sehingga Al-Islam tetap urutan 1 meski dokumen Firestore punya urutan lain.
-3. Nama resmi data (`IPAS` / `PJOK`) **tidak diubah** — penugasan, query nilai, leger, dan input tetap pakai nama pendek.
+- `LABEL_MAPEL_RAPOR` + `labelMapelRapor`: `Al-Islam` → **Pendidikan Agama Islam dan Budi Pekerti** (pencocokan tidak peka huruf).
+- Kunci data tetap `Al-Islam` (penugasan, nilai, rules).
+- IPAS/PJOK nama penuh (17e) tetap.
 
 ### Berkas
-- `src/lib/mapelBawaan.ts`
-- `src/lib/akademik.ts`
-- `src/lib/raporSts.ts`
-- `src/lib/raporSas.ts`
+- `src/lib/mapelBawaan.ts` (inti); `raporSts.ts` / `raporSas.ts` / `akademik.ts` ikut paket bila belum terpasang 17e.
 - `CHANGELOG.md`, `ANTIREGRESI.md`
 
 ### Deploy
 - Hosting saja.
 
-### Uji cepat
-1. Cetak Rapor Semester / STS kelas 5A: baris pertama Muatan Wajib = **Al-Islam** (bila mapel berlaku).
-2. Kolom mata pelajaran memuat **Ilmu Pengetahuan Alam dan Sosial** dan **Pendidikan Jasmani, Olahraga, dan Kesehatan** (bukan IPAS/PJOK).
-3. Leger/input masih menampilkan IPAS/PJOK singkat; nilai tidak berubah.
+### Uji
+Cetak rapor: baris pertama (atau baris Al-Islam) = **Pendidikan Agama Islam dan Budi Pekerti**, bukan Al-Islam.
 
 ---
 

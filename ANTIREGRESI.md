@@ -1,9 +1,9 @@
-## §Rapor.LabelMapelNamaPenuh — IPAS/PJOK & urutan Al-Islam (2026-12-17e)
+## §Rapor.LabelAlIslamPAIBP — Al-Islam di cetak = PAI dan Budi Pekerti (2026-12-17f)
 
-1. **Cetak rapor** memakai `labelMapelRapor(nama)` — jangan menaruh nama panjang sebagai `Mapel.nama` di master (akan memecah penugasan/`kelas::mapel` rules).
-2. **Al-Islam** = urutan 1 di `MAPEL_BAWAAN`; `getMapelList` memaksa `urutan` bawaan agar FS tidak menggeser.
-3. Seni Budaya tetap lewat `labelSeniBudaya` (disiplin kelas), bukan `labelMapelRapor`.
-4. Leger/UI boleh tetap singkat (IPAS/PJOK); hanya print rapor yang nama penuh.
+1. Kunci data / penugasan / `kelas::mapel` tetap **`Al-Islam`**. Jangan ganti `Mapel.nama` jadi nama panjang.
+2. Cetak rapor wajib `labelMapelRapor` → **Pendidikan Agama Islam dan Budi Pekerti**.
+3. `labelMapelRapor` tidak peka huruf (`al-islam` / `Al-Islam` sama).
+4. Tetap hormati §Rapor.LabelMapelNamaPenuh (IPAS/PJOK) dan urutan Al-Islam = 1.
 
 ---
 
