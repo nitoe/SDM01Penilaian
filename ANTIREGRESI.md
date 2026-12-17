@@ -1,10 +1,8 @@
-## §Nilai.AmpuPenugasan.WaliRangkap — wali + bidang di kelas lain (2026-12-17b)
+## §Nilai.AmpuPenugasan.RulesBersih — tanpa fungsi pengecualian menganggur (2026-12-17c)
 
-1. **Jangan** memetakan «penugasan non-kosong → hanya `aksesMapelAmpu`» untuk akun yang punya `waliKelas`. Guru rangkap akan kehilangan seluruh mapel di kelas yang diwalikan (hanya tersisa mapel bidang di kelas lain).
-2. **`aksesMapelKelasInput`:** ada `waliKelas` → `aksesMapelKelas`; tanpa wali → `aksesMapelAmpu` (atau []).
-3. **`tulisMapelKelas`:** `(kelas::mapel) in penugasanKelasMapel` **atau** `kelas in waliKelas`. Jangan menghapus cabang wali hanya karena penugasan terisi.
-4. **Kelola Akun rangkap:** simpan = penugasan default (semua mapel × kelas wali) digabung baris form bidang.
-5. Tetap hormati §Nilai.AmpuPenugasan.FallbackWaliKosong dan §Nilai.AmpuPenugasan.Pengecualian.
+1. Jangan menyisakan `adalahPengecualianInputNilai` / `penugasanMapelKosong` di `firestore.rules` bila tidak dipanggil — compiler memperingatkan Unused function / Invalid variable name: request.
+2. `tulisMapelKelas` cukup: `penugasanKelasMapel` **atau** `waliKelas`. Pengecualian email pemilik tidak diperlukan lagi selama pemilik adalah wali/admin.
+3. UI pengecualian di `aksesAkademik.ts` (`adalahPengecualianInputNilai`) boleh tetap ada untuk picker; rules tidak wajib mencerminkan email yang sama.
 
 ---
 
