@@ -1,3 +1,38 @@
+## 2026-12-17a — Perbaiki regresi: guru kelas murni tanpa penugasan bisa input lagi
+
+### Latar
+- Setelah 2026-12-16d, `aksesMapelKelasInput` dan `tulisMapelKelas` hanya mengakui `penugasan`.
+- Banyak akun **guru kelas** (wali) masih `penugasan` / `penugasanKelasMapel` **kosong** (belum disimpan ulang di Kelola Akun).
+- Gejala: halaman Nilai SLM / STS / SAS menampilkan «Akun ini belum menjadi guru kelas dan belum memiliki mapel bidang studi» meskipun user adalah wali (contoh kelas 5B).
+
+### Perubahan
+1. **`aksesMapelKelasInput`**
+   - Ada penugasan non-kosong → tetap ketat (`aksesMapelAmpu`).
+   - Wali + penugasan kosong → **fallback** `aksesMapelKelas` (semua mapel kelas wali).
+   - Admin / `arif.azwar79@gmail.com` → tidak berubah (penuh).
+2. **`firestore.rules` `tulisMapelKelas`**
+   - Tambah cabang: `penugasanKelasMapel` kosong/tidak ada **dan** kelas di `waliKelas` → boleh tulis (selaras fallback UI).
+   - Pengecualian pemilik + penugasan eksplisit tetap.
+
+### Perilaku target setelah migrasi
+- Admin simpan ulang guru kelas murni di Kelola Akun → penugasan terisi semua mapel → mode ketat.
+- Untuk memblokir mapel guru bidang: hapus pasangan `kelas::mapel` itu dari penugasan wali (atau jangan cantumkan saat isi penugasan eksplisit).
+
+### Berkas
+- `src/lib/aksesAkademik.ts`
+- `firestore.rules`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- **Rules** + Hosting.
+
+### Uji cepat
+1. Akun wali 5B dengan penugasan kosong → picker STS/SAS menampilkan mapel kelas 5B; simpan nilai berhasil.
+2. Akun guru bidang hanya penugasan PJOK → tetap hanya PJOK.
+3. Akun wali dengan penugasan terisi tanpa PJOK → PJOK tidak muncul di picker input.
+
+---
+
 ## 2026-12-16e — Pengecualian input nilai: arif.azwar79@gmail.com
 
 ### Latar

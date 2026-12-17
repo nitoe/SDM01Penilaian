@@ -1,3 +1,12 @@
+## §Nilai.AmpuPenugasan.FallbackWaliKosong — guru kelas murni belum migrasi (2026-12-17a)
+
+1. **Jangan** mengembalikan `aksesMapelKelasInput` ke «hanya `aksesMapelAmpu` untuk semua non-admin» tanpa cabang fallback: akun wali dengan `penugasan` kosong akan kehilangan seluruh input nilai (regresi 2026-12-17).
+2. **UI:** `penugasan.length > 0` → `aksesMapelAmpu`; else jika `waliKelas.length > 0` → `aksesMapelKelas`; else [].
+3. **Rules:** `penugasanMapelKosong()` + `kelas in waliKelas` boleh `tulisMapelKelas`. Setelah `penugasanKelasMapel` terisi, cabang ini mati → hanya pasangan di daftar (+ pengecualian pemilik).
+4. Tetap hormati §Nilai.AmpuPenugasan dan §Nilai.AmpuPenugasan.Pengecualian.
+
+---
+
 ## §Nilai.AmpuPenugasan.Pengecualian — arif.azwar79@gmail.com (2026-12-16e)
 
 1. Akun **UID `v4fQXsqCzYUtHrqcDM0u48sxIfn1`** / email **`arif.azwar79@gmail.com`** dikecualikan: boleh tulis semua mapel di `waliKelas` meskipun tidak ada di `penugasanKelasMapel`.

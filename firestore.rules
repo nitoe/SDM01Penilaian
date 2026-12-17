@@ -218,15 +218,14 @@ service cloud.firestore {
     //   penugasanKelasMapel = ["4A::Matematika", ...]   penugasanKelas = ["4A", ...]
     //   waliKelas           = ["4A", ...]
     // Field ini WAJIB sinkron dengan `penugasan` (lihat ANTIREGRESI §6).
-    // TULIS nilai (nilai_tp / nilai_sts / nilai_sas / asesmen_cakupan): lewat
-    // penugasanKelasMapel. Guru kelas yang mengampu mapel tertentu harus punya
-    // pasangan kelas::mapel di penugasan (diisi Kelola Akun). Cabang waliKelas
-    // umum SENGAJA dihapus dari tulis agar mapel yang diampu guru bidang tidak
-    // diinput ulang oleh guru kelas (ANTIREGRESI §Nilai.AmpuPenugasan).
-    // Pengecualian: arif.azwar79@gmail.com / UID pemilik — boleh tulis semua mapel
-    // di kelas yang diwalikan (uji & operasional pemilik).
-    // BACA: admin, pengampu (penugasan), atau wali kelas kelas tersebut (leger/rapor).
-    // Admin tidak boleh menulis (UI mode lihat).
+    // TULIS nilai (nilai_tp / nilai_sts / nilai_sas / asesmen_cakupan):
+    // 1) pasangan di penugasanKelasMapel, atau
+    // 2) pengecualian pemilik (arif.azwar79@gmail.com) + waliKelas, atau
+    // 3) penugasanKelasMapel kosong + waliKelas (akun guru kelas murni belum migrasi —
+    //    hindari regresi akses; setelah Kelola Akun mengisi penugasan, mode ketat).
+    // Bila penugasan sudah terisi, mapel yang tidak tercantum (mis. diampu guru bidang)
+    // tidak bisa ditulis guru kelas (ANTIREGRESI §Nilai.AmpuPenugasan).
+    // BACA: admin, pengampu, atau wali kelas (leger/rapor). Admin tidak menulis.
     function daftarAda(field) {
       return field in myProfile() && myProfile()[field] is list;
     }
@@ -245,12 +244,22 @@ service cloud.firestore {
       );
     }
 
+    // penugasanKelasMapel kosong / tidak ada = guru kelas murni belum dimigrasi → boleh tulis
+    // semua mapel di kelas wali (selaras aksesMapelKelasInput fallback). Setelah penugasan
+    // terisi, hanya pasangan di daftar yang boleh ditulis.
+    function penugasanMapelKosong() {
+      return !daftarAda('penugasanKelasMapel') || myProfile().penugasanKelasMapel.size() == 0;
+    }
+
     function tulisMapelKelas(mapel, kelas) {
       return akunAktif()
         && myRole() in ['guru_akademik', 'guru']
         && (
           (daftarAda('penugasanKelasMapel') && (kelas + '::' + mapel) in myProfile().penugasanKelasMapel)
           || (adalahPengecualianInputNilai()
+              && daftarAda('waliKelas')
+              && kelas in myProfile().waliKelas)
+          || (penugasanMapelKosong()
               && daftarAda('waliKelas')
               && kelas in myProfile().waliKelas)
         );

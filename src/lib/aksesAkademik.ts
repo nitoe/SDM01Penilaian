@@ -118,21 +118,31 @@ export function aksesMapelAmpu(akun: AkunAkses, mapel: Mapel[]): { mapel: string
 
 /**
  * Mapel × kelas untuk **input nilai** (SLM / STS / SAS).
- * - Admin: sama dengan `aksesMapelKelas` (semua, mode lihat di UI).
- * - Guru: **hanya penugasan** (`aksesMapelAmpu`) — tidak otomatis semua mapel kelas wali.
- *   Mapel yang diampu guru bidang tidak muncul di picker input guru kelas, selaras
- *   rules `tulisMapelKelas` yang hanya memeriksa `penugasanKelasMapel`.
- * - Pengecualian: `arif.azwar79@gmail.com` (UID pemilik) memakai `aksesMapelKelas`
- *   penuh di kelas wali — sama dengan cabang pengecualian di `tulisMapelKelas` rules.
- * Guru kelas yang juga mengampu mapel tertentu harus punya pasangan itu di `penugasan`
- * (Kelola Akun mengisi otomatis semua mapel kelas bila tugas «Guru Kelas» tanpa bidang,
- * atau baris penugasan eksplisit bila ada pembagian dengan guru bidang).
+ * - Admin / pengecualian (`arif.azwar79@gmail.com`): `aksesMapelKelas` penuh.
+ * - Ada `penugasan` non-kosong: **hanya** penugasan (`aksesMapelAmpu`) — mapel guru bidang
+ *   tidak muncul di picker guru kelas lain yang tidak mencantumkannya.
+ * - Wali kelas dengan `penugasan` masih kosong (akun lama): fallback `aksesMapelKelas`
+ *   (semua mapel kelas wali) agar tidak regresi akses input. Simpan ulang di Kelola Akun
+ *   mengisi penugasan → mode ketat aktif.
+ * - Tanpa wali dan tanpa penugasan: daftar kosong.
  */
 export function aksesMapelKelasInput(akun: AkunAkses, mapel: Mapel[]): { mapel: string; kelas: string }[] {
   if (isAdminRole(akun.role)) return aksesMapelKelas(akun, mapel)
   // Pengecualian pemilik: boleh input semua mapel di kelas wali (seperti perilaku lama).
   if (adalahPengecualianInputNilai(akun)) return aksesMapelKelas(akun, mapel)
-  return aksesMapelAmpu(akun, mapel)
+
+  const penugasan = (akun.penugasan ?? []).filter((p) => p.kelas && p.mapel)
+  const wali = (akun.waliKelas ?? []).filter(Boolean)
+
+  // Ada penugasan eksplisit → ketat: hanya mapel yang diampu (guru bidang / wali yang sudah dipilah).
+  if (penugasan.length > 0) return aksesMapelAmpu(akun, mapel)
+
+  // Guru kelas murni (wali ada, penugasan masih kosong — akun lama sebelum migrasi):
+  // izinkan semua mapel di kelas wali agar tidak kehilangan akses input/rapor.
+  // Setelah admin menyimpan ulang di Kelola Akun, penugasan terisi dan mode ketat berlaku.
+  if (wali.length > 0) return aksesMapelKelas(akun, mapel)
+
+  return []
 }
 
 /**
