@@ -1,3 +1,32 @@
+## 2026-12-18d — Rules ekskul: batas deskripsi 1500 (perbaikan permissions)
+
+### Latar
+- Setelah client dinaikkan ke 1500 (2026-12-18c), simpan deskripsi panjang (contoh English Club ~558 karakter) gagal dengan `FirebaseError: Missing or insufficient permissions`.
+- Akar: `firestore.rules` pada `ekstrakurikuler_siswa` masih membatasi `deskripsi.size() <= 500` di create dan update. Rule gagal → Firestore menolak sebagai permissions (bukan pesan validasi panjang).
+
+### Perubahan
+- `firestore.rules` `match /ekstrakurikuler_siswa/{id}`: `deskripsi.size() <= 500` → **`<= 1500`** (create + update), selaras `BATAS_EKSKUL_DESKRIPSI`.
+- Komentar di rules mengunci agar tidak dikembalikan ke 500.
+
+### Tidak berubah
+- Siapa yang boleh tulis (wali kelas kelas itu / pengampu kegiatan / admin baca).
+- Field wajib, level 1–4, kunci siswaId/kelas/ekskulId.
+- Batas deskripsi kokurikuler (500 di rules koleksi `kokurikuler` — domain lain).
+- Client, UI, functions (sudah 1500 sejak 2026-12-18c).
+
+### Berkas
+- `firestore.rules` (lengkap)
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- **Rules saja** (`firebase deploy --only firestore:rules`). Hosting tidak wajib jika 2026-12-18c sudah ter-deploy.
+
+### Uji cepat
+1. Login wali atau pengampu → Input Ekskul → tab Nilai → tempel deskripsi ≥558 karakter → Simpan → sukses, muat ulang teks utuh.
+2. Teks > 1500 tetap ditolak (maxLength UI + slice client + rules).
+
+---
+
 ## 2026-12-18c — Deskripsi ekskul lebih panjang (batas 1500)
 
 ### Latar

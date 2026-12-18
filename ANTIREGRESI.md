@@ -1,9 +1,10 @@
-## §Ekskul.DeskripsiPanjang — batas 1500 (2026-12-18c)
+## §Ekskul.DeskripsiPanjang — batas 1500 (2026-12-18c, rules 2026-12-18d)
 
 1. **`BATAS_EKSKUL_DESKRIPSI = 1500`** di `src/types/raporData.ts`. Jangan mengembalikan ke 500 — memotong deskripsi manual English Club dan sejenisnya.
 2. Semua `slice`/`maxLength` deskripsi ekskul (nilai siswa + template capaian) harus memakai konstanta itu, bukan angka hard-code 500.
 3. UI nilai: **textarea** (bukan `input type="text"`) agar teks multi-kalimat bisa diedit.
 4. Cetak rapor tidak boleh memotong `deskripsi`/`ket` ekskul di bawah batas ini tanpa keputusan eksplisit.
+5. **`firestore.rules` `ekstrakurikuler_siswa` create/update:** `deskripsi.size() <= 1500` (bukan 500). Client 1500 + rules 500 = simpan gagal dengan *Missing or insufficient permissions* (kejadian 2026-12-18d). Saat menaikkan/menurunkan batas, **selaraskan client dan rules sekaligus**, lalu deploy rules.
 
 ---
 
