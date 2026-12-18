@@ -1,3 +1,34 @@
+## 2026-12-18 — AI catatan wali: arahan guru (input opsional)
+
+### Latar
+- Generate catatan wali hanya memakai capaian mapel/kokurikuler/ekskul; wali tidak bisa menyuntikkan poin observasi kelas agar catatan lebih tepat sasaran.
+
+### Perubahan
+- `InputCatatanWaliAi.arahanGuru` (opsional) diteruskan ke Cloud Function.
+- `susunPromptCatatanWali`: bila arahan ada, wajib disintesis ke catatan (prioritas); validasi minimum boleh lolos hanya dengan arahan.
+- UI `KelengkapanRapor`: teks yang **sudah diketik** di kolom catatan saat tombol AI ditekan dikirim sebagai `arahanGuru`. Toast membedakan generate murni vs dengan arahan. Notice menjelaskan alur.
+
+### Tidak berubah
+- Hak akses AI (hanya UID+email pemilik + saklar `aiTampil`).
+- Sapaan «Ananda …»; panjang & gaya catatan.
+- Penyimpanan tetap manual lewat Simpan semua.
+
+### Berkas
+- `functions/generateAi.js`
+- `src/lib/generateAi.ts`
+- `src/pages/akademik/KelengkapanRapor.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- **Functions** + Hosting (`npm run deploy:functions` lalu hosting).
+
+### Uji cepat
+1. Kosongkan catatan → AI → usulan dari capaian saja.
+2. Ketik poin singkat di catatan (mis. «sering membantu teman, perlu lebih rapi saat menulis») → AI → catatan memuat poin itu secara alami + sapaan Ananda.
+3. Akun non-AI: tombol AI tetap tidak muncul.
+
+---
+
 ## 2026-12-17g — Cetak rapor: Seni Budaya tanpa sufiks disiplin
 
 ### Latar

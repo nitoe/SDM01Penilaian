@@ -33,7 +33,9 @@ type TabId = 'absensi' | 'pelengkap'
  *
  * Ketidakhadiran & keputusan: wali kelas mengisi, admin hanya melihat. Pelengkap Rapor: wali kelas dan admin.
  * Generate AI catatan wali: hanya akun arif.azwar79@gmail.com (bolehGenerateAi); membaca capaian rapor semester.
+ * Teks yang sudah ada di kolom catatan (jika diisi) dikirim sebagai arahanGuru agar AI lebih tepat sasaran.
  */
+
 export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
   const admin = isAdminRole(profile.role)
   const periodeAk = usePeriodeAkademik()
@@ -138,6 +140,8 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
         predikat: e.predikat,
         ket: e.ket,
       }))
+      // Teks yang sudah diketik di form dipakai sebagai arahan agar hasil AI lebih tepat sasaran.
+      const arahanGuru = (draft(s.id).catatanWali || '').trim()
       const { catatan } = await generateCatatanWaliAi({
         namaSiswa: s.nama,
         kelas,
@@ -146,10 +150,15 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
         mapel,
         kokurikuler: data.kokurikuler || '',
         ekskul,
+        arahanGuru: arahanGuru || undefined,
       })
       const potong = catatan.slice(0, BATAS_CATATAN)
       ubahAbsensi(s.id, { catatanWali: potong })
-      toast.show('Catatan wali diisi dari AI. Periksa lalu simpan.')
+      toast.show(
+        arahanGuru
+          ? 'Catatan diperbarui AI dengan mempertimbangkan arahan Anda. Periksa lalu simpan.'
+          : 'Catatan wali diisi dari AI. Periksa lalu simpan.',
+      )
     } catch (e) {
       console.error(e)
       toast.show(e instanceof Error ? e.message : 'Gagal generate catatan.', true)
@@ -244,7 +253,8 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
               {bolehAi && !admin && (
                 <Notice>
                   Tombol <strong>AI</strong> menyusun usulan catatan wali dari capaian rapor semester, kokurikuler,
-                  dan ekstrakurikuler. Hasil bisa diedit sebelum disimpan.
+                  dan ekstrakurikuler. Ketik dulu poin/arahan di kolom catatan (opsional) lalu tekan AI agar hasil
+                  lebih tepat sasaran; teks yang sudah ada dipakai sebagai arahan. Hasil bisa diedit sebelum disimpan.
                   {memuatRaporAi ? ' Memuat data rapor kelas…' : ''}
                 </Notice>
               )}

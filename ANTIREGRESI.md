@@ -1,3 +1,13 @@
+## §Rapor.CatatanWali.ArahanGuru — input guru memperkaya AI (2026-12-18)
+
+1. Field opsional **`arahanGuru`** di `generateCatatanWaliAi` / `susunPromptCatatanWali`. Bila terisi, prompt **wajib** mensintesis poin itu; jangan diabaikan dan jangan disalin mentah.
+2. UI: teks yang sudah ada di `catatanWali` saat tombol AI ditekan dikirim sebagai `arahanGuru`. Jangan menghapus perilaku generate murni saat kolom kosong.
+3. Validasi minimum: boleh lolos jika hanya ada arahan (tanpa mapel/kokurikuler/ekskul), atau sebaliknya.
+4. Tetap hormati §Sapaan Ananda dan batasan akun AI (`bolehGenerateAi` / `bolehPemanggilAi`).
+5. Hasil tetap hanya mengisi form; penyimpanan oleh wali.
+
+---
+
 ## §Rapor.SeniBudayaTanpaDisiplin — nama mapel di cetak (2026-12-17g)
 
 1. Label cetak Seni Budaya = **«Seni Budaya»** saja. Jangan mengembalikan `labelSeniBudaya(...)` ke kolom mata pelajaran rapor.

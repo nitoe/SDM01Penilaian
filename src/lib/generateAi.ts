@@ -278,6 +278,11 @@ export interface InputCatatanWaliAi {
   }>
   kokurikuler?: string
   ekskul?: Array<{ nama: string; predikat?: string; ket?: string }>
+  /**
+   * Opsional: poin / arahan dari wali (mis. teks yang sudah diketik di form catatan).
+   * AI wajib mensintesis poin ini ke catatan akhir agar lebih tepat sasaran.
+   */
+  arahanGuru?: string
 }
 
 /**

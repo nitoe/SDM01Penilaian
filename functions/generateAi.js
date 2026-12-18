@@ -1049,10 +1049,12 @@ export function susunPromptCatatanWali(input) {
     if (barisEkskul.length >= 8) break
   }
 
-  if (barisMapel.length < 1 && !kokurikuler && barisEkskul.length < 1) {
+  const arahanGuru = potong(input.arahanGuru, 500)
+
+  if (barisMapel.length < 1 && !kokurikuler && barisEkskul.length < 1 && !arahanGuru) {
     return {
       ok: false,
-      pesan: 'Belum ada data capaian mapel, kokurikuler, atau ekstrakurikuler untuk disusun menjadi catatan.',
+      pesan: 'Belum ada data capaian mapel, kokurikuler, ekstrakurikuler, atau arahan guru untuk disusun menjadi catatan.',
     }
   }
 
@@ -1064,8 +1066,9 @@ Aturan ketat:
 - WAJIB membuka dengan sapaan "Ananda" diikuti nama depan atau nama panggilan siswa (contoh: "Ananda Fairel …"). Jangan memakai nama tanpa "Ananda" di awal.
 - Setelah penyebutan pertama, "Ananda" boleh dipakai sebagai kata ganti yang sopan (mengganti dia/ia/siswa tersebut) agar nada tetap hangat; jangan mengulang nama lengkap berkali-kali.
 - Fokus pada hal POSITIF yang benar-benar tercermin dari data (mapel menonjol, kokurikuler, ekskul).
+- Jika ada ARAHAN GURU / catatan wali yang sudah diisi, PRIORITASKAN memasukkan poin itu secara alami ke dalam catatan; jangan menyalin mentah, tetapi jangan mengabaikannya.
 - Sertakan satu saran positif yang konkret dan membangun untuk semester/tahapan berikutnya (bukan kritik keras).
-- Jangan mengarang prestasi yang tidak ada di data. Jangan menyebut angka nilai secara kaku kecuali relevan.
+- Jangan mengarang prestasi yang tidak ada di data maupun di arahan guru. Jangan menyebut angka nilai secara kaku kecuali relevan.
 - Jangan menyalin daftar mapel satu per satu. Sintesis singkat.
 - Jawab HANYA JSON valid tanpa markdown: {"catatan":"..."}`
 
@@ -1075,6 +1078,9 @@ Semester: ${semester}
 Tahun ajaran: ${tahunAjaran}
 
 `
+  if (arahanGuru) {
+    user += `Arahan / poin dari wali kelas (WAJIB dipertimbangkan dan disintesis ke catatan; jangan diabaikan):\n${arahanGuru}\n\n`
+  }
   if (barisMapel.length) {
     user += `Ringkasan capaian mata pelajaran:\n${barisMapel.join('\n')}\n\n`
   } else {
@@ -1090,7 +1096,9 @@ Tahun ajaran: ${tahunAjaran}
   } else {
     user += `Ekstrakurikuler: (belum diisi)\n\n`
   }
-  user += `Tulis catatan wali sesuai aturan. Wajib diawali "Ananda ${nama} …" (atau Ananda + nama depan). "Ananda" boleh dipakai lagi sebagai kata ganti sopan. Format JSON wajib: {"catatan":"..."}`
+  user += arahanGuru
+    ? `Tulis ulang / perkaya catatan wali sesuai aturan dan arahan di atas. Wajib diawali "Ananda ${nama} …" (atau Ananda + nama depan). Format JSON wajib: {"catatan":"..."}`
+    : `Tulis catatan wali sesuai aturan. Wajib diawali "Ananda ${nama} …" (atau Ananda + nama depan). "Ananda" boleh dipakai lagi sebagai kata ganti sopan. Format JSON wajib: {"catatan":"..."}`
 
   return { ok: true, sistem, user }
 }
