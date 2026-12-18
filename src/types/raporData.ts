@@ -112,6 +112,6 @@ export interface EkskulAjukan {
 
 export const BATAS_CATATAN = 1000
 export const BATAS_KOKURIKULER = 2000
-export const BATAS_EKSKUL_DESKRIPSI = 500
+export const BATAS_EKSKUL_DESKRIPSI = 1500
 export const BATAS_HARI = 366
 export const BATAS_AKTIVITAS = 120

@@ -1,3 +1,34 @@
+## 2026-12-18c — Deskripsi ekskul lebih panjang (batas 1500)
+
+### Latar
+- `BATAS_EKSKUL_DESKRIPSI` = 500 memotong deskripsi manual (contoh English Club ~558+ karakter naratif).
+- Tab Nilai memakai `<input type="text">` satu baris — sulit mengedit teks panjang.
+
+### Perubahan
+- `BATAS_EKSKUL_DESKRIPSI`: **500 → 1500** (`src/types/raporData.ts`); dipakai simpan template, nilai siswa, dan slice di `ekskul.ts` / `raporData.ts`.
+- `InputEkskul`: kolom deskripsi nilai → **textarea** 3 baris + penunjuk sisa karakter; template capaian juga 3 baris + penunjuk.
+- `functions/generateAi.js`: normalisasi deskripsi AI `potong(..., 1500)`; panduan prompt longgar (~800 karakter).
+
+### Tidak berubah
+- Predikat A/B/C, level, rules, cetak rapor (tidak memotong `ket`/`deskripsi` di HTML).
+- Batas catatan wali (1000) dan kokurikuler (2000).
+
+### Berkas
+- `src/types/raporData.ts`
+- `src/pages/akademik/InputEkskul.tsx`
+- `functions/generateAi.js`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting; **functions** hanya jika ingin batas AI/template generate ikut naik.
+
+### Uji cepat
+1. Tab Nilai: tempel deskripsi English Club panjang (>500) → tidak terpotong; penunjuk karakter tampil.
+2. Simpan → muat ulang: teks utuh.
+3. Template capaian C/B/A: bisa >500 karakter.
+
+---
+
 ## 2026-12-18b — UI arahan AI catatan wali (input terpisah)
 
 ### Latar

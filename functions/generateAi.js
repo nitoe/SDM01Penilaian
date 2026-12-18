@@ -572,7 +572,7 @@ export function susunPromptEkskul(input) {
   if (mode === 'deskripsi' || mode === 'keduanya') {
     user += [
       'Hasilkan tepat 3 deskripsi capaian (C, B, A).',
-      'Setiap deskripsi 1-2 kalimat (maks ~400 karakter), menggambarkan sikap/keterampilan terkait aktivitas di atas.',
+      'Setiap deskripsi 1–4 kalimat (maks ~800 karakter), menggambarkan sikap/keterampilan terkait aktivitas di atas; boleh lebih rinci bila konteks menuntut.',
       'Contoh gaya: "Menunjukkan antusiasme dan menguasai teknik dasar serta aktif bekerja sama dalam tim."',
       'Pastikan C < B < A dalam kualitas ketercapaian, dan ketiganya mengacu ke aktivitas yang sama.',
     ].join('\n') + '\n'
@@ -627,7 +627,7 @@ export function normalisasiEkskul(json, mode) {
       if (!item || typeof item !== 'object') continue
       const predikat = String(item.predikat || '').trim().toUpperCase()
       if (!predikatSah.has(predikat) || seen.has(predikat)) continue
-      const teks = potong(item.teks, 500)
+      const teks = potong(item.teks, 1500)
       if (!teks) continue
       seen.add(predikat)
       deskripsi.push({ predikat, teks })

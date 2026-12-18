@@ -1,3 +1,12 @@
+## §Ekskul.DeskripsiPanjang — batas 1500 (2026-12-18c)
+
+1. **`BATAS_EKSKUL_DESKRIPSI = 1500`** di `src/types/raporData.ts`. Jangan mengembalikan ke 500 — memotong deskripsi manual English Club dan sejenisnya.
+2. Semua `slice`/`maxLength` deskripsi ekskul (nilai siswa + template capaian) harus memakai konstanta itu, bukan angka hard-code 500.
+3. UI nilai: **textarea** (bukan `input type="text"`) agar teks multi-kalimat bisa diedit.
+4. Cetak rapor tidak boleh memotong `deskripsi`/`ket` ekskul di bawah batas ini tanpa keputusan eksplisit.
+
+---
+
 ## §Rapor.CatatanWali.ArahanUi — field arahan terpisah (2026-12-18b)
 
 1. UI wajib menampilkan input **«Arahan untuk AI (opsional)»** terpisah dari textarea catatan wali (state lokal `arahanAi`), bukan mengandalkan isi catatan sebagai arahan.

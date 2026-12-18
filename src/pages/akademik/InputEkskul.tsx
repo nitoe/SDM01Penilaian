@@ -611,9 +611,9 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
                                 Predikat {p} · {EKS_LEVEL_LABEL[predikatKeLevel(p) - 1]}
                               </span>
                               <textarea
-                                rows={2}
+                                rows={3}
                                 maxLength={BATAS_EKSKUL_DESKRIPSI}
-                                className={`${inputCls} w-full`}
+                                className={`${inputCls} w-full resize-y leading-snug`}
                                 value={templateDraft[p]}
                                 disabled={!bisaUbahTemplate}
                                 onChange={(e) =>
@@ -621,6 +621,11 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
                                 }
                                 placeholder={`Deskripsi capaian predikat ${p}…`}
                               />
+                              {templateDraft[p]?.length > 0 && (
+                                <p className="mt-0.5 text-right text-[10px] text-slate-400">
+                                  {templateDraft[p].length}/{BATAS_EKSKUL_DESKRIPSI}
+                                </p>
+                              )}
                             </label>
                           ))}
                         </div>
@@ -860,17 +865,22 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
                                 </select>
                               </td>
                               <td className="px-3 py-2">
-                                <input
-                                  type="text"
+                                <textarea
+                                  rows={3}
                                   maxLength={BATAS_EKSKUL_DESKRIPSI}
-                                  className={`${inputCls} w-full min-w-[14rem]`}
+                                  className={`${inputCls} w-full min-w-[14rem] resize-y leading-snug`}
                                   value={b.deskripsi}
                                   disabled={admin}
                                   onChange={(e) =>
                                     ubahBaris(b.siswaId, { deskripsi: e.target.value })
                                   }
-                                  placeholder="Deskripsi di rapor"
+                                  placeholder="Deskripsi di rapor (boleh panjang, maks. 1500 karakter)"
                                 />
+                                {b.deskripsi?.length > 0 && (
+                                  <p className="mt-0.5 text-right text-[10px] text-slate-400">
+                                    {b.deskripsi.length}/{BATAS_EKSKUL_DESKRIPSI}
+                                  </p>
+                                )}
                               </td>
                             </tr>
                           ))}
