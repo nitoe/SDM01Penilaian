@@ -1,3 +1,31 @@
+## 2026-12-18b — UI arahan AI catatan wali (input terpisah)
+
+### Latar
+- Setelah 2026-12-18, arahan guru memakai isi kolom catatan yang sudah ada — tidak terlihat sebagai input khusus, sehingga wali tidak menyadari ada tempat memasukkan poin observasi.
+
+### Perubahan
+- `KelengkapanRapor.tsx`: field lokal **«Arahan untuk AI (opsional)»** per siswa (state `arahanAi`, tidak disimpan ke Firestore).
+- Tombol AI mengirim isi field itu sebagai `arahanGuru`; kolom Catatan wali tetap hasil akhir yang disimpan.
+- Notice dan placeholder menjelaskan alur.
+
+### Tidak berubah
+- API `arahanGuru` di `generateAi` (functions + client) dari 2026-12-18.
+- Hak akses AI; penyimpanan catatan.
+
+### Berkas
+- `src/pages/akademik/KelengkapanRapor.tsx`
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja (API sudah ada jika 2026-12-18 functions sudah di-deploy).
+
+### Uji cepat
+1. Login akun AI sebagai wali → di bawah setiap kolom Catatan wali muncul label **Arahan untuk AI (opsional)**.
+2. Isi arahan → AI → catatan memuat poin arahan; field arahan tetap (tidak ikut tersimpan ke absensi).
+3. Kosongkan arahan → AI → generate murni dari capaian.
+
+---
+
 ## 2026-12-18 — AI catatan wali: arahan guru (input opsional)
 
 ### Latar

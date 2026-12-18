@@ -33,7 +33,7 @@ type TabId = 'absensi' | 'pelengkap'
  *
  * Ketidakhadiran & keputusan: wali kelas mengisi, admin hanya melihat. Pelengkap Rapor: wali kelas dan admin.
  * Generate AI catatan wali: hanya akun arif.azwar79@gmail.com (bolehGenerateAi); membaca capaian rapor semester.
- * Teks yang sudah ada di kolom catatan (jika diisi) dikirim sebagai arahanGuru agar AI lebih tepat sasaran.
+ * Field lokal «Arahan untuk AI» (tidak disimpan ke Firestore) dikirim sebagai arahanGuru agar catatan lebih tepat sasaran.
  */
 
 export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
@@ -52,6 +52,11 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
   const [cacheRaporKelas, setCacheRaporKelas] = useState<Record<string, DataRaporSts> | null>(null)
   const [memuatRaporAi, setMemuatRaporAi] = useState(false)
   const [siswaAiSedang, setSiswaAiSedang] = useState<string | null>(null)
+  /**
+   * Arahan opsional per siswa untuk AI — hanya di memori UI, tidak disimpan ke absensi/Firestore.
+   * Diisi wali sebelum menekan tombol AI agar catatan lebih tepat sasaran.
+   */
+  const [arahanAi, setArahanAi] = useState<Record<string, string>>({})
   const toast = useToast()
   const bolehAi = bolehGenerateAi(profile.uid)
 
@@ -65,6 +70,7 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
     setMemuat(true)
     setGalat('')
     setCacheRaporKelas(null)
+    setArahanAi({})
     try {
       const [s, a] = await Promise.all([
         getSiswaList(kelas, { role: profile.role, kelasAmpu: [] }),
@@ -95,6 +101,9 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
 
   const ubahAbsensi = (id: string, p: Partial<AbsensiRapor>) =>
     setAbsensi((m) => ({ ...m, [id]: { ...draft(id), ...p } as AbsensiRapor }))
+
+  const ubahArahanAi = (id: string, teks: string) =>
+    setArahanAi((m) => ({ ...m, [id]: teks }))
 
   async function pastikanCacheRapor(): Promise<Record<string, DataRaporSts>> {
     if (cacheRaporKelas) return cacheRaporKelas
@@ -140,8 +149,7 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
         predikat: e.predikat,
         ket: e.ket,
       }))
-      // Teks yang sudah diketik di form dipakai sebagai arahan agar hasil AI lebih tepat sasaran.
-      const arahanGuru = (draft(s.id).catatanWali || '').trim()
+      const arahanGuru = (arahanAi[s.id] || '').trim()
       const { catatan } = await generateCatatanWaliAi({
         namaSiswa: s.nama,
         kelas,
@@ -156,7 +164,7 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
       ubahAbsensi(s.id, { catatanWali: potong })
       toast.show(
         arahanGuru
-          ? 'Catatan diperbarui AI dengan mempertimbangkan arahan Anda. Periksa lalu simpan.'
+          ? 'Catatan disusun AI dengan arahan Anda. Periksa lalu simpan.'
           : 'Catatan wali diisi dari AI. Periksa lalu simpan.',
       )
     } catch (e) {
@@ -253,8 +261,9 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
               {bolehAi && !admin && (
                 <Notice>
                   Tombol <strong>AI</strong> menyusun usulan catatan wali dari capaian rapor semester, kokurikuler,
-                  dan ekstrakurikuler. Ketik dulu poin/arahan di kolom catatan (opsional) lalu tekan AI agar hasil
-                  lebih tepat sasaran; teks yang sudah ada dipakai sebagai arahan. Hasil bisa diedit sebelum disimpan.
+                  dan ekstrakurikuler. Isi kolom <strong>Arahan untuk AI</strong> (opsional) dengan poin observasi
+                  Anda — misalnya sikap, kebiasaan, atau fokus yang ingin ditonjolkan — agar hasil lebih tepat
+                  sasaran. Hasil muncul di kolom Catatan wali dan bisa diedit sebelum disimpan.
                   {memuatRaporAi ? ' Memuat data rapor kelas…' : ''}
                 </Notice>
               )}
@@ -282,6 +291,7 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
                     {siswa.map((s) => {
                       const d = draft(s.id)
                       const sedangAi = siswaAiSedang === s.id
+                      const arahan = arahanAi[s.id] ?? ''
                       return (
                         <tr key={s.id} className="border-b border-border/70 align-top odd:bg-white even:bg-slate-50/40">
                           <td className="px-3 py-2 font-medium text-slate-800">{s.nama}</td>
@@ -319,20 +329,38 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
                           </td>
                           <td className="px-2 py-2">
                             <div className="flex items-start gap-1.5">
-                              <textarea
-                                rows={3}
-                                maxLength={BATAS_CATATAN}
-                                className={`${inputCls} min-h-[4.5rem] resize-y leading-snug`}
-                                value={d.catatanWali}
-                                onChange={(e) => ubahAbsensi(s.id, { catatanWali: e.target.value })}
-                                placeholder="Catatan wali…"
-                              />
+                              <div className="min-w-0 flex-1 space-y-1.5">
+                                <textarea
+                                  rows={3}
+                                  maxLength={BATAS_CATATAN}
+                                  className={`${inputCls} min-h-[4.5rem] resize-y leading-snug`}
+                                  value={d.catatanWali}
+                                  onChange={(e) => ubahAbsensi(s.id, { catatanWali: e.target.value })}
+                                  placeholder="Catatan wali…"
+                                />
+                                {bolehAi && !admin && (
+                                  <div>
+                                    <label className="mb-0.5 block text-[10px] font-medium uppercase tracking-wide text-muh-800">
+                                      Arahan untuk AI (opsional)
+                                    </label>
+                                    <input
+                                      type="text"
+                                      className={`${inputCls} text-[12px]`}
+                                      value={arahan}
+                                      maxLength={500}
+                                      placeholder="Contoh: sering membantu teman; perlu lebih rapi menulis; aktif piket"
+                                      onChange={(e) => ubahArahanAi(s.id, e.target.value)}
+                                      disabled={sedangAi || !!siswaAiSedang}
+                                    />
+                                  </div>
+                                )}
+                              </div>
                               {bolehAi && !admin && (
                                 <button
                                   type="button"
                                   className="mt-0.5 shrink-0 rounded-md border border-muh-300 bg-muh-50 px-2 py-1 text-[11px] font-medium text-muh-800 hover:bg-muh-100 disabled:opacity-50"
                                   disabled={sedangAi || memuatRaporAi || !!siswaAiSedang}
-                                  title="Susun catatan dari capaian rapor (AI)"
+                                  title="Susun catatan dari capaian rapor + arahan (AI)"
                                   onClick={() => void generateCatatanUntuk(s)}
                                 >
                                   {sedangAi ? '…' : 'AI'}

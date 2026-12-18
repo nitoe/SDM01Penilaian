@@ -1,3 +1,12 @@
+## §Rapor.CatatanWali.ArahanUi — field arahan terpisah (2026-12-18b)
+
+1. UI wajib menampilkan input **«Arahan untuk AI (opsional)»** terpisah dari textarea catatan wali (state lokal `arahanAi`), bukan mengandalkan isi catatan sebagai arahan.
+2. Hanya `arahanAi[siswaId]` yang dikirim sebagai `arahanGuru`; `catatanWali` adalah hasil/edit akhir yang disimpan.
+3. Jangan menyimpan `arahanAi` ke koleksi absensi/Firestore.
+4. Tetap hormati §Rapor.CatatanWali.ArahanGuru (prompt) dan batasan akun AI.
+
+---
+
 ## §Rapor.CatatanWali.ArahanGuru — input guru memperkaya AI (2026-12-18)
 
 1. Field opsional **`arahanGuru`** di `generateCatatanWaliAi` / `susunPromptCatatanWali`. Bila terisi, prompt **wajib** mensintesis poin itu; jangan diabaikan dan jangan disalin mentah.
