@@ -1,3 +1,12 @@
+## §Ekskul.NamaSiswaBukanKegiatan — jangan pakai field nama dokumen sebagai nama anak (2026-12-20)
+
+1. Di `ekstrakurikuler_siswa`, field **`nama` = nama kegiatan** (Hizbul Wathan, dll.), dipakai cetak rapor. **Bukan** nama siswa.
+2. UI tab Nilai/Rekap **wajib** resolusi nama dari roster siswa (`siswaId` → `SiswaTahsin.nama`). Jangan `namaMap.get(id) || d.nama` — fallback itu menampilkan nama kegiatan sebagai siswa (regresi «Hizbul Wathan» di kelas 3B).
+3. Jika `siswaId` tidak ada di roster aktif: tampilkan sebagai **data yatim** (bukan nama kegiatan), sediakan hapus dokumen, jangan ikut hitungan peserta/nilai normal.
+4. Tetap hormati §Ekskul.DeskripsiPanjang (batas 1500) dan predikat A/B/C di rapor.
+
+---
+
 ## §Ekskul.DeskripsiPanjang — batas 1500 (2026-12-18c, rules 2026-12-18d)
 
 1. **`BATAS_EKSKUL_DESKRIPSI = 1500`** di `src/types/raporData.ts`. Jangan mengembalikan ke 500 — memotong deskripsi manual English Club dan sejenisnya.

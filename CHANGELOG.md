@@ -1,3 +1,35 @@
+## 2026-12-20 — Ekskul: jangan tampilkan nama kegiatan sebagai nama siswa (data yatim)
+
+### Latar
+- Di tab **Nilai** / **Rekap** Input Ekskul, muncul baris bernama kegiatan (contoh **«Hizbul Wathan»**) seolah-olah itu siswa kelas 3B.
+- Nama itu **tidak** ada di roster peserta/checkbox tab Peserta.
+- Akar: field `nama` di dokumen `ekstrakurikuler_siswa` menyimpan **nama kegiatan**, bukan nama anak. UI memakai `namaMap.get(siswaId) || d.nama` — bila `siswaId` tidak ketemu di roster aktif (siswa dihapus, pindah, ID diganti, atau dokumen sisa), fallback menampilkan nama kegiatan.
+
+### Perubahan
+- Resolusi nama **hanya** dari roster siswa aktif (`getSiswaAktifSemua` + roster kelas). **Tidak** memakai `d.nama` sebagai nama siswa.
+- Baris dengan `siswaId` tidak dikenal ditandai **yatim**: label «(Siswa tidak ditemukan)», ID ditampilkan, badge merah, **tombol Hapus data yatim** (panggil `hapusEkskulSiswa`).
+- Wali kelas juga memuat roster seluruh siswa aktif agar deteksi yatim akurat.
+- Simpan nilai mengabaikan baris yatim; hitungan peserta/sudah dinilai hanya siswa nyata.
+
+### Tidak berubah
+- Skema Firestore / field `nama` = nama kegiatan (untuk rapor).
+- Alur daftar peserta, template capaian, predikat A/B/C, rules.
+- Cetak rapor (`ekskulUntukRapor`) tetap memakai nama kegiatan + level 1–3.
+
+### Berkas
+- `src/pages/akademik/InputEkskul.tsx` (lengkap)
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja.
+
+### Uji cepat
+1. Buka Ekskul Hizbul Wathan → tab Nilai/Rekap kelas 3B: **tidak** ada baris bernama «Hizbul Wathan» sebagai siswa; bila ada data yatim, muncul label «(Siswa tidak ditemukan)» + Hapus.
+2. Hapus data yatim → baris hilang setelah muat ulang.
+3. Siswa nyata tetap bisa dinilai dan disimpan seperti biasa.
+
+---
+
 ## 2026-12-18d — Rules ekskul: batas deskripsi 1500 (perbaikan permissions)
 
 ### Latar

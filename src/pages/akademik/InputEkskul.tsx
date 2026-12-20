@@ -49,6 +49,12 @@ type BarisNilai = {
   predikat: PredikatEkskul | ''
   deskripsi: string
   dirty: boolean
+  /**
+   * true bila siswaId tidak ada di roster aktif yang dimuat.
+   * Field `nama` di dokumen ekstrakurikuler_siswa = nama KEGIATAN (bukan nama anak);
+   * tanpa lookup roster, UI dulu menampilkan nama kegiatan sebagai "siswa" (bug Hizbul Wathan).
+   */
+  yatim: boolean
 }
 
 /**
@@ -179,9 +185,11 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
     }
   }, [kelasFilter, profile.role])
 
-  /** Semua siswa (untuk nama di tabel nilai lintas kelas). */
+  /** Semua siswa aktif (resolusi nama + deteksi dokumen yatim di tab Nilai/Rekap). */
   useEffect(() => {
-    if (!isPengampu && !admin) return
+    // Wali juga butuh peta nama: dokumen ekskul menyimpan nama KEGIATAN di field `nama`,
+    // bukan nama siswa. Tanpa roster, baris yatim tampil sebagai nama kegiatan (mis. «Hizbul Wathan»).
+    if (!isPengampu && !admin && !isWali) return
     let batal = false
     void (async () => {
       try {
@@ -195,7 +203,7 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
     return () => {
       batal = true
     }
-  }, [isPengampu, admin])
+  }, [isPengampu, admin, isWali])
 
   const muatPesertaDocs = useCallback(async () => {
     if (!periode || !ekskulId) {
@@ -235,22 +243,32 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
     const namaMap = new Map<string, string>()
     for (const s of semuaSiswa ?? []) namaMap.set(s.id, s.nama)
     for (const s of siswaKelas ?? []) namaMap.set(s.id, s.nama)
+    // Roster sudah dimuat (null = masih loading → jangan tandai yatim dulu).
+    const rosterSiap = semuaSiswa !== null || siswaKelas !== null
     setBaris(
       pesertaDocs
         .map((d) => {
           const pred = levelKePredikat(d.level as LevelEkskul)
           const belum = d.level === 4 || !String(d.deskripsi ?? '').trim()
+          const namaSiswa = namaMap.get(d.siswaId)
+          // d.nama di Firestore = nama KEGIATAN ekskul, BUKAN nama anak — jangan dipakai fallback.
+          const yatim = rosterSiap && !namaSiswa
           return {
             siswaId: d.siswaId,
-            nama: namaMap.get(d.siswaId) || d.nama || d.siswaId,
+            nama: namaSiswa || (yatim ? '(Siswa tidak ditemukan)' : d.siswaId),
             kelas: d.kelas,
             docId: d.id,
             predikat: (belum ? '' : pred || '') as PredikatEkskul | '',
             deskripsi: d.deskripsi || '',
             dirty: false,
+            yatim,
           }
         })
-        .sort((a, b) => a.kelas.localeCompare(b.kelas, 'id') || a.nama.localeCompare(b.nama, 'id')),
+        .sort((a, b) => {
+          // Yatim di bawah daftar agar tidak mengganggu urutan abjad siswa nyata.
+          if (a.yatim !== b.yatim) return a.yatim ? 1 : -1
+          return a.kelas.localeCompare(b.kelas, 'id') || a.nama.localeCompare(b.nama, 'id')
+        }),
     )
     const setIds = new Set(pesertaDocs.map((d) => d.siswaId))
     const c: Record<string, boolean> = {}
@@ -387,7 +405,7 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
 
   async function simpanNilai() {
     if (!periode || !ekskulAktif) return
-    const dirty = baris.filter((b) => b.dirty && b.predikat)
+    const dirty = baris.filter((b) => !b.yatim && b.dirty && b.predikat)
     if (!dirty.length) {
       toast.show('Tidak ada perubahan nilai untuk disimpan.', true)
       return
@@ -415,6 +433,31 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
       setSibuk(false)
     }
   }
+  /** Hapus dokumen ekstrakurikuler_siswa yatim (siswaId tidak ada di roster aktif). */
+  async function hapusBarisYatim(b: BarisNilai) {
+    if (!b.docId) {
+      toast.show('Dokumen tidak ditemukan.', true)
+      return
+    }
+    const ok = window.confirm(
+      `Hapus data ekskul untuk siswaId «${b.siswaId}» (kelas ${b.kelas})?\n\n` +
+        'Baris ini bukan nama siswa di roster aktif — biasanya sisa data lama atau ID yang sudah diganti. ' +
+        'Setelah dihapus, baris tidak muncul lagi di Nilai/Rekap.',
+    )
+    if (!ok) return
+    setSibuk(true)
+    try {
+      await hapusEkskulSiswa(b.docId)
+      toast.show('Dokumen yatim dihapus.')
+      await muatPesertaDocs()
+    } catch (err) {
+      console.error(err)
+      toast.show('Gagal menghapus dokumen. Periksa hak akses.', true)
+    } finally {
+      setSibuk(false)
+    }
+  }
+
 
   async function simpanTemplate() {
     if (!ekskulAktif) return
@@ -458,8 +501,10 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
     { id: 'template', label: 'Template capaian' },
   ]
 
-  const nDirty = baris.filter((b) => b.dirty).length
-  const nSudahNilai = baris.filter((b) => b.predikat && b.deskripsi.trim()).length
+  const barisNyata = baris.filter((b) => !b.yatim)
+  const nYatim = baris.filter((b) => b.yatim).length
+  const nDirty = barisNyata.filter((b) => b.dirty).length
+  const nSudahNilai = barisNyata.filter((b) => b.predikat && b.deskripsi.trim()).length
 
   return (
     <div className="space-y-5">
@@ -801,7 +846,7 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="rounded-full bg-muh-50 px-3 py-1 text-[12px] font-medium text-muh-800">
-                      {baris.length} peserta
+                      {barisNyata.length} peserta
                     </span>
                     <span className="rounded-full bg-slate-100 px-3 py-1 text-[12px] font-medium text-slate-700">
                       {nSudahNilai} sudah dinilai
@@ -811,7 +856,19 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
                         {nDirty} belum disimpan
                       </span>
                     )}
+                    {nYatim > 0 && (
+                      <span className="rounded-full bg-red-50 px-3 py-1 text-[12px] font-medium text-red-800">
+                        {nYatim} data yatim
+                      </span>
+                    )}
                   </div>
+                  {nYatim > 0 && (
+                    <Notice tone="warn">
+                      Ada {nYatim} baris dengan siswaId yang tidak ada di daftar siswa aktif (sering sisa data
+                      lama). Nama kegiatan ekskul tidak boleh tampil sebagai nama siswa. Hapus baris yatim agar
+                      tidak ikut rekap/rapor.
+                    </Notice>
+                  )}
                   <p className="text-[12.5px] text-muted">
                     Tabel hanya memuat siswa yang terdaftar sebagai peserta{' '}
                     <strong>{ekskulAktif?.nama}</strong>
@@ -839,47 +896,77 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
                         <tbody>
                           {baris.map((b, i) => (
                             <tr
-                              key={b.siswaId}
-                              className="border-b border-border/70 odd:bg-white even:bg-slate-50/40"
+                              key={b.docId || b.siswaId}
+                              className={
+                                b.yatim
+                                  ? 'border-b border-red-100 bg-red-50/50'
+                                  : 'border-b border-border/70 odd:bg-white even:bg-slate-50/40'
+                              }
                             >
                               <td className="px-3 py-2 text-slate-500">{i + 1}</td>
-                              <td className="px-3 py-2 font-medium text-slate-800">{b.nama}</td>
+                              <td className="px-3 py-2 font-medium text-slate-800">
+                                {b.nama}
+                                {b.yatim && (
+                                  <span className="mt-0.5 block text-[10px] font-normal text-red-700">
+                                    ID: {b.siswaId} · data yatim
+                                  </span>
+                                )}
+                              </td>
                               <td className="px-3 py-2 text-slate-600">{b.kelas}</td>
                               <td className="px-3 py-2">
-                                <select
-                                  className={`${selectCls} min-w-[7rem]`}
-                                  value={b.predikat}
-                                  disabled={admin}
-                                  onChange={(e) =>
-                                    ubahBaris(b.siswaId, {
-                                      predikat: e.target.value as PredikatEkskul | '',
-                                    })
-                                  }
-                                >
-                                  <option value="">—</option>
-                                  {PREDIKAT_EKSKUL.map((p) => (
-                                    <option key={p} value={p}>
-                                      {p} · {EKS_LEVEL_LABEL[predikatKeLevel(p) - 1]}
-                                    </option>
-                                  ))}
-                                </select>
+                                {b.yatim ? (
+                                  <button
+                                    type="button"
+                                    className={`${btnGhost} text-red-700`}
+                                    disabled={sibuk || admin}
+                                    onClick={() => void hapusBarisYatim(b)}
+                                  >
+                                    Hapus data yatim
+                                  </button>
+                                ) : (
+                                  <select
+                                    className={`${selectCls} min-w-[7rem]`}
+                                    value={b.predikat}
+                                    disabled={admin}
+                                    onChange={(e) =>
+                                      ubahBaris(b.siswaId, {
+                                        predikat: e.target.value as PredikatEkskul | '',
+                                      })
+                                    }
+                                  >
+                                    <option value="">—</option>
+                                    {PREDIKAT_EKSKUL.map((p) => (
+                                      <option key={p} value={p}>
+                                        {p} · {EKS_LEVEL_LABEL[predikatKeLevel(p) - 1]}
+                                      </option>
+                                    ))}
+                                  </select>
+                                )}
                               </td>
                               <td className="px-3 py-2">
-                                <textarea
-                                  rows={3}
-                                  maxLength={BATAS_EKSKUL_DESKRIPSI}
-                                  className={`${inputCls} w-full min-w-[14rem] resize-y leading-snug`}
-                                  value={b.deskripsi}
-                                  disabled={admin}
-                                  onChange={(e) =>
-                                    ubahBaris(b.siswaId, { deskripsi: e.target.value })
-                                  }
-                                  placeholder="Deskripsi di rapor (boleh panjang, maks. 1500 karakter)"
-                                />
-                                {b.deskripsi?.length > 0 && (
-                                  <p className="mt-0.5 text-right text-[10px] text-slate-400">
-                                    {b.deskripsi.length}/{BATAS_EKSKUL_DESKRIPSI}
-                                  </p>
+                                {b.yatim ? (
+                                  <span className="text-[12px] text-muted">
+                                    Dokumen tidak terhubung ke siswa aktif. Hapus agar tidak muncul di rekap.
+                                  </span>
+                                ) : (
+                                  <>
+                                    <textarea
+                                      rows={3}
+                                      maxLength={BATAS_EKSKUL_DESKRIPSI}
+                                      className={`${inputCls} w-full min-w-[14rem] resize-y leading-snug`}
+                                      value={b.deskripsi}
+                                      disabled={admin}
+                                      onChange={(e) =>
+                                        ubahBaris(b.siswaId, { deskripsi: e.target.value })
+                                      }
+                                      placeholder="Deskripsi di rapor (boleh panjang, maks. 1500 karakter)"
+                                    />
+                                    {b.deskripsi?.length > 0 && (
+                                      <p className="mt-0.5 text-right text-[10px] text-slate-400">
+                                        {b.deskripsi.length}/{BATAS_EKSKUL_DESKRIPSI}
+                                      </p>
+                                    )}
+                                  </>
                                 )}
                               </td>
                             </tr>
@@ -932,19 +1019,43 @@ export default function InputEkskul({ profile }: { profile: AppUser }) {
                           <tbody>
                             {baris.map((b, i) => (
                               <tr
-                                key={b.siswaId}
-                                className="border-b border-border/70 odd:bg-white even:bg-slate-50/40"
+                                key={b.docId || b.siswaId}
+                                className={
+                                  b.yatim
+                                    ? 'border-b border-red-100 bg-red-50/50'
+                                    : 'border-b border-border/70 odd:bg-white even:bg-slate-50/40'
+                                }
                               >
                                 <td className="px-3 py-2 text-slate-500">{i + 1}</td>
-                                <td className="px-3 py-2 font-medium text-slate-800">{b.nama}</td>
+                                <td className="px-3 py-2 font-medium text-slate-800">
+                                  {b.nama}
+                                  {b.yatim && (
+                                    <span className="mt-0.5 block text-[10px] font-normal text-red-700">
+                                      ID: {b.siswaId} · data yatim
+                                    </span>
+                                  )}
+                                </td>
                                 <td className="px-3 py-2">{b.kelas}</td>
                                 <td className="px-3 py-2">
-                                  {b.predikat
-                                    ? `${b.predikat} · ${EKS_LEVEL_LABEL[predikatKeLevel(b.predikat) - 1]}`
-                                    : '—'}
+                                  {b.yatim
+                                    ? '—'
+                                    : b.predikat
+                                      ? `${b.predikat} · ${EKS_LEVEL_LABEL[predikatKeLevel(b.predikat) - 1]}`
+                                      : '—'}
                                 </td>
                                 <td className="max-w-xs px-3 py-2 text-muted">
-                                  <span className="line-clamp-2">{b.deskripsi || 'Belum diisi'}</span>
+                                  {b.yatim ? (
+                                    <button
+                                      type="button"
+                                      className={`${btnGhost} text-red-700`}
+                                      disabled={sibuk || admin}
+                                      onClick={() => void hapusBarisYatim(b)}
+                                    >
+                                      Hapus data yatim
+                                    </button>
+                                  ) : (
+                                    <span className="line-clamp-2">{b.deskripsi || 'Belum diisi'}</span>
+                                  )}
                                 </td>
                               </tr>
                             ))}
