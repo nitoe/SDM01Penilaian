@@ -263,6 +263,7 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
         tahunAjaran: periode.tahunAjaran,
         semester: periode.semester,
         namaSiswa,
+        logoUrl: `${window.location.origin}/logo-sdm.png`,
       })
     } catch (e) {
       console.error(e)

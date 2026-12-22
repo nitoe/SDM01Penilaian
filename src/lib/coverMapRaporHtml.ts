@@ -1,8 +1,8 @@
 /**
  * Cover map rapor (sisipan map transparan).
- * Halaman hampir kosong — hanya nama peserta didik di tepi kanan (vertikal) + garis,
- * agar mudah dicari saat map ditumpuk dan nilai di dalam map tidak terlihat.
- * Satu halaman A4 per siswa; cetak batch satu kelas = banyak halaman.
+ * Area tengah: logo sekolah + nama sekolah (besar, rata tengah) agar halaman tidak kosong.
+ * Tepi kanan: nama peserta didik vertikal + garis — mudah dicari saat map ditumpuk.
+ * Tidak menampilkan nilai. Satu halaman A4 per siswa; cetak batch satu kelas = banyak halaman.
  */
 import { cetakDokumenHtml } from './cetakIframe'
 import { escapeHtml } from './raporHtml'
@@ -14,6 +14,8 @@ export interface DataCoverMapRapor {
   semester: '1' | '2'
   /** Nama siswa (sudah diurutkan pemanggil bila perlu). */
   namaSiswa: string[]
+  /** URL absolut logo (mis. `${location.origin}/logo-sdm.png`). */
+  logoUrl: string
 }
 
 const labelSemester = (s: '1' | '2') => (s === '2' ? 'II' : 'I')
@@ -34,14 +36,28 @@ function fontNamaPt(nama: string): number {
 
 function halamanSiswa(
   nama: string,
-  meta: { kelas: string; tahunAjaran: string; semester: '1' | '2'; namaSekolah: string },
+  meta: {
+    kelas: string
+    tahunAjaran: string
+    semester: '1' | '2'
+    namaSekolah: string
+    logoUrl: string
+  },
 ): string {
   const n = (nama || '—').trim()
   const pt = fontNamaPt(n)
+  const sekolah = (meta.namaSekolah || 'SD Muhammadiyah 01 Kukusan').trim()
   const kelasLabel = `Kelas ${meta.kelas}`
   const periodeLabel = `${meta.tahunAjaran} · Sem ${labelSemester(meta.semester)}`
+  const logo = meta.logoUrl
+    ? `<img class="brand-logo" src="${escapeHtml(meta.logoUrl)}" alt="" />`
+    : ''
   return `
 <section class="page">
+  <div class="brand">
+    ${logo}
+    <div class="brand-nama">${escapeHtml(sekolah)}</div>
+  </div>
   <div class="spine">
     <div class="spine-line" aria-hidden="true"></div>
     <div class="spine-text">
@@ -64,6 +80,7 @@ function htmlCoverMap(d: DataCoverMapRapor): string {
         tahunAjaran: d.tahunAjaran,
         semester: d.semester,
         namaSekolah: d.namaSekolah,
+        logoUrl: d.logoUrl,
       }),
     )
     .join('\n')
@@ -87,6 +104,38 @@ html,body{margin:0;padding:0;background:#fff;color:#000;
   background:#fff;
 }
 .page:last-child{page-break-after:auto;break-after:auto}
+
+/* Area tengah kiri–tengah: logo + nama sekolah (tidak menimpa tepi nama) */
+.brand{
+  position:absolute;
+  top:0;left:0;
+  width:calc(100% - 32mm);
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:14mm;
+  padding:20mm 12mm;
+  text-align:center;
+}
+.brand-logo{
+  width:55mm;
+  height:auto;
+  max-height:70mm;
+  object-fit:contain;
+  display:block;
+}
+.brand-nama{
+  font-size:22pt;
+  font-weight:700;
+  letter-spacing:0.04em;
+  line-height:1.25;
+  text-transform:uppercase;
+  color:#000;
+  max-width:140mm;
+}
+
 /* Tepi kanan: nama vertikal — terbaca saat map ditumpuk */
 .spine{
   position:absolute;
@@ -110,7 +159,6 @@ html,body{margin:0;padding:0;background:#fff;color:#000;
   align-items:center;
   justify-content:center;
   height:100%;
-  /* Putar agar teks sejajar tepi kanan; dibaca dari bawah ke atas (pola sampel) */
   writing-mode:vertical-rl;
   transform:rotate(180deg);
   text-orientation:mixed;

@@ -1,3 +1,30 @@
+## 2026-12-22e — Cover map rapor: logo + nama sekolah di tengah
+
+### Latar
+- Cover map sebelumnya hanya nama di tepi; area tengah terlalu kosong.
+
+### Perubahan
+- Area tengah (kiri–tengah halaman): logo sekolah + nama sekolah besar, rata tengah.
+- Tepi kanan (nama vertikal + garis + kelas/periode) tidak berubah.
+- `logoUrl` dari `${origin}/logo-sdm.png` saat cetak.
+
+### Tidak berubah
+- Satu halaman per siswa; batch kelas; tanpa nilai.
+
+### Berkas
+- `src/lib/coverMapRaporHtml.ts` (lengkap)
+- `src/pages/akademik/KelengkapanRapor.tsx` (lengkap)
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja.
+
+### Uji cepat
+1. Cetak Cover Map Rapor: logo + «SD MUHAMMADIYAH 01 KUKUSAN» di tengah; nama siswa tetap di tepi kanan.
+2. Sisip ke map transparan: branding terlihat, nilai tertutup.
+
+---
+
 ## 2026-12-22d — Cover map rapor (nama di tepi, privasi map transparan)
 
 ### Latar

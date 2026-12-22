@@ -1,3 +1,12 @@
+## §Kelengkapan.CoverMapRapor.BrandTengah (2026-12-22e)
+
+1. Cover map **wajib** menampilkan logo + nama sekolah di area tengah (bukan hanya tepi nama).
+2. Nama siswa tetap vertikal di tepi kanan; jangan dipindah ke tengah.
+3. Jangan menaruh nilai/predikat di cover map.
+4. Logo memakai `/logo-sdm.png` (URL absolut origin); hormati §Kelengkapan.CoverMapRapor.
+
+---
+
 ## §Kelengkapan.CoverMapRapor — sisipan map transparan (2026-12-22d)
 
 1. Cover map rapor = halaman hampir kosong; **hanya** nama (vertikal tepi kanan) + garis + label kelas/periode kecil. Jangan menaruh nilai, predikat, atau foto.
