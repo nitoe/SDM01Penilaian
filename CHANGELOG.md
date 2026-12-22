@@ -1,3 +1,24 @@
+## 2026-12-22c — Daftar serah rapor: hapus keterangan di bawah tabel
+
+### Latar
+- Keterangan «Kolom tanggal, nama orang tua/wali, dan paraf…» di bawah tabel tidak diperlukan pada cetakan.
+
+### Perubahan
+- Hapus paragraf catatan di `daftarSerahRaporHtml.ts`.
+- Cadangan tinggi baris naik (~249 mm) karena tidak ada footer teks.
+
+### Tidak berubah
+- Kolom, auto-tinggi baris, tanpa TTD guru/kepsek.
+
+### Berkas
+- `src/lib/daftarSerahRaporHtml.ts` (lengkap)
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja.
+
+---
+
 ## 2026-12-22b — Daftar serah rapor: tinggi baris auto sesuai jumlah siswa
 
 ### Latar

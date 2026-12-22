@@ -1,3 +1,11 @@
+## §Kelengkapan.DaftarSerahRapor.TanpaCatatanBawah (2026-12-22c)
+
+1. Cetak daftar pengambilan/pengembalian **tidak** menampilkan keterangan di bawah tabel.
+2. Jangan mengembalikan paragraf «Kolom tanggal, nama orang tua/wali…».
+3. Tetap hormati §Kelengkapan.DaftarSerahRapor dan §…TinggiBaris.
+
+---
+
 ## §Kelengkapan.DaftarSerahRapor.TinggiBaris — auto-scale A4 (2026-12-22b)
 
 1. Tinggi baris data **wajib** dihitung dari jumlah siswa (`ukurBaris`), bukan padding tetap.

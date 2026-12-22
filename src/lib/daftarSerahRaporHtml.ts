@@ -23,14 +23,14 @@ type JenisSerah = 'pengambilan' | 'pengembalian'
 const labelSemester = (s: '1' | '2') => (s === '2' ? 'II (Genap)' : 'I (Ganjil)')
 
 /**
- * Tinggi baris data (mm) agar tabel + header + catatan muat di area cetak A4 (~277 mm
- * setelah margin 1 cm). Target: baris lega untuk paraf (≥ ~9 mm) bila memungkinkan;
- * diperketat bertahap untuk kelas besar.
+ * Tinggi baris data (mm) agar tabel + header muat di area cetak A4 (~277 mm
+ * setelah margin 1 cm). Tanpa keterangan di bawah tabel. Target: baris lega untuk paraf
+ * (≥ ~9 mm) bila memungkinkan; diperketat bertahap untuk kelas besar.
  */
 function ukurBaris(jumlahSiswa: number): { tinggiMm: number; fontPt: number; paddingPt: number } {
   const n = Math.max(jumlahSiswa, 1)
-  // Cadangan: header ~20 mm, thead ~8 mm, catatan ~10 mm, sisa ~239 mm untuk baris data.
-  const sisaMm = 239
+  // Cadangan: header ~20 mm, thead ~8 mm; tanpa catatan bawah. Sisa ~249 mm untuk baris data.
+  const sisaMm = 249
   const ideal = sisaMm / n
   // Batas nyaman paraf ~10–11 mm; minimum ~6.8 mm agar 35 siswa masih 1 halaman.
   const tinggiMm = Math.min(11.5, Math.max(6.8, ideal))
@@ -66,7 +66,6 @@ th.nama{width:38%}
 th.tgl{width:16%}
 th.ortu{width:28%}
 th.paraf{width:12%}
-.catatan{margin-top:5pt;font-size:8pt;color:#333}
 ${cssExtra}
 @media print{
   body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -132,8 +131,7 @@ tbody td{height:${tinggiMm.toFixed(2)}mm;font-size:${fontPt}pt;padding:${padding
   <tbody>
 ${barisTabel(d.namaSiswa)}
   </tbody>
-</table>
-<p class="catatan">Kolom tanggal, nama orang tua/wali, dan paraf diisi tangan saat serah terima. Hanya nama peserta didik yang dicetak otomatis.</p>`
+</table>`
   return dokumen(`${judulUtama} - Kelas ${d.kelas}`, cssExtra, body)
 }
 
