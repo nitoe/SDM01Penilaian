@@ -1,3 +1,14 @@
+## §Kelengkapan.DaftarSerahRapor — pengambilan & pengembalian (2026-12-22)
+
+1. Cetak daftar serah terima rapor ada di **Kelengkapan Rapor** (bukan di menu Rapor cetak nilai). Dua dokumen terpisah: pengambilan dan pengembalian.
+2. **Hanya nama peserta didik** yang dicetak otomatis. Kolom tanggal, nama orang tua/wali, dan paraf **wajib kosong** (diisi tangan).
+3. **Tidak** menaruh tanda tangan guru kelas atau kepala sekolah di bawah tabel.
+4. Target **satu lembar A4**; jangan menambah margin besar, logo besar, atau blok legenda yang memaksa halaman kedua untuk roster kelas normal.
+5. Sumber nama: roster `getSiswaList` kelas aktif (sama tab ketidakhadiran). Jangan mencampur siswa pindah keluar dari mutasi kecuali nanti diminta eksplisit.
+6. HTML murni di `daftarSerahRaporHtml.ts` + `cetakDokumenHtml` (iframe); jangan `window.open`.
+
+---
+
 ## §Ekskul.NamaSiswaBukanKegiatan — jangan pakai field nama dokumen sebagai nama anak (2026-12-20)
 
 1. Di `ekstrakurikuler_siswa`, field **`nama` = nama kegiatan** (Hizbul Wathan, dll.), dipakai cetak rapor. **Bukan** nama siswa.

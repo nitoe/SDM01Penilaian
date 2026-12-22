@@ -1,3 +1,35 @@
+## 2026-12-22 — Cetak daftar pengambilan & pengembalian rapor (Kelengkapan Rapor)
+
+### Latar
+- Wali kelas membutuhkan form serah terima rapor saat dibagikan ke orang tua dan saat dikembalikan ke sekolah.
+- Form harus praktis: hanya nama siswa terisi; tanggal, nama orang tua/wali, dan paraf kosong untuk diisi tangan; muat satu lembar A4; tanpa TTD guru kelas/kepsek di bawah tabel.
+
+### Perubahan
+- File baru `src/lib/daftarSerahRaporHtml.ts`: dua dokumen terpisah — **Daftar Pengambilan Rapor** dan **Daftar Pengembalian Rapor**.
+- Kolom: No | Nama Peserta Didik | Tanggal | Nama Orang Tua/Wali yang Mengambil (atau Mengembalikan) | Paraf.
+- Nama siswa diurutkan alfabetis (locale `id`); header memuat nama sekolah, kelas, tahun ajaran, semester.
+- Margin sempit + font ringkas agar roster kelas SD (~20–32 siswa) muat satu halaman A4.
+- Tombol cetak di halaman **Kelengkapan Rapor** (di atas tab), memakai `cetakDokumenHtml` + nama sekolah dari `getConfigAkademik`.
+
+### Tidak berubah
+- Tab Ketidakhadiran, Pelengkap (cover/identitas/pindah), absensi, catatan wali, AI.
+- Rules, functions, skema Firestore.
+
+### Berkas
+- `src/lib/daftarSerahRaporHtml.ts` (baru, lengkap)
+- `src/pages/akademik/KelengkapanRapor.tsx` (lengkap)
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja.
+
+### Uji cepat
+1. Buka Kelengkapan Rapor → pilih kelas → **Cetak Daftar Pengambilan Rapor** / **Pengembalian**: dialog cetak terbuka; hanya kolom nama terisi; tanpa blok TTD di bawah tabel.
+2. Cetak/PDF: satu halaman A4 untuk jumlah siswa kelas biasa.
+3. Ganti kelas → daftar mengikuti roster kelas aktif.
+
+---
+
 ## 2026-12-20 — Ekskul: jangan tampilkan nama kegiatan sebagai nama siswa (data yatim)
 
 ### Latar

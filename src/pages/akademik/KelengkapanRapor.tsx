@@ -18,7 +18,12 @@ import {
   type AbsensiRapor,
   type KeputusanKenaikan,
 } from '../../types/raporData'
-import { BackLink, Notice, Spinner, btnPrimary, inputCls, inputSempitCls, selectCls, useToast } from './shared'
+import { getConfigAkademik } from '../../lib/akademik'
+import {
+  cetakPengambilanRapor,
+  cetakPengembalianRapor,
+} from '../../lib/daftarSerahRaporHtml'
+import { BackLink, Notice, Spinner, btnGhost, btnPrimary, inputCls, inputSempitCls, selectCls, useToast } from './shared'
 import PelengkapRaporPanel from './PelengkapRaporPanel'
 
 type TabId = 'absensi' | 'pelengkap'
@@ -27,6 +32,8 @@ type TabId = 'absensi' | 'pelengkap'
  * Kelengkapan Rapor (rapor semester ganjil / genap): data pelengkap yang diisi wali kelas —
  * ketidakhadiran, catatan wali, keputusan kenaikan (semester 2), dan Pelengkap Rapor
  * (biodata siswa; cetak Cover Rapor, Identitas Peserta Didik + Petunjuk Penggunaan, Keterangan Pindah Sekolah).
+ * Plus cetak kelas: Daftar Pengambilan Rapor dan Daftar Pengembalian Rapor (nama siswa terisi; tanggal,
+ * nama ortu/wali, paraf kosong; satu lembar A4, tanpa TTD guru/kepsek).
  *
  * Tidak ada di sini (disengaja): ekstrakurikuler (menu Ekstrakurikuler, 2026-12-07) dan kokurikuler
  * (menu Kokurikuler, 2026-12-07). Rapor tetap membaca koleksi ekstrakurikuler_siswa dan kokurikuler_rapor.
@@ -214,6 +221,29 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
 
   const semester2 = periode?.semester === '2'
 
+  async function cetakDaftarSerah(jenis: 'pengambilan' | 'pengembalian') {
+    if (!periode || !siswa || !kelas) return
+    try {
+      const config = await getConfigAkademik()
+      const namaSiswa = [...siswa]
+        .map((s) => (s.nama || '').trim())
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b, 'id'))
+      const data = {
+        namaSekolah: (config.namaSekolah || 'SD Muhammadiyah 01 Kukusan').trim(),
+        kelas,
+        tahunAjaran: periode.tahunAjaran,
+        semester: periode.semester,
+        namaSiswa,
+      }
+      if (jenis === 'pengambilan') cetakPengambilanRapor(data)
+      else cetakPengembalianRapor(data)
+    } catch (e) {
+      console.error(e)
+      toast.show('Gagal menyiapkan daftar cetak. Periksa koneksi.', true)
+    }
+  }
+
   return (
     <div className="space-y-4">
       <BackLink to="/akademik">Akademik & Rapor</BackLink>
@@ -221,8 +251,8 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
         title="Kelengkapan Rapor"
         subtitle={
           admin
-            ? 'Lihat ketidakhadiran dan catatan wali; lengkapi biodata serta cetak cover, identitas, dan keterangan pindah.'
-            : 'Isi ketidakhadiran, catatan wali, dan keputusan kenaikan; lengkapi biodata dan cetak cover, identitas, dan keterangan pindah.'
+            ? 'Lihat ketidakhadiran dan catatan wali; lengkapi biodata serta cetak cover, identitas, keterangan pindah, dan daftar serah terima rapor.'
+            : 'Isi ketidakhadiran, catatan wali, dan keputusan kenaikan; lengkapi biodata dan cetak cover, identitas, keterangan pindah, serta daftar pengambilan/pengembalian rapor.'
         }
       />
 
@@ -252,6 +282,30 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
       {memuat || !periode || !siswa ? (
         <Spinner />
       ) : (
+        <>
+          <div className="card-soft space-y-2 p-4">
+            <p className="text-[13px] font-semibold text-slate-800">Cetak daftar serah terima rapor</p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className={btnGhost}
+                onClick={() => void cetakDaftarSerah('pengambilan')}
+              >
+                Cetak Daftar Pengambilan Rapor
+              </button>
+              <button
+                type="button"
+                className={btnGhost}
+                onClick={() => void cetakDaftarSerah('pengembalian')}
+              >
+                Cetak Daftar Pengembalian Rapor
+              </button>
+            </div>
+            <p className="text-[11.5px] text-muted">
+              Hanya nama peserta didik yang terisi. Kolom tanggal, nama orang tua/wali, dan paraf dikosongkan untuk
+              diisi tangan. Dirancang muat satu lembar A4; tanpa tanda tangan guru kelas atau kepala sekolah.
+            </p>
+          </div>
         <Tabs items={tabs} aktif={tab} onUbah={(id: string) => setTab(id as TabId)} ariaLabel="Kelengkapan rapor">
           {tab === 'absensi' && (
             <fieldset disabled={admin} className="space-y-3 disabled:opacity-90">
@@ -415,6 +469,7 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
             />
           )}
         </Tabs>
+        </>
       )}
       {toast.node}
     </div>
