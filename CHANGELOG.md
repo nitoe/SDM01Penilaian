@@ -1,3 +1,32 @@
+## 2026-12-22d — Cover map rapor (nama di tepi, privasi map transparan)
+
+### Latar
+- Rapor yang tidak dikembalikan orang tua disimpan di map transparan; isi nilai terlihat dari luar.
+- Sebagian orang tua keberatan. Perlu cover sisipan yang menutupi nilai dan menampilkan nama di tepi agar map mudah dicari saat ditumpuk.
+
+### Perubahan
+- File baru `src/lib/coverMapRaporHtml.ts`: satu halaman A4 per siswa; hampir kosong; nama besar vertikal di tepi kanan + garis; kelas & periode kecil di bawah nama.
+- Font nama menyesuaikan panjang teks. Urutan abjad sama daftar serah.
+- Tombol **Cetak Cover Map Rapor** di Kelengkapan Rapor (batch seluruh kelas).
+
+### Tidak berubah
+- Daftar pengambilan/pengembalian, pelengkap cover identitas, rules.
+
+### Berkas
+- `src/lib/coverMapRaporHtml.ts` (baru, lengkap)
+- `src/pages/akademik/KelengkapanRapor.tsx` (lengkap)
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja.
+
+### Uji cepat
+1. Kelengkapan Rapor → kelas 5A → Cetak Cover Map Rapor: 25 halaman, tiap nama di tepi kanan vertikal.
+2. Sisipkan ke map transparan: nilai tertutup; tumpukan map menampilkan nama di tepi.
+3. Nama panjang tetap muat (font mengecil otomatis).
+
+---
+
 ## 2026-12-22c — Daftar serah rapor: hapus keterangan di bawah tabel
 
 ### Latar

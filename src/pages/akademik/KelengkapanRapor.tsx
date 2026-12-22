@@ -23,6 +23,7 @@ import {
   cetakPengambilanRapor,
   cetakPengembalianRapor,
 } from '../../lib/daftarSerahRaporHtml'
+import { cetakCoverMapRapor } from '../../lib/coverMapRaporHtml'
 import { BackLink, Notice, Spinner, btnGhost, btnPrimary, inputCls, inputSempitCls, selectCls, useToast } from './shared'
 import PelengkapRaporPanel from './PelengkapRaporPanel'
 
@@ -244,6 +245,31 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
     }
   }
 
+  async function cetakCoverMap() {
+    if (!periode || !siswa || !kelas) return
+    try {
+      const config = await getConfigAkademik()
+      const namaSiswa = [...siswa]
+        .map((s) => (s.nama || '').trim())
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b, 'id'))
+      if (namaSiswa.length === 0) {
+        toast.show('Tidak ada siswa aktif di kelas ini.', true)
+        return
+      }
+      cetakCoverMapRapor({
+        namaSekolah: (config.namaSekolah || 'SD Muhammadiyah 01 Kukusan').trim(),
+        kelas,
+        tahunAjaran: periode.tahunAjaran,
+        semester: periode.semester,
+        namaSiswa,
+      })
+    } catch (e) {
+      console.error(e)
+      toast.show('Gagal menyiapkan cover map. Periksa koneksi.', true)
+    }
+  }
+
   return (
     <div className="space-y-4">
       <BackLink to="/akademik">Akademik & Rapor</BackLink>
@@ -284,7 +310,7 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
       ) : (
         <>
           <div className="card-soft space-y-2 p-4">
-            <p className="text-[13px] font-semibold text-slate-800">Cetak daftar serah terima rapor</p>
+            <p className="text-[13px] font-semibold text-slate-800">Cetak daftar serah terima & cover map rapor</p>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
@@ -300,10 +326,18 @@ export default function KelengkapanRapor({ profile }: { profile: AppUser }) {
               >
                 Cetak Daftar Pengembalian Rapor
               </button>
+              <button
+                type="button"
+                className={btnGhost}
+                onClick={() => void cetakCoverMap()}
+              >
+                Cetak Cover Map Rapor
+              </button>
             </div>
             <p className="text-[11.5px] text-muted">
-              Hanya nama peserta didik yang terisi. Kolom tanggal, nama orang tua/wali, dan paraf dikosongkan untuk
-              diisi tangan. Dirancang muat satu lembar A4; tanpa tanda tangan guru kelas atau kepala sekolah.
+              Daftar serah terima: hanya nama terisi; tanggal, nama orang tua/wali, dan paraf dikosongkan. Cover map:
+              satu lembar per siswa, nama di tepi kanan (vertikal) agar mudah dicari saat map transparan ditumpuk dan
+              nilai di dalam tidak terlihat.
             </p>
           </div>
         <Tabs items={tabs} aktif={tab} onUbah={(id: string) => setTab(id as TabId)} ariaLabel="Kelengkapan rapor">

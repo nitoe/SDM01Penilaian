@@ -1,3 +1,13 @@
+## §Kelengkapan.CoverMapRapor — sisipan map transparan (2026-12-22d)
+
+1. Cover map rapor = halaman hampir kosong; **hanya** nama (vertikal tepi kanan) + garis + label kelas/periode kecil. Jangan menaruh nilai, predikat, atau foto.
+2. Satu halaman per siswa; cetak batch per kelas dari Kelengkapan Rapor.
+3. Orientasi nama mengikuti pola tepi (vertikal) agar terbaca saat map ditumpuk — jangan pindahkan nama ke tengah halaman.
+4. Font menyesuaikan panjang nama; jangan memotong nama dengan ellipsis.
+5. Tetap `cetakDokumenHtml` (iframe); jangan `window.open`.
+
+---
+
 ## §Kelengkapan.DaftarSerahRapor.TanpaCatatanBawah (2026-12-22c)
 
 1. Cetak daftar pengambilan/pengembalian **tidak** menampilkan keterangan di bawah tabel.
