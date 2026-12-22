@@ -1,3 +1,33 @@
+## 2026-12-22f — Laporan Tahsin: TTD tidak sendirian di halaman terakhir
+
+### Latar
+- Guru mengeluh blok tanda tangan (ortu / kepsek / guru tahsin) sering terpisah sendirian di halaman terakhir saat log membaca/hafalan panjang.
+
+### Akar
+- Setiap `.lpr-section` memakai `page-break-inside:avoid`, sehingga bagian panjang tidak boleh terpecah dan mendorong TTD ke halaman baru yang hampir kosong.
+
+### Perubahan
+- Bagian isi panjang (Membaca, Menghapal, Target) **boleh** terpecah antar halaman; baris log individual tetap utuh.
+- **Menulis + blok TTD** digabung dalam `.lpr-akhir-blok` dengan `page-break-inside:avoid` agar TTD selalu bersama konten Menulis di atasnya.
+- Header/info/stat/gauge tetap `avoid` (unit kecil).
+
+### Tidak berubah
+- Isi data, `maks=0` untuk log membaca/hafalan, menulis maks 4, layout kolom TTD.
+
+### Berkas
+- `src/lib/tahsinLaporanHtml.ts` (lengkap)
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja.
+
+### Uji cepat
+1. Cetak siswa dengan banyak sesi Baca & Tandai / setoran: TTD tidak muncul sendiri di halaman kosong.
+2. Cetak siswa sedikit data: tetap satu halaman, TTD di bawah Menulis.
+3. Cetak seluruh kelas: pemisah antar siswa (`page-break-before`) tetap benar.
+
+---
+
 ## 2026-12-22e — Cover map rapor: logo + nama sekolah di tengah
 
 ### Latar

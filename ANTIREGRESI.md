@@ -1,3 +1,12 @@
+## §Tahsin.Laporan.PaginasiTtd (2026-12-22f)
+
+1. **Jangan** mengembalikan `page-break-inside:avoid` pada semua `.lpr-section` — itu memaksa bagian log panjang pindah utuh dan menyisakan TTD sendirian.
+2. Bagian **Menulis + `.lpr-ttd-wrap`** wajib berada dalam **`.lpr-akhir-blok`** dengan `page-break-inside:avoid` / `break-inside:avoid`.
+3. Log membaca & hafalan tetap `maks=0` (semua entri); menulis tetap default 4. Hormati § laporan membaca lengkap.
+4. Antar siswa: `.lpr-page + .lpr-page { page-break-before: always }` tetap.
+
+---
+
 ## §Kelengkapan.CoverMapRapor.BrandTengah (2026-12-22e)
 
 1. Cover map **wajib** menampilkan logo + nama sekolah di area tengah (bukan hanya tepi nama).
