@@ -1,3 +1,31 @@
+## 2026-12-22b — Daftar serah rapor: tinggi baris auto sesuai jumlah siswa
+
+### Latar
+- Cetak pertama (2026-12-22) baris terlalu rendah; paraf tangan kurang nyaman (contoh kelas 5A, 25 siswa).
+- Perlu baris lebih tinggi untuk tanda tangan, tetap muat satu A4.
+
+### Perubahan
+- `ukurBaris(n)` di `daftarSerahRaporHtml.ts`: tinggi baris data = `clamp(239mm / n, 6.8mm, 11.5mm)`.
+- Font dan padding ikut menyesuaikan (lega saat kelas kecil, diperketat saat roster besar).
+- Kelas ~20–25 siswa mendapat baris ~9.5–11.5 mm; kelas ~32–35 tetap satu halaman.
+
+### Tidak berubah
+- Kolom, isi kosong (tanggal/ortu/paraf), tanpa TTD guru/kepsek, UI tombol di Kelengkapan Rapor.
+
+### Berkas
+- `src/lib/daftarSerahRaporHtml.ts` (lengkap)
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja.
+
+### Uji cepat
+1. Cetak kelas 5A (~25 siswa): baris lebih tinggi dari versi sebelumnya; satu halaman.
+2. Kelas kecil (~15): baris maksimal ~11.5 mm, tidak membuang kertas berlebih ke halaman 2.
+3. Kelas besar (~32): masih satu A4, font sedikit lebih kecil.
+
+---
+
 ## 2026-12-22 — Cetak daftar pengambilan & pengembalian rapor (Kelengkapan Rapor)
 
 ### Latar

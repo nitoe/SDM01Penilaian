@@ -1,3 +1,13 @@
+## §Kelengkapan.DaftarSerahRapor.TinggiBaris — auto-scale A4 (2026-12-22b)
+
+1. Tinggi baris data **wajib** dihitung dari jumlah siswa (`ukurBaris`), bukan padding tetap.
+2. Rumus: sisa area ~239 mm ÷ n, di-clamp **6.8–11.5 mm**. Font/padding ikut skala.
+3. Jangan mengembalikan padding tetap kecil (2.5pt) yang membuat paraf sempit pada kelas 20–28 siswa.
+4. Tetap satu halaman A4; jangan menambah logo/TTD di bawah tabel.
+5. Tetap hormati §Kelengkapan.DaftarSerahRapor (kolom kosong, hanya nama terisi).
+
+---
+
 ## §Kelengkapan.DaftarSerahRapor — pengambilan & pengembalian (2026-12-22)
 
 1. Cetak daftar serah terima rapor ada di **Kelengkapan Rapor** (bukan di menu Rapor cetak nilai). Dua dokumen terpisah: pengambilan dan pengembalian.
