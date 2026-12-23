@@ -1,3 +1,12 @@
+## §Capaian-Rapor.Publikasi (2026-12-23e)
+
+1. Sumber capaian **wajib** nilai akhir rapor semester (`muatDataRaporSasKelas` / `hitungSasMapel`). **Bukan** capaian STS (`rapor_sts_ortu`) dan **bukan** nilai SAS murni legertab SAS.
+2. Snapshot hanya `baris[]` (mapel, nilaiAkhir, capaian[]). **Jangan** menyertakan lembar rapor penuh (TTD, absensi, ekskul, keputusan) di portal.
+3. Portal baca `rapor_capaian_ortu` + `published`; **jangan** hitung ulang dari nilai live.
+4. Publish terpisah dari 10 besar; boleh publish salah satu saja.
+
+---
+
 ## §Peringkat-Rapor.Publikasi — 10 besar dari Leger Rapor, bukan SAS (2026-12-23)
 
 1. **Sumber nilai per mapel wajib `nilaiSasMapel` / Leger tab Rapor** (nilai akhir rapor semester). **Jangan** memakai nilai Leger tab SAS murni, STS murni, atau rata-rata SAS saja.

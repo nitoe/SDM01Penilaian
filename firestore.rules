@@ -16,7 +16,7 @@ rules_version = '2';
 //   BERSAMA ............ fungsi dasar: isLoggedIn, isSiswaLms, akunAktif, isAdmin, isGuru, …
 //   SDM01Penilaian ..... users, siswa, identitas_siswa, Tahsin-Tahfizh, rapor, kokurikuler, ekskul,
 //                        akademik (mapel, tp_kktp, nilai_*, asesmen_cakupan), periode_akademik,
-//                        mutasi siswa, portal orang tua (sts_publikasi, rapor_sts_ortu, rapor_peringkat_*)
+//                        mutasi siswa, portal orang tua (sts_publikasi, rapor_sts_ortu, rapor_peringkat_*, rapor_capaian_*)
 //   nitoe/sarpras ...... sarpras_*
 //   perpustakaan ....... perpus_*  (termasuk perpus_progress dan login/jurnal siswa)
 //   nitoe/lms .......... lms_*     (lms_materi, lms_paket_soal, lms_gambar, …)
@@ -1258,6 +1258,24 @@ match /g7kaih/{id} {
     }
 
     match /rapor_peringkat_ortu/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        || waliKelasSendiri(request.resource.data.kelas);
+      allow delete: if isAdmin();
+    }
+
+
+    // ---- Portal: capaian rapor semester (nilai akhir Leger Rapor, tanpa lembar rapor) ----
+    // Gerbang per kelas; snapshot per siswa. BUKAN capaian STS (rapor_sts_ortu).
+    // ANTIREGRESI §Capaian-Rapor.Publikasi
+    match /rapor_capaian_publikasi/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        || waliKelasSendiri(request.resource.data.kelas);
+      allow delete: if isAdmin();
+    }
+
+    match /rapor_capaian_ortu/{id} {
       allow read: if true;
       allow create, update: if isAdmin()
         || waliKelasSendiri(request.resource.data.kelas);

@@ -16,7 +16,7 @@
  *   Tab terpisah agar Leger SAS tetap murni (ANTIREGRESI §6).
  */
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import type { AppUser } from '../../types/user'
 import type {
   JenisAsesmen,
@@ -53,7 +53,19 @@ import { aksesMapelAmpu } from '../../lib/aksesAkademik'
 import { SEMUA_KELAS, type SiswaTahsin } from '../../types/tahsin'
 import { PageHeader } from '../../components/ui'
 import Tabs from '../../components/Tabs'
-import { BackLink, Notice, Spinner, btnPrimary, inputCls } from './shared'
+import {
+  batalkanPublikasiPeringkatRapor,
+  getRaporPeringkatPublikasi,
+  publikasikanPeringkatRapor,
+  type RaporPeringkatPublikasi,
+} from '../../lib/raporPeringkatPublikasi'
+import {
+  batalkanPublikasiCapaianRapor,
+  getRaporCapaianPublikasi,
+  publikasikanCapaianRapor,
+  type RaporCapaianPublikasi,
+} from '../../lib/raporCapaianPublikasi'
+import { BackLink, Notice, Spinner, btnGhost, btnPrimary, btnWarn, inputCls, useToast } from './shared'
 
 type JenisLeger = 'slm' | 'sts' | 'sas' | 'rapor'
 /** `kelas` = leger wali/admin (seluruh mapel); `mapel` = leger guru bidang studi (mapel diampu saja). */
@@ -303,6 +315,15 @@ export default function Leger({ profile }: { profile: AppUser }) {
   const [loading, setLoading] = useState(false)
   /** Rincian perhitungan nilai rapor satu siswa × satu mapel (tab Rapor). */
   const [detail, setDetail] = useState<{ siswaId: string; mapelIdx: number } | null>(null)
+  /** Status publish 10 besar portal (hanya tab Rapor + mode kelas). */
+  const [pubRank, setPubRank] = useState<RaporPeringkatPublikasi | null>(null)
+  const [pubMemuat, setPubMemuat] = useState(false)
+  const [pubMenyimpan, setPubMenyimpan] = useState(false)
+  const [pubKonfirmasi, setPubKonfirmasi] = useState<'publish' | 'revoke' | null>(null)
+  const [pubCap, setPubCap] = useState<RaporCapaianPublikasi | null>(null)
+  const [capKonfirmasi, setCapKonfirmasi] = useState<'publish' | 'revoke' | null>(null)
+  const [capMenyimpan, setCapMenyimpan] = useState(false)
+  const toast = useToast()
 
   // Sinkron query kelas
   useEffect(() => {
@@ -316,6 +337,145 @@ export default function Leger({ profile }: { profile: AppUser }) {
     if (kelasBoleh.length && !kelasBoleh.includes(kelas)) setKelas(kelasBoleh[0])
     // eslint-disable-next-line react-hooks/exhaustive-deps -- stabil lewat kelasBolehKey
   }, [kelas, kelasBolehKey])
+
+  /** Status publikasi 10 besar: hanya relevan tab Rapor + mode kelas (wali/admin). */
+  const bisaPublishRank =
+    jenis === 'rapor' && mode === 'kelas' && !!kelas && (admin || kelasWali.includes(kelas))
+
+  useEffect(() => {
+    if (!bisaPublishRank || !periodeAk.ready) {
+      setPubRank(null)
+      setPubKonfirmasi(null)
+      return
+    }
+    let batal = false
+    setPubMemuat(true)
+    void Promise.all([
+      getRaporPeringkatPublikasi(kelas, periodeAk.tahunAjaran, periodeAk.semester),
+      getRaporCapaianPublikasi(kelas, periodeAk.tahunAjaran, periodeAk.semester),
+    ])
+      .then(([p, c]) => {
+        if (!batal) {
+          setPubRank(p)
+          setPubCap(c)
+        }
+      })
+      .catch((err) => {
+        console.error(err)
+        if (!batal) {
+          setPubRank(null)
+          setPubCap(null)
+        }
+      })
+      .finally(() => {
+        if (!batal) setPubMemuat(false)
+      })
+    return () => {
+      batal = true
+    }
+  }, [bisaPublishRank, kelas, periodeAk.ready, periodeAk.tahunAjaran, periodeAk.semester])
+
+  async function muatUlangPub() {
+    if (!periodeAk.ready || !kelas) return
+    try {
+      const [p, c] = await Promise.all([
+        getRaporPeringkatPublikasi(kelas, periodeAk.tahunAjaran, periodeAk.semester),
+        getRaporCapaianPublikasi(kelas, periodeAk.tahunAjaran, periodeAk.semester),
+      ])
+      setPubRank(p)
+      setPubCap(c)
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  async function jalankanPublishCap() {
+    if (!periodeAk.ready || !kelas) return
+    setCapMenyimpan(true)
+    try {
+      const nama = [profile.nama, profile.gelar].filter(Boolean).join(', ')
+      const r = await publikasikanCapaianRapor({
+        kelas,
+        tahunAjaran: periodeAk.tahunAjaran,
+        semester: periodeAk.semester as '1' | '2',
+        profil: profile,
+        namaPublisher: nama,
+      })
+      toast.show(`Capaian rapor semester kelas ${kelas} dipublikasikan (${r.nSiswa} siswa).`)
+      setCapKonfirmasi(null)
+      await muatUlangPub()
+    } catch (err) {
+      console.error(err)
+      toast.show(err instanceof Error ? err.message : 'Gagal mempublikasikan capaian.', true)
+    } finally {
+      setCapMenyimpan(false)
+    }
+  }
+
+  async function jalankanRevokeCap() {
+    if (!periodeAk.ready || !kelas) return
+    setCapMenyimpan(true)
+    try {
+      await batalkanPublikasiCapaianRapor(
+        kelas,
+        periodeAk.tahunAjaran,
+        periodeAk.semester as '1' | '2',
+      )
+      toast.show(`Publikasi capaian rapor kelas ${kelas} dibatalkan.`)
+      setCapKonfirmasi(null)
+      await muatUlangPub()
+    } catch (err) {
+      console.error(err)
+      toast.show('Gagal membatalkan capaian.', true)
+    } finally {
+      setCapMenyimpan(false)
+    }
+  }
+
+  async function jalankanPublishRank() {
+    if (!periodeAk.ready || !kelas) return
+    setPubMenyimpan(true)
+    try {
+      const nama = [profile.nama, profile.gelar].filter(Boolean).join(', ')
+      const r = await publikasikanPeringkatRapor({
+        kelas,
+        tahunAjaran: periodeAk.tahunAjaran,
+        semester: periodeAk.semester as '1' | '2',
+        role: profile.role,
+        namaPublisher: nama,
+      })
+      toast.show(
+        `10 besar Leger Rapor kelas ${kelas} dipublikasikan ke portal (${r.nTop} baris).`,
+      )
+      setPubKonfirmasi(null)
+      await muatUlangPub()
+    } catch (err) {
+      console.error(err)
+      toast.show(err instanceof Error ? err.message : 'Gagal mempublikasikan.', true)
+    } finally {
+      setPubMenyimpan(false)
+    }
+  }
+
+  async function jalankanRevokeRank() {
+    if (!periodeAk.ready || !kelas) return
+    setPubMenyimpan(true)
+    try {
+      await batalkanPublikasiPeringkatRapor(
+        kelas,
+        periodeAk.tahunAjaran,
+        periodeAk.semester as '1' | '2',
+      )
+      toast.show(`Publikasi 10 besar kelas ${kelas} dibatalkan di portal.`)
+      setPubKonfirmasi(null)
+      await muatUlangPub()
+    } catch (err) {
+      console.error(err)
+      toast.show('Gagal membatalkan publikasi.', true)
+    } finally {
+      setPubMenyimpan(false)
+    }
+  }
 
   function gantiMode(next: ModeLeger) {
     const daftar = next === 'mapel' ? kelasAmpu : kelasWali
@@ -634,7 +794,188 @@ export default function Leger({ profile }: { profile: AppUser }) {
         <button type="button" className={btnPrimary} onClick={() => window.print()}>
           Cetak
         </button>
+        {bisaPublishRank && (
+          <div className="flex flex-wrap items-center gap-2 border-l border-border pl-3">
+            {pubMemuat ? (
+              <span className="text-[12px] text-muted">Status portal…</span>
+            ) : pubRank?.published ? (
+              <span className="rounded-md bg-emerald-50 px-2 py-1 text-[12px] font-medium text-emerald-800">
+                10 besar: dipublikasikan
+              </span>
+            ) : (
+              <span className="rounded-md bg-amber-50 px-2 py-1 text-[12px] font-medium text-amber-900">
+                10 besar: belum di portal
+              </span>
+            )}
+            {!pubRank?.published ? (
+              <button
+                type="button"
+                className={btnPrimary}
+                disabled={pubMenyimpan || loading || !siswa?.length}
+                onClick={() => setPubKonfirmasi('publish')}
+              >
+                Publikasikan 10 besar
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className={btnPrimary}
+                  disabled={pubMenyimpan || loading || !siswa?.length}
+                  onClick={() => setPubKonfirmasi('publish')}
+                >
+                  Perbarui publikasi
+                </button>
+                <button
+                  type="button"
+                  className={btnGhost}
+                  disabled={pubMenyimpan}
+                  onClick={() => setPubKonfirmasi('revoke')}
+                >
+                  Batalkan
+                </button>
+              </>
+            )}
+            <span className="text-slate-300">|</span>
+            {pubCap?.published ? (
+              <span className="rounded-md bg-emerald-50 px-2 py-1 text-[12px] font-medium text-emerald-800">
+                Capaian: dipublikasikan
+              </span>
+            ) : (
+              <span className="rounded-md bg-amber-50 px-2 py-1 text-[12px] font-medium text-amber-900">
+                Capaian: belum
+              </span>
+            )}
+            {!pubCap?.published ? (
+              <button
+                type="button"
+                className={btnGhost}
+                disabled={capMenyimpan || loading}
+                onClick={() => setCapKonfirmasi('publish')}
+              >
+                Publikasikan capaian
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className={btnGhost}
+                  disabled={capMenyimpan || loading}
+                  onClick={() => setCapKonfirmasi('publish')}
+                >
+                  Perbarui capaian
+                </button>
+                <button
+                  type="button"
+                  className={btnGhost}
+                  disabled={capMenyimpan}
+                  onClick={() => setCapKonfirmasi('revoke')}
+                >
+                  Batalkan capaian
+                </button>
+              </>
+            )}
+            <Link
+              to="/akademik/publikasi-peringkat-rapor"
+              className="text-[12.5px] font-medium text-muh-700 underline-offset-2 hover:underline"
+            >
+              Halaman publikasi
+            </Link>
+          </div>
+        )}
       </div>
+
+      {toast.node}
+
+      {bisaPublishRank && pubKonfirmasi === 'publish' && (
+        <div className="card-soft space-y-2 border border-muh-200 bg-muh-50/40 p-4 print:hidden">
+          <p className="text-[13px] text-slate-800">
+            Publikasikan <strong>10 besar Leger Rapor</strong> kelas <strong>{kelas}</strong> ke portal
+            orang tua? Ranking memakai <strong>rata-rata nilai akhir rapor</strong> yang sama dengan
+            tabel di bawah (bukan nilai SAS murni). Portal hanya menyimpan snapshot — tidak menghitung
+            ulang.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className={btnPrimary}
+              disabled={pubMenyimpan}
+              onClick={() => void jalankanPublishRank()}
+            >
+              {pubMenyimpan ? 'Menyimpan…' : 'Ya, publikasikan'}
+            </button>
+            <button
+              type="button"
+              className={btnGhost}
+              disabled={pubMenyimpan}
+              onClick={() => setPubKonfirmasi(null)}
+            >
+              Batal
+            </button>
+          </div>
+        </div>
+      )}
+
+      {bisaPublishRank && pubKonfirmasi === 'revoke' && (
+        <div className="card-soft space-y-2 border border-border bg-slate-50 p-4 print:hidden">
+          <p className="text-[13px] text-slate-800">
+            Sembunyikan 10 besar kelas <strong>{kelas}</strong> dari portal? Snapshot tetap tersimpan;
+            publish ulang akan menimpa dengan data terbaru dari Leger ini.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className={btnWarn}
+              disabled={pubMenyimpan}
+              onClick={() => void jalankanRevokeRank()}
+            >
+              {pubMenyimpan ? 'Menyimpan…' : 'Ya, batalkan publikasi'}
+            </button>
+            <button
+              type="button"
+              className={btnGhost}
+              disabled={pubMenyimpan}
+              onClick={() => setPubKonfirmasi(null)}
+            >
+              Batal
+            </button>
+          </div>
+        </div>
+      )}
+
+      {bisaPublishRank && capKonfirmasi === 'publish' && (
+        <div className="card-soft space-y-2 border border-muh-200 bg-muh-50/40 p-4 print:hidden">
+          <p className="text-[13px] text-slate-800">
+            Publikasikan <strong>capaian rapor semester</strong> kelas <strong>{kelas}</strong>? Kalimat
+            capaian dari <strong>nilai akhir rapor</strong> (Leger tab Rapor) — bukan capaian STS, bukan
+            lembar rapor lengkap.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={btnPrimary} disabled={capMenyimpan} onClick={() => void jalankanPublishCap()}>
+              {capMenyimpan ? 'Menyimpan…' : 'Ya, publikasikan capaian'}
+            </button>
+            <button type="button" className={btnGhost} disabled={capMenyimpan} onClick={() => setCapKonfirmasi(null)}>
+              Batal
+            </button>
+          </div>
+        </div>
+      )}
+
+      {bisaPublishRank && capKonfirmasi === 'revoke' && (
+        <div className="card-soft space-y-2 border border-border bg-slate-50 p-4 print:hidden">
+          <p className="text-[13px] text-slate-800">
+            Sembunyikan capaian rapor semester kelas <strong>{kelas}</strong> dari portal?
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={btnWarn} disabled={capMenyimpan} onClick={() => void jalankanRevokeCap()}>
+              {capMenyimpan ? 'Menyimpan…' : 'Ya, batalkan capaian'}
+            </button>
+            <button type="button" className={btnGhost} disabled={capMenyimpan} onClick={() => setCapKonfirmasi(null)}>
+              Batal
+            </button>
+          </div>
+        </div>
+      )}
 
       {galat && <Notice tone="error">{galat}</Notice>}
 

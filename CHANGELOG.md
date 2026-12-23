@@ -1,3 +1,23 @@
+## 2026-12-23e — Capaian rapor semester ke portal (tanpa lembar rapor)
+
+### Latar
+- Perlu ringkasan capaian di portal menu Rapor, dari **nilai akhir Leger Rapor**, bukan capaian STS/SAS murni, dan **bukan** lembar rapor semester.
+
+### Perubahan
+- `src/lib/raporCapaianPublikasi.ts` (baru): snapshot `rapor_capaian_ortu` + gerbang `rapor_capaian_publikasi`; sumber `muatDataRaporSasKelas` / kalimat capaian sama cetak rapor semester.
+- `PublikasiPeringkatRapor.tsx`: section publish capaian.
+- `Leger.tsx` (tab Rapor mode kelas): tombol Publikasikan/Perbarui/Batalkan capaian.
+- `firestore.rules`: `rapor_capaian_*`.
+
+### Tidak berubah
+- Tidak ada publish lembar rapor semester (absensi/ekskul/TTD).
+- Capaian STS (`rapor_sts_ortu`) tetap terpisah.
+
+### Deploy
+- **Rules** + hosting penilaian; portal menyusul.
+
+---
+
 ## 2026-12-23 — Publikasikan 10 besar Leger Rapor (portal)
 
 ### Latar
