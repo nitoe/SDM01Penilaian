@@ -43,6 +43,7 @@ import Kokurikuler from './pages/akademik/Kokurikuler'
 import ProyekStemDetail from './pages/akademik/ProyekStemDetail'
 import MutasiSiswa from './pages/akademik/MutasiSiswa'
 import PublikasiSts from './pages/akademik/PublikasiSts'
+import PublikasiPeringkatRapor from './pages/akademik/PublikasiPeringkatRapor'
 import MutasiSiswaAdmin from './pages/admin/MutasiSiswaAdmin'
 
 /** Menjaga rute per role di sisi UI. Penegakan sebenarnya tetap di firestore.rules. */
@@ -193,6 +194,7 @@ export default function App() {
             <Route path="/akademik/rapor-sas" element={profile ? <Rapor profile={profile} jenis="sas" /> : null} />
             <Route path="/akademik/kelengkapan-rapor" element={profile ? <KelengkapanRapor profile={profile} /> : null} />
             <Route path="/akademik/publikasi-sts" element={profile ? <PublikasiSts profile={profile} /> : null} />
+            <Route path="/akademik/publikasi-peringkat-rapor" element={profile ? <PublikasiPeringkatRapor profile={profile} /> : null} />
             {/* Kokurikuler: satu halaman dengan menu samping; :bagian = dpl | stem | 7kaih | deskripsi (kosong = stem) */}
             <Route path="/akademik/kokurikuler/:bagian?" element={profile ? <Kokurikuler profile={profile} /> : null} />
             <Route

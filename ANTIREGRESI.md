@@ -1,3 +1,15 @@
+## §Peringkat-Rapor.Publikasi — 10 besar dari Leger Rapor, bukan SAS (2026-12-23)
+
+1. **Sumber nilai per mapel wajib `nilaiSasMapel` / Leger tab Rapor** (nilai akhir rapor semester). **Jangan** memakai nilai Leger tab SAS murni, STS murni, atau rata-rata SAS saja.
+2. **Ranking wajib §Peringkat-Leger:** skor = rata-rata mapel terisi (`rataDuaDigit`); semua siswa `nTerisi > 0` diperingkat; peringkat **padat** (1, 2, 2, 3). Jangan kembali ke «hanya siswa mapel lengkap» atau ranking dari total.
+3. **Satu implementasi hitung:** `src/lib/legerPeringkat.ts` (`hitungPeringkat`, `muatPeringkatRaporKelas`). Publish memanggil itu; **portal tidak boleh menghitung ulang** dari `nilai_tp` / `nilai_sts` / `nilai_sas`.
+4. **Snapshot:** `rapor_peringkat_ortu/{kelas}_{tahun}-{sem}` + gerbang `rapor_peringkat_publikasi` field `published`. Tarik = `published: false`. Setelah nilai berubah, wali harus **Perbarui publikasi**.
+5. **Top 10 padat:** semua baris dengan `peringkat <= 10` (seri di rank 10 ikut; jumlah baris boleh > 10).
+6. **Tulis rules:** hanya `isAdmin()` atau `waliKelasSendiri(kelas)`. Baca snapshot `allow read: if true` (portal tanpa Auth), pola `rapor_sts_ortu`.
+7. **Tes regresi:** angka rank/rata di pratinjau publish = Leger tab Rapor kelas+periode yang sama; portal = isi field `top` snapshot, bukan query nilai live.
+
+---
+
 ## §Tahsin.Laporan.PaginasiTtd (2026-12-22f)
 
 1. **Jangan** mengembalikan `page-break-inside:avoid` pada semua `.lpr-section` — itu memaksa bagian log panjang pindah utuh dan menyisakan TTD sendirian.

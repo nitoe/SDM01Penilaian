@@ -1,3 +1,36 @@
+## 2026-12-23 — Publikasikan 10 besar Leger Rapor (portal)
+
+### Latar
+- Perlu menampilkan 10 besar capaian rapor semester di portal orang tua.
+- Publikasi STS dan TKA sebelumnya sempat beda angka/peringkat karena portal menghitung ulang dengan rumus lain.
+
+### Prinsip
+- **Sumber nilai = Leger tab Rapor** (nilai akhir `nilaiSasMapel` = gabungan SLM + STS efektif + SAS per TP), **bukan** nilai SAS murni.
+- **Ranking = §Peringkat-Leger**: rata-rata mapel terisi (2 desimal); semua siswa `nTerisi > 0` ikut; peringkat padat (1, 2, 2, 3).
+- Hitung **sekali di aplikasi penilaian** saat publish; portal hanya baca **snapshot** (`rapor_peringkat_ortu`).
+
+### Perubahan
+- `src/lib/legerPeringkat.ts` (baru): `hitungPeringkat`, `rataDuaDigit`, `muatPeringkatRaporKelas`, `potongTopPeringkat` — satu sumber dengan Leger.
+- `src/lib/raporPeringkatPublikasi.ts` (baru): publish / revoke / get gerbang + snapshot.
+- `src/pages/akademik/PublikasiPeringkatRapor.tsx` (baru): pratinjau top ≤10, publikasikan, perbarui, batalkan.
+- Rute `/akademik/publikasi-peringkat-rapor` + menu Akademik Hub (guru & admin).
+- `firestore.rules`: `rapor_peringkat_publikasi`, `rapor_peringkat_ortu` (read publik; write admin/waliKelasSendiri).
+
+### Tidak berubah
+- Leger.tsx rumus ranking (tetap di halaman; lib baru mencerminkan aturan yang sama).
+- Publikasi rapor STS, nilai SAS, rules koleksi nilai_*.
+
+### Deploy
+- **Rules** + **hosting**. Portal perlu halaman pembaca snapshot (terpisah).
+
+### Uji cepat
+1. Leger → tab Rapor → kelas 5A: catat rank 1–10 (rata + nama).
+2. Akademik → Publikasikan 10 besar Rapor → kelas 5A → pratinjau harus sama angka/urutan.
+3. Publikasikan → Firestore `rapor_peringkat_ortu/...` `published: true`, `top[].rata` cocok Leger.
+4. Ubah satu nilai mapel → Leger berubah; portal tetap lama sampai **Perbarui publikasi**.
+
+---
+
 ## 2026-12-22f — Laporan Tahsin: TTD tidak sendirian di halaman terakhir
 
 ### Latar
