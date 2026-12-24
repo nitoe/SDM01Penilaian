@@ -1,3 +1,40 @@
+## 2026-12-25 — Login: pilihan semester di halaman masuk dipakai sesi
+
+### Latar
+- Semester 2 tahun ajaran aktif sudah dibuat dan dipilih di halaman login, tetapi setelah masuk aplikasi tetap memakai semester 1 (default).
+- Terutama menimpa guru: `isAdmin` tidak berubah saat login, sehingga `PeriodeProvider` tidak memuat ulang `localStorage`.
+
+### Akar
+- `Login.tsx` menulis `sdm01.periodeId` ke `localStorage` sebelum navigasi.
+- `PeriodeProvider` hanya memanggil `load()` saat `isAdmin` berubah. Saat masih di `/login` (belum auth), state sudah terisi default (semester 1). Setelah login guru, `isAdmin` tetap `false` → `load` tidak jalan lagi → state React mengabaikan pilihan semester 2 di `localStorage`.
+
+### Perubahan
+- `src/context/PeriodeContext.tsx`: prop opsional `authenticated`; `useEffect` memuat ulang daftar + pilihan saat `authenticated` atau `isAdmin` berubah.
+- `src/App.tsx`: `<PeriodeProvider isAdmin={admin} authenticated={isAuthenticated} />`.
+
+### Tidak berubah
+- Isolasi data per `tahunAjaran` + `semester` (nilai SLM/STS/SAS, rapor, ekskul, kokurikuler).
+- Setup TP & bobot TP (lintas semester dalam satu tahun ajaran).
+- Rules, functions, skema Firestore.
+- Admin tetap bisa ganti periode di header setelah login.
+
+### Berkas
+- `src/context/PeriodeContext.tsx` (lengkap)
+- `src/App.tsx` (lengkap)
+- `CHANGELOG.md`, `ANTIREGRESI.md`
+
+### Deploy
+- Hosting saja.
+
+### Uji cepat
+1. Logout.
+2. Pilih tahun ajaran + **Semester 2 · Genap** → login sebagai guru.
+3. Header menampilkan label **Genap** (bukan Ganjil).
+4. Nilai SLM/STS/rapor di semester 2 kosong jika belum diisi (data semester 1 tidak ikut).
+5. Admin: «Jadikan default» pada semester 2 → login tanpa pilihan khusus memakai genap.
+
+---
+
 ## 2026-12-23e — Capaian rapor semester ke portal (tanpa lembar rapor)
 
 ### Latar

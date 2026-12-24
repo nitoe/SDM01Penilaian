@@ -28,9 +28,17 @@ const PeriodeContext = createContext<PeriodeContextValue | null>(null)
 export function PeriodeProvider({
   children,
   isAdmin,
+  authenticated = false,
 }: {
   children: ReactNode
   isAdmin: boolean
+  /**
+   * True setelah user login. Wajib di-pass agar pilihan semester di halaman login
+   * (localStorage) dibaca ulang — sebelumnya load hanya bergantung isAdmin, jadi
+   * untuk guru (isAdmin tetap false) pilihan semester 2 diabaikan dan state
+   * tetap pada default/semester 1 dari mount awal di /login.
+   */
+  authenticated?: boolean
 }) {
   const [daftar, setDaftar] = useState<PeriodeAkademik[]>([])
   const [periodeId, setPeriodeIdState] = useState<string | null>(null)
@@ -58,9 +66,11 @@ export function PeriodeProvider({
     }
   }, [isAdmin])
 
+  // Muat ulang saat isAdmin berubah ATAU saat user baru saja terautentikasi
+  // (setelah Login menulis localStorage), supaya pilihan semester login dipakai.
   useEffect(() => {
     void load()
-  }, [load])
+  }, [load, authenticated])
 
   const setPeriodeId = useCallback((id: string) => {
     setPeriodeIdState(id)

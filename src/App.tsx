@@ -110,7 +110,8 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <PeriodeProvider isAdmin={admin}>
+      {/* authenticated: agar pilihan semester di Login (localStorage) dibaca ulang setelah masuk */}
+      <PeriodeProvider isAdmin={admin} authenticated={isAuthenticated}>
       <Routes>
         <Route
           path="/login"

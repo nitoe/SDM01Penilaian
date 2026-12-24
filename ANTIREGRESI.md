@@ -1,3 +1,13 @@
+## §Periode.LoginPilihan — pilihan semester di login wajib dipakai sesi (2026-12-25)
+
+1. **`PeriodeProvider` wajib memuat ulang** daftar periode dan `localStorage` (`sdm01.periodeId`) ketika **status autentikasi** berubah (belum login → sudah login), bukan hanya saat `isAdmin` berubah.
+2. Prop **`authenticated`** (boolean) di `PeriodeProvider` wajib diisi dari `App` (`isAuthenticated`). Jangan menghapus dependensi `authenticated` di `useEffect` load — regresi: guru memilih semester 2 di login tetapi sesi tetap semester 1/default.
+3. `Login.tsx` tetap menulis `sdm01.periodeId` sebelum navigasi; jangan mengandalkan default `isDefault` saja untuk menghormati pilihan user di form login.
+4. Isolasi data nilai/rapor tetap per `tahunAjaran` + `semester`. Setup TP / bobot TP boleh lintas semester dalam satu tahun ajaran. Jangan menyalin nilai semester 1 ke semester 2 otomatis.
+5. Setelah mengaktifkan semester baru, admin sebaiknya menekan **Jadikan default** agar `config/akademik` dan default login selaras (selain pilihan eksplisit di form login).
+
+---
+
 ## §Capaian-Rapor.Publikasi (2026-12-23e)
 
 1. Sumber capaian **wajib** nilai akhir rapor semester (`muatDataRaporSasKelas` / `hitungSasMapel`). **Bukan** capaian STS (`rapor_sts_ortu`) dan **bukan** nilai SAS murni legertab SAS.
