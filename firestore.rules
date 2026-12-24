@@ -2554,6 +2554,22 @@ match /g7kaih/{id} {
     }
 
 
+    // ---- lms_tka_analisis_ortu/{KELAS}_{tahap}_{siswaId} -----------------------
+    // Snapshot analisis per-soal (jawaban, kunci, status, pembahasan) untuk portal.
+    // Independen dari lms_tka_hasil_ortu. Baca terbuka (portal filter published + siswaId).
+    // Tulis: admin / email TKA / wali rombel. ANTIREGRESI §Tka.AnalisisOrtu.
+    match /lms_tka_analisis_ortu/{id} {
+      allow read: if true;
+      allow create, update: if tkaBolehPublishKelas(request.resource.data.kelas)
+                            && request.resource.data.kelas in ['6A', '6B']
+                            && request.resource.data.tahap in ['I', 'II', 'III', 'IV', 'V']
+                            && request.resource.data.siswaId is string
+                            && request.resource.data.status in ['draf', 'published']
+                            && request.resource.data.published is bool;
+      allow delete: if isAdmin() || tkaEmailKhusus();
+    }
+
+
 
     // ---- lms_tugas_hasil_ortu/{tugasId_siswaId} -----------------------------------
     // Snapshot NILAI + STATUS tugas untuk portal orang tua (tanpa Auth Firebase; pola
