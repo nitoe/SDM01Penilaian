@@ -1293,10 +1293,14 @@ match /g7kaih/{id} {
     // ##  tulisMapelKelas / lihatMapelKelas (dipakai Penilaian) sengaja TIDAK diubah.
     // ############################################################################
 
+    // Selaras EMAIL_AKSES_KHUSUS_TKA_LIST di LMS src/lib/tkaAkses.ts
     function tkaEmailKhusus() {
       return akunAktif()
         && request.auth.token.email is string
-        && request.auth.token.email.lower() == 'arif.azwar79@gmail.com';
+        && request.auth.token.email.lower() in [
+             'arif.azwar79@gmail.com',
+             'arif.nitoe@gmail.com'
+           ];
     }
 
     // Selaras src/lib/tkaAkses.ts (ANTIREGRESI §85–§91):
