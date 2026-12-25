@@ -1495,7 +1495,11 @@ match /g7kaih/{id} {
                         || (request.resource.data.halaman is list
                             && request.resource.data.halaman.size() <= 20));
 
-      allow update: if (lmsTulisMapelKelas(resource.data.mapel, resource.data.kelas)
+      // Admin / admin LMS email boleh update (migrasi periode tahunAjaran+semester).
+      // Guru: tetap lewat lmsTulisMapelKelas / pengampu lomba.
+      allow update: if (isAdmin()
+                    || isAdminLmsEmail()
+                    || lmsTulisMapelKelas(resource.data.mapel, resource.data.kelas)
                     || ('lombaId' in resource.data && lombaKontenBoleh(resource.data.lombaId)))
                     && request.resource.data.kelas == resource.data.kelas
                     && request.resource.data.mapel == resource.data.mapel
@@ -1829,7 +1833,10 @@ match /g7kaih/{id} {
                         || (request.resource.data.jumlahPengumpulan is int
                             && request.resource.data.jumlahPengumpulan >= 0));
 
-      allow update: if (lmsTulisMapelKelas(resource.data.mapel, resource.data.kelas)
+      // Admin / admin LMS email boleh update (migrasi periode). ANTIREGRESI §Periode.
+      allow update: if (isAdmin()
+                    || isAdminLmsEmail()
+                    || lmsTulisMapelKelas(resource.data.mapel, resource.data.kelas)
                     || ('lombaId' in resource.data && lombaKontenBoleh(resource.data.lombaId)))
                     && request.resource.data.dibuatOleh == resource.data.dibuatOleh
                     && request.resource.data.kelas == resource.data.kelas
