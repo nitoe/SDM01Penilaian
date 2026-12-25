@@ -103,13 +103,27 @@ export const sinkronNilaiKuisLms = onCall(
       )
     }
 
+    // Periode: argumen klien → field dokumen kuis (migrasi) → config/akademik → default sekolah
     const cfgSnap = await db.doc('config/akademik').get()
     const cfg = cfgSnap.exists ? cfgSnap.data() : {}
-    const semester = request.data?.semester === '2' ? '2' : cfg.semesterAktif === '2' ? '2' : '1'
-    const tahunAjaran =
-      typeof request.data?.tahunAjaran === 'string' && request.data.tahunAjaran.trim()
-        ? request.data.tahunAjaran.trim()
-        : String(cfg.tahunAjaran || '2026/2027')
+    const semArg = request.data?.semester
+    const semDoc = kuis.semester
+    const semCfg = cfg.semesterAktif ?? cfg.semester
+    const semester =
+      semArg === '1' || semArg === '2'
+        ? semArg
+        : semDoc === '1' || semDoc === '2'
+          ? semDoc
+          : semCfg === '2'
+            ? '2'
+            : semCfg === '1'
+              ? '1'
+              : '2'
+    const taArg =
+      typeof request.data?.tahunAjaran === 'string' ? request.data.tahunAjaran.trim() : ''
+    const taDoc = typeof kuis.tahunAjaran === 'string' ? String(kuis.tahunAjaran).trim() : ''
+    const taCfg = String(cfg.tahunAjaran || cfg.tahun || '').trim()
+    const tahunAjaran = taArg || taDoc || taCfg || '2026/2027'
     const tingkatan = tingkatanDariKelas(kelas)
 
     const jawSnap = await db.collection('lms_jawaban').where('kuisId', '==', kuisId).get()

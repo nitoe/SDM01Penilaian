@@ -128,12 +128,25 @@ export const sinkronNilaiTugasLms = onCall(
       )
     }
 
+    // Periode: argumen klien → field dokumen tugas (migrasi) → config/akademik → default sekolah
     const confSnap = await db.doc('config/akademik').get()
     const conf = confSnap.exists ? confSnap.data() : {}
-    const semester = String(conf.semesterAktif || conf.semester || '1')
-    const tahunAjaran = String(conf.tahunAjaran || conf.tahun || '')
+    const semArg = request.data?.semester
+    const semDoc = tugas.semester
+    const semCfg = conf.semesterAktif ?? conf.semester
+    const semester =
+      semArg === '1' || semArg === '2'
+        ? semArg
+        : semDoc === '1' || semDoc === '2'
+          ? String(semDoc)
+          : String(semCfg === '2' ? '2' : semCfg === '1' ? '1' : '2')
+    const taArg =
+      typeof request.data?.tahunAjaran === 'string' ? request.data.tahunAjaran.trim() : ''
+    const taDoc = typeof tugas.tahunAjaran === 'string' ? String(tugas.tahunAjaran).trim() : ''
+    const taCfg = String(conf.tahunAjaran || conf.tahun || '').trim()
+    const tahunAjaran = taArg || taDoc || taCfg || '2026/2027'
     if (!tahunAjaran) {
-      throw new HttpsError('failed-precondition', 'config/akademik.tahunAjaran belum diisi.')
+      throw new HttpsError('failed-precondition', 'tahunAjaran kosong (dokumen & config/akademik).')
     }
     const tingkatan = tingkatanDariKelas(kelas)
 
