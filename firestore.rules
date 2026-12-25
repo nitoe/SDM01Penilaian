@@ -2839,6 +2839,34 @@ match /g7kaih/{id} {
       allow create, update, delete: if false;
     }
 
+
+    // ---- LMS: sampul kosmetik kartu TP (lms_sampul_tp) -----------------------
+    // Id disarankan: kelas__mapel__kunci (kunci = tp:… | bab:… | tanpa-tp).
+    // Hanya URL gambar latar; bukan konten pelajaran. ANTIREGRESI §Materi.SampulKartu.
+    match /lms_sampul_tp/{id} {
+      allow read: if isGuru() || isAdmin() || isSiswaLms() || lombaAdmin();
+      allow create, update: if (isGuru() || isAdmin())
+        && request.resource.data.keys().hasAll(['kelas', 'mapel', 'kunci', 'url'])
+        && request.resource.data.kelas is string
+        && request.resource.data.kelas.size() > 0
+        && request.resource.data.kelas.size() <= 10
+        && request.resource.data.mapel is string
+        && request.resource.data.mapel.size() > 0
+        && request.resource.data.mapel.size() <= 80
+        && request.resource.data.kunci is string
+        && request.resource.data.kunci.size() > 0
+        && request.resource.data.kunci.size() <= 200
+        && request.resource.data.url is string
+        && request.resource.data.url.size() > 0
+        && request.resource.data.url.size() <= 2000
+        && (
+             lmsTulisMapelKelas(request.resource.data.mapel, request.resource.data.kelas)
+             // Kelas bank lomba (LB): guru yang sudah lolos isGuru boleh menulis sampul
+             || request.resource.data.kelas == 'LB'
+           );
+      allow delete: if isGuru() || isAdmin();
+    }
+
     // ############################################################################
     // ##  REPO: BERSAMA (semua repo)
     // ##  Penutup.
