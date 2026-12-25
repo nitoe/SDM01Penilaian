@@ -1685,30 +1685,40 @@ match /g7kaih/{id} {
                         || (request.resource.data.deskripsi is string
                             && request.resource.data.deskripsi.size() <= 1000));
 
-      allow update: if (lmsTulisMapelKelas(resource.data.mapel, resource.data.kelas)
-                    || ('lombaId' in resource.data && lombaKontenBoleh(resource.data.lombaId)))
-                    && request.resource.data.kelas == resource.data.kelas
-                    && request.resource.data.mapel == resource.data.mapel
-                    && request.resource.data.dibuatOleh == resource.data.dibuatOleh
-                    && (
-                         !('kelasList' in request.resource.data)
-                         || ('lombaId' in resource.data
-                             && lombaKelasListSah(request.resource.data.kelasList))
-                         || (
-                           resource.data.kelas in request.resource.data.kelasList
-                           && lmsKelasListBoleh(resource.data.mapel, request.resource.data.kelasList)
-                         )
-                       )
-                    && request.resource.data.judul is string
-                    && request.resource.data.judul.size() > 0
-                    && request.resource.data.judul.size() <= 200
-                    && request.resource.data.aktif is bool
-                    && request.resource.data.jumlahSoal is int
-                    && request.resource.data.jumlahSoal >= 0
-                    && request.resource.data.jumlahSoal <= 200
-                    && (!('deskripsi' in request.resource.data)
-                        || (request.resource.data.deskripsi is string
-                            && request.resource.data.deskripsi.size() <= 1000));
+      allow update: if (
+                      // Admin LMS: boleh update (migrasi tahunAjaran/semester, perbaikan meta).
+                      // Hanya kunci kelas/mapel/dibuatOleh yang dikunci — validasi ketat jumlahSoal
+                      // sering gagal pada dokumen lama (tipe float / field hilang).
+                      ((isAdmin() || isAdminLmsEmail())
+                        && request.resource.data.kelas == resource.data.kelas
+                        && request.resource.data.mapel == resource.data.mapel
+                        && request.resource.data.dibuatOleh == resource.data.dibuatOleh)
+                      ||
+                      ((lmsTulisMapelKelas(resource.data.mapel, resource.data.kelas)
+                        || ('lombaId' in resource.data && lombaKontenBoleh(resource.data.lombaId)))
+                        && request.resource.data.kelas == resource.data.kelas
+                        && request.resource.data.mapel == resource.data.mapel
+                        && request.resource.data.dibuatOleh == resource.data.dibuatOleh
+                        && (
+                             !('kelasList' in request.resource.data)
+                             || ('lombaId' in resource.data
+                                 && lombaKelasListSah(request.resource.data.kelasList))
+                             || (
+                               resource.data.kelas in request.resource.data.kelasList
+                               && lmsKelasListBoleh(resource.data.mapel, request.resource.data.kelasList)
+                             )
+                           )
+                        && request.resource.data.judul is string
+                        && request.resource.data.judul.size() > 0
+                        && request.resource.data.judul.size() <= 200
+                        && request.resource.data.aktif is bool
+                        && request.resource.data.jumlahSoal is int
+                        && request.resource.data.jumlahSoal >= 0
+                        && request.resource.data.jumlahSoal <= 200
+                        && (!('deskripsi' in request.resource.data)
+                            || (request.resource.data.deskripsi is string
+                                && request.resource.data.deskripsi.size() <= 1000)))
+                    );
 
       allow delete: if lmsTulisMapelKelas(resource.data.mapel, resource.data.kelas)
                     || isAdmin()
@@ -1834,41 +1844,46 @@ match /g7kaih/{id} {
                             && request.resource.data.jumlahPengumpulan >= 0));
 
       // Admin / admin LMS email boleh update (migrasi periode). ANTIREGRESI §Periode.
-      allow update: if (isAdmin()
-                    || isAdminLmsEmail()
-                    || lmsTulisMapelKelas(resource.data.mapel, resource.data.kelas)
-                    || ('lombaId' in resource.data && lombaKontenBoleh(resource.data.lombaId)))
-                    && request.resource.data.dibuatOleh == resource.data.dibuatOleh
-                    && request.resource.data.kelas == resource.data.kelas
-                    && request.resource.data.mapel == resource.data.mapel
-                    && (
-                         !('kelasList' in request.resource.data)
-                         || ('lombaId' in resource.data
-                             && lombaKelasListSah(request.resource.data.kelasList))
-                         || (
-                           resource.data.kelas in request.resource.data.kelasList
-                           && lmsKelasListBoleh(resource.data.mapel, request.resource.data.kelasList)
-                         )
-                       )
-                    && request.resource.data.judul is string
-                    && request.resource.data.judul.size() > 0
-                    && request.resource.data.judul.size() <= 200
-                    && request.resource.data.jenis in ['mapel', 'proyek']
-                    && request.resource.data.aktif is bool
-                    && request.resource.data.kelas is string
-                    && request.resource.data.kelas.size() > 0
-                    && request.resource.data.kelas.size() <= 10
-                    && request.resource.data.mapel is string
-                    && request.resource.data.mapel.size() > 0
-                    && request.resource.data.mapel.size() <= 80
-                    && (!('deskripsi' in request.resource.data)
-                        || request.resource.data.deskripsi == null
-                        || (request.resource.data.deskripsi is string
-                            && request.resource.data.deskripsi.size() <= 2000))
-                    && (!('instruksi' in request.resource.data)
-                        || request.resource.data.instruksi == null
-                        || (request.resource.data.instruksi is string
-                            && request.resource.data.instruksi.size() <= 20000));
+      allow update: if (
+                      ((isAdmin() || isAdminLmsEmail())
+                        && request.resource.data.dibuatOleh == resource.data.dibuatOleh
+                        && request.resource.data.kelas == resource.data.kelas
+                        && request.resource.data.mapel == resource.data.mapel)
+                      ||
+                      ((lmsTulisMapelKelas(resource.data.mapel, resource.data.kelas)
+                        || ('lombaId' in resource.data && lombaKontenBoleh(resource.data.lombaId)))
+                        && request.resource.data.dibuatOleh == resource.data.dibuatOleh
+                        && request.resource.data.kelas == resource.data.kelas
+                        && request.resource.data.mapel == resource.data.mapel
+                        && (
+                             !('kelasList' in request.resource.data)
+                             || ('lombaId' in resource.data
+                                 && lombaKelasListSah(request.resource.data.kelasList))
+                             || (
+                               resource.data.kelas in request.resource.data.kelasList
+                               && lmsKelasListBoleh(resource.data.mapel, request.resource.data.kelasList)
+                             )
+                           )
+                        && request.resource.data.judul is string
+                        && request.resource.data.judul.size() > 0
+                        && request.resource.data.judul.size() <= 200
+                        && request.resource.data.jenis in ['mapel', 'proyek']
+                        && request.resource.data.aktif is bool
+                        && request.resource.data.kelas is string
+                        && request.resource.data.kelas.size() > 0
+                        && request.resource.data.kelas.size() <= 10
+                        && request.resource.data.mapel is string
+                        && request.resource.data.mapel.size() > 0
+                        && request.resource.data.mapel.size() <= 80
+                        && (!('deskripsi' in request.resource.data)
+                            || request.resource.data.deskripsi == null
+                            || (request.resource.data.deskripsi is string
+                                && request.resource.data.deskripsi.size() <= 2000))
+                        && (!('instruksi' in request.resource.data)
+                            || request.resource.data.instruksi == null
+                            || (request.resource.data.instruksi is string
+                                && request.resource.data.instruksi.size() <= 20000)))
+                    );
 
       allow delete: if lmsTulisMapelKelas(resource.data.mapel, resource.data.kelas) || isAdmin();
     }
